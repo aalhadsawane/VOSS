@@ -154,10 +154,16 @@ Checked 2026-11-29 18:49 IST; none of this is VOSS:
   containers.
 - **colva2:** none.
 - **colva3:** `helixml` stack (9 containers) and netdata/grafana/telegraf
-  monitoring. The helixml compose file is root-owned under `/opt/HelixML`; no
-  individual owner is recorded there. A separate `tail-provisioner` container
-  belongs to `node-admin`. `peercompute` cockroach was stopped and
-  `cockroachdb.service` disabled on 29 Nov. No VOSS containers.
+  monitoring. `/opt/HelixML` and its compose file are root-owned, created
+  **2025-11-07 23:22 IST**; containers were created **2025-11-08 01:30 IST**.
+  No named owner is recorded in files, systemd, cron or shell history. A
+  **2026-11-22 13:30 boot command by `voss`** started the stack along with other
+  services; this is not evidence of the original owner. Treat the owner as
+  **node-admin/cluster admin** until confirmed. Usage at 29 Nov 19:10:
+  **~5.8% CPU, ~1.30 GiB RAM**, no per-container limits, GPU idle. A separate
+  `tail-provisioner` container belongs to `node-admin` and was not touched.
+  `peercompute` cockroach was stopped and `cockroachdb.service` disabled on
+  29 Nov. No VOSS containers.
 - **colva4:** none.
 
 Before resuming R04 or a full sweep, ask the colva1 and colva3 owners to stop
