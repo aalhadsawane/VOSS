@@ -113,31 +113,31 @@ diagnostic only.
 
 ## Podman option
 
-Podman is **not installed** on colva2 or colva4. The prerequisites that are
-present: `subuid`/`subgid` for `voss`, unprivileged user namespaces, and cgroup
-v2. colva2 has `newuidmap`/`newgidmap` and `slirp4netns`; colva4 is missing those
-and `crun`/`conmon`, so `apt install podman` must bring them in. `Linger=no` for
-`voss`; enable it or run from a persistent user session.
+Podman **4.9.3 is installed and verified on colva4** (rootless, `Linger=yes`).
+Container `voss-podman` uses `--userns=keep-id --network host`,
+`--memory=44g --memory-swap=44g`, `--cpus=10`, `--pids-limit=4096` and
+`-v /home/voss/voss-run:/work -v /mnt/hdd1:/hdd`.
 
-Use **rootless** Podman as `voss`, never rootful:
+The rootless cpuset controller is not delegated on colva4, so `--cpuset-cpus`
+fails. Use `--cpus=10` for the hard CPU quota and pin inside the container with
+`taskset -c 2-17`.
+
+The canary **matches as `voss`**:
 
 ```text
-podman run --rm --userns=keep-id --network host \
-  --memory=44g --memory-swap=44g \
-  --cpus=10 --cpuset-cpus=2-17 --pids-limit=4096 \
-  --security-opt no-new-privileges --cap-drop=ALL \
-  -v /home/voss/voss-run:/work \
-  -v /mnt/hdd2:/hdd \
-  ...
+c72c6744cad261c1 c72c6744cad261c1 True
 ```
 
-Run **8 jobs**; 12 is the absolute maximum. Do not use `--privileged`, do not
-mount `/var/run/docker.sock`, and do not attempt V13 inside it. The canary must
-match `c72c6744cad261c1` inside the Podman container before any reported run.
+It also matches under `taskset -c 2-17`. The container reports
+`memory.max=44g`, `cpu.max=10 CPUs`, `pids.max=4096`.
 
-**Verification time:** 30–45 minutes with a host package install (5–10 min
-install, 5–10 min image/venv, 5–10 min canary, 5–10 min cgroup/limit checks);
-15–25 minutes if Podman is already installed.
+Run **8 jobs**; 12 is the absolute maximum. Add
+`--security-opt no-new-privileges --cap-drop=ALL` when creating the production
+container. Do not use `--privileged`, do not mount `/var/run/docker.sock`, and do
+not attempt V13 inside it.
+
+**Verification time:** about **15–20 minutes** after Podman is installed; the
+canary itself takes seconds once the venv exists.
 
 ## Handy commands
 

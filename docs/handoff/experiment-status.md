@@ -57,6 +57,14 @@ containers blindly; start only the VOSS-specific process that is needed.
 Ask the owners to stop the colva1 and colva3 workloads before starting a
 compute-heavy VOSS run.
 
+## Podman status
+
+Podman **4.9.3** is installed on colva4 and the rootless container
+`voss-podman` passed the numeric canary as `voss`:
+`c72c6744cad261c1` matches. Limits are 44 GB memory, 10 CPUs and 4096 pids;
+the rootless cpuset controller is unavailable, so use `taskset -c 2-17` inside
+the container. The exact setup is in `HANDOVER.md`.
+
 ## Completed results
 
 | Spec | Completed | Raw data location | Summary in git |
