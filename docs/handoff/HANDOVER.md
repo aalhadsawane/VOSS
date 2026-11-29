@@ -56,10 +56,10 @@ now absent on the machines where data was moved.
    `v2-freeze`. They are currently queued for runner capacity, not running on a
    colva.
    Runs:
-   - R01 `45964487189`
-   - R02 `45964478846`
-   - R03 `45964469303`
-   - R07 `45964460660`
+   - R01 `46287326577`
+   - R02 `46287332936`
+   - R03 `46287338834`
+   - R07 `46287345705`
 
 2. **R04 can resume elsewhere.** Copy the HDD `R04` directories to the target
    machine, keep the `manifest.json` files, and run the same shards. The sweep
