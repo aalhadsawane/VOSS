@@ -62,3 +62,4 @@
 30. **Design text never mentions the simulator**; the methodology section says what is modelled.
 31. **Development split for design, held-out split for results**; the held-out sweep runs once.
 32. **Delete what is not evaluated.** No dormant options, no dead baselines.
+33. **Containers cannot OOM the host.** Run VOSS containers rootless with `--memory=44g --memory-swap=44g --cpus=10 --pids-limit=4096`, at most **8 jobs**, `--security-opt no-new-privileges` and `--cap-drop=ALL`; pin with `taskset -c 2-17` when the rootless cpuset controller is unavailable. Never use `--privileged`, never mount `/var/run/docker.sock`, and never run 20 jobs on a 62 GB node. V13 emulation needs host-level Firecracker/TPM and cannot run in this container.

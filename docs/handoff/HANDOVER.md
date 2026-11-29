@@ -114,9 +114,12 @@ diagnostic only.
 ## Podman option
 
 Podman **4.9.3 is installed and verified on colva4** (rootless, `Linger=yes`).
-Container `voss-podman` uses `--userns=keep-id --network host`,
-`--memory=44g --memory-swap=44g`, `--cpus=10`, `--pids-limit=4096` and
-`-v /home/voss/voss-run:/work -v /mnt/hdd1:/hdd`.
+Runtime container `voss-runtime` uses `--userns=keep-id --network host`,
+`--memory=44g --memory-swap=44g`, `--cpus=10`, `--pids-limit=4096`,
+`--security-opt no-new-privileges --cap-drop=ALL`, and mounts
+`/home/voss`, `/home/voss/voss-run` and `/mnt/hdd1`.
+OpenCode runs inside it on port **4096**.
+`voss-runtime` is the container to use for R04 and for the opencode server.
 
 The rootless cpuset controller is not delegated on colva4, so `--cpuset-cpus`
 fails. Use `--cpus=10` for the hard CPU quota and pin inside the container with
@@ -138,6 +141,16 @@ not attempt V13 inside it.
 
 **Verification time:** about **15–20 minutes** after Podman is installed; the
 canary itself takes seconds once the venv exists.
+
+## Sudo reset
+
+Host sudo was used only for the one-time setup: installing Podman, enabling
+linger, and fixing HDD ownership. After that, VOSS runs entirely inside the
+rootless `voss-runtime` container and **does not need host sudo**.
+
+**It is safe to reset the host sudo password now.** The only future host-sudo
+dependency is V13 emulation (Firecracker/netns/TPM), which is out of scope for
+this container.
 
 ## Handy commands
 
