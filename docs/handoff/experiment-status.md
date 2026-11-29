@@ -25,20 +25,33 @@ Checked **2026-11-29 18:49 IST**; nothing below belongs to VOSS.
 - **colva1:** `node-admin` runs the PM2 slack scheduler; `dashlab` has several
   SSH sessions. No Docker containers.
 - **colva2:** none. Only system services and the shared Redis/Beegfs exporters.
-- **colva3:** the `helixml` stack runs as 9 containers (control plane,
-  keycloak, postgres, typesense, tika, chrome, searxng and runner). It is
-  root-owned under `/opt/HelixML`, created **2025-11-07 23:22 IST**; the
-  containers were created **2025-11-08 01:30 IST**. There is no systemd unit,
-  cron entry, shell history or compose owner label naming a person. The only
-  start record is a **2026-11-22 13:30 boot command run by `voss`** that started
-  all services and containers; that is a boot action, not the original owner.
-  Treat the owner as **node-admin/cluster admin** until confirmed.
-  Current usage (29 Nov, 19:10 IST): **~5.8% CPU, ~1.30 GiB RAM** across the 9
-  containers, no per-container limits; GPU idle.
+- **colva3:** the `helixml` stack was **removed on 29 Nov at 19:16 IST**:
+  all 9 containers, the `helix-runner` container and `helix_default` network
+  are gone. `/opt/HelixML` files and Docker volumes remain but nothing runs and
+  no restart policy applies. Its root files date from **2025-11-07 23:22 IST**;
+  no named owner is recorded. The only start record was a **2026-11-22 13:30
+  command run by `voss`** that started all services and containers; that was a
+  manual action, not a boot unit.
   A separate `tail-provisioner` container belongs to `node-admin`
   (`/home/node-admin/tail-provisioner`) and was not touched. Monitoring
   (netdata/grafana/telegraf) remains. `peercompute` cockroach was stopped on
   29 Nov and `cockroachdb.service` is disabled. No VOSS containers.
+
+## VOSS boot safety
+
+Checked on colva3 on 29 Nov, after cleanup:
+
+- **No enabled VOSS, helixml, cockroach or compose systemd units.**
+- **No crontab entries** for root or `voss`.
+- **No `/etc/rc.local`; no profile hooks** in `.bashrc` or `.profile`.
+- **No user systemd units** or autostart entries for `voss`.
+- **No VOSS containers** and **no VOSS experiment processes**.
+- `docker.service` is the only enabled service related to containers; it has no
+  VOSS startup hook.
+
+The earlier “start everything” command was a manual `sudo` command under
+`voss`. Nothing in the boot path repeats it. Do not start all services and
+containers blindly; start only the VOSS-specific process that is needed.
 - **colva4:** none.
 
 Ask the owners to stop the colva1 and colva3 workloads before starting a

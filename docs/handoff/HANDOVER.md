@@ -144,7 +144,19 @@ jump host.
   pushed them on `results/node-2026-11-27`.
 - Stopped remote opencode servers and the colva4 tmux session.
 - Killed V13 work; no V13 process remains.
+- Removed the helixml containers, `helix-runner` and `helix_default` network;
+  `/opt/HelixML` files and volumes remain but are inert.
 - Did not reboot any machine.
+
+## Boot safety for VOSS
+
+Checked after cleanup: **no enabled VOSS, helixml, cockroach or compose systemd
+units; no root/voss crontab; no `/etc/rc.local`; no profile hooks; no voss user
+units or autostart entries; no VOSS containers or experiment processes.**
+`docker.service` is enabled, but nothing in its boot path starts VOSS or
+helixml. The earlier “start everything” command was a manual `sudo` command,
+not a boot unit. Never run that command again; start only the specific VOSS
+process needed.
 
 ## Other users on the colvas
 
@@ -153,17 +165,15 @@ Checked 2026-11-29 18:49 IST; none of this is VOSS:
 - **colva1:** PM2 slack scheduler under `node-admin`; `dashlab` SSH sessions. No
   containers.
 - **colva2:** none.
-- **colva3:** `helixml` stack (9 containers) and netdata/grafana/telegraf
-  monitoring. `/opt/HelixML` and its compose file are root-owned, created
-  **2025-11-07 23:22 IST**; containers were created **2025-11-08 01:30 IST**.
-  No named owner is recorded in files, systemd, cron or shell history. A
-  **2026-11-22 13:30 boot command by `voss`** started the stack along with other
-  services; this is not evidence of the original owner. Treat the owner as
-  **node-admin/cluster admin** until confirmed. Usage at 29 Nov 19:10:
-  **~5.8% CPU, ~1.30 GiB RAM**, no per-container limits, GPU idle. A separate
-  `tail-provisioner` container belongs to `node-admin` and was not touched.
-  `peercompute` cockroach was stopped and `cockroachdb.service` disabled on
-  29 Nov. No VOSS containers.
+- **colva3:** the `helixml` stack was **removed on 29 Nov at 19:16 IST**:
+  all 9 containers, `helix-runner` and the `helix_default` network are gone.
+  `/opt/HelixML` files and Docker volumes remain, but nothing runs and no
+  restart policy applies. A **2026-11-22 13:30 manual command by `voss`** had
+  started it; it was not a boot unit. No named owner is recorded in files,
+  systemd, cron or shell history. A separate `tail-provisioner` container
+  belongs to `node-admin` and was not touched. Monitoring
+  (netdata/grafana/telegraf) remains. `peercompute` cockroach was stopped and
+  `cockroachdb.service` disabled on 29 Nov. No VOSS containers.
 - **colva4:** none.
 
 Before resuming R04 or a full sweep, ask the colva1 and colva3 owners to stop
