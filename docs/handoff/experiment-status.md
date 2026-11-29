@@ -18,6 +18,22 @@ Read `docs/handoff/HANDOVER.md` first for the full guide.
 - **No colva reservation is needed from now on.** The machines can be handed to
   the other user.
 
+## Other users on the colvas
+
+Checked **2026-11-29 18:49 IST**; nothing below belongs to VOSS.
+
+- **colva1:** `node-admin` runs the PM2 slack scheduler; `dashlab` has several
+  SSH sessions. No Docker containers.
+- **colva2:** none. Only system services and the shared Redis/Beegfs exporters.
+- **colva3:** the `helixml` stack is running as 10 containers (control plane,
+  keycloak, postgres, typesense, tika, chrome, searxng, runner and tail
+  provisioner), plus `peercompute` cockroach and monitoring
+  (netdata/grafana/telegraf). No VOSS containers.
+- **colva4:** none.
+
+Ask the owners to stop the colva1 and colva3 workloads before starting a
+compute-heavy VOSS run.
+
 ## Completed results
 
 | Spec | Completed | Raw data location | Summary in git |

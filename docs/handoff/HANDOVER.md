@@ -146,6 +146,20 @@ jump host.
 - Killed V13 work; no V13 process remains.
 - Did not reboot any machine.
 
+## Other users on the colvas
+
+Checked 2026-11-29 18:49 IST; none of this is VOSS:
+
+- **colva1:** PM2 slack scheduler under `node-admin`; `dashlab` SSH sessions. No
+  containers.
+- **colva2:** none.
+- **colva3:** `helixml` stack (10 containers), `peercompute` cockroach, and
+  netdata/grafana/telegraf monitoring. No VOSS containers.
+- **colva4:** none.
+
+Before resuming R04 or a full sweep, ask the colva1 and colva3 owners to stop
+their workloads.
+
 ## Open items
 
 1. R04: 452 runs remain; resume from HDD with 8 jobs.
