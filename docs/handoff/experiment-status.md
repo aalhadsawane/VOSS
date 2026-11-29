@@ -25,12 +25,13 @@ Checked **2026-11-29 18:49 IST**; nothing below belongs to VOSS.
 - **colva1:** `node-admin` runs the PM2 slack scheduler; `dashlab` has several
   SSH sessions. No Docker containers.
 - **colva2:** none. Only system services and the shared Redis/Beegfs exporters.
-- **colva3:** the `helixml` stack runs as 10 containers (control plane,
-  keycloak, postgres, typesense, tika, chrome, searxng, runner and tail
-  provisioner). It is root-owned under `/opt/HelixML`; no individual owner is
-  recorded on the host. Monitoring (netdata/grafana/telegraf) remains.
-  `peercompute` cockroach was stopped on 29 Nov and `cockroachdb.service` is
-  disabled. No VOSS containers.
+- **colva3:** the `helixml` stack runs as 9 containers (control plane,
+  keycloak, postgres, typesense, tika, chrome, searxng and runner). It is
+  root-owned under `/opt/HelixML`; no individual owner is recorded on the host.
+  A separate `tail-provisioner` container belongs to `node-admin`
+  (`/home/node-admin/tail-provisioner`). Monitoring (netdata/grafana/telegraf)
+  remains. `peercompute` cockroach was stopped on 29 Nov and
+  `cockroachdb.service` is disabled. No VOSS containers.
 - **colva4:** none.
 
 Ask the owners to stop the colva1 and colva3 workloads before starting a
