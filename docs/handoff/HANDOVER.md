@@ -111,6 +111,34 @@ diagnostic only.
   container creation is masked by `rprivate` propagation and the container
   writes to the SSD directory instead. colva2 was recreated for this reason.
 
+## Podman option
+
+Podman is **not installed** on colva2 or colva4. The prerequisites that are
+present: `subuid`/`subgid` for `voss`, unprivileged user namespaces, and cgroup
+v2. colva2 has `newuidmap`/`newgidmap` and `slirp4netns`; colva4 is missing those
+and `crun`/`conmon`, so `apt install podman` must bring them in. `Linger=no` for
+`voss`; enable it or run from a persistent user session.
+
+Use **rootless** Podman as `voss`, never rootful:
+
+```text
+podman run --rm --userns=keep-id --network host \
+  --memory=44g --memory-swap=44g \
+  --cpus=10 --cpuset-cpus=2-17 --pids-limit=4096 \
+  --security-opt no-new-privileges --cap-drop=ALL \
+  -v /home/voss/voss-run:/work \
+  -v /mnt/hdd2:/hdd \
+  ...
+```
+
+Run **8 jobs**; 12 is the absolute maximum. Do not use `--privileged`, do not
+mount `/var/run/docker.sock`, and do not attempt V13 inside it. The canary must
+match `c72c6744cad261c1` inside the Podman container before any reported run.
+
+**Verification time:** 30–45 minutes with a host package install (5–10 min
+install, 5–10 min image/venv, 5–10 min canary, 5–10 min cgroup/limit checks);
+15–25 minutes if Podman is already installed.
+
 ## Handy commands
 
 ```bash
