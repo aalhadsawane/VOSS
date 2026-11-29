@@ -145,10 +145,11 @@ canary itself takes seconds once the venv exists.
 ## Sudo reset
 
 Host sudo was used only for the one-time setup: installing Podman, enabling
-linger, and fixing HDD ownership. After that, VOSS runs entirely inside the
-rootless `voss-runtime` container and **does not need host sudo**.
+linger, and fixing HDD ownership. The password has now been changed; `sudo -n`
+returns 1, and VOSS still runs entirely inside the rootless `voss-runtime`
+container.
 
-**It is safe to reset the host sudo password now.** The only future host-sudo
+**Host sudo is no longer needed for VOSS.** The only future host-sudo
 dependency is V13 emulation (Firecracker/netns/TPM), which is out of scope for
 this container.
 

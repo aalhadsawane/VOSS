@@ -64,7 +64,9 @@ Podman **4.9.3** is installed on colva4. The rootless runtime container
 `c72c6744cad261c1` matches. It runs opencode on port 4096 and R04 shard 2/4 at
 8 jobs. Limits are 44 GB memory, 10 CPUs and 4096 pids; the rootless cpuset
 controller is unavailable, so use `taskset -c 2-17` inside the container.
-No host sudo is needed after setup. The exact setup is in `HANDOVER.md`.
+**Host sudo is no longer usable** (`sudo -n` returns 1) and is not needed.
+R01/R02/R03/R07 were restarted on Actions after the earlier four were canceled.
+The exact setup is in `HANDOVER.md`.
 
 ## Completed results
 
