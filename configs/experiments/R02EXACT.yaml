@@ -1,0 +1,20 @@
+# Diagnostic: R02 central cell for one seed with the exact per-worker wait replay (D-139).
+# Not a reported result; used to test whether the occupancy wait estimate explains the R02 VOSS gap.
+experiment: R02EXACT
+base: ../base.yaml
+overrides:
+  - horizon_s=100800
+  - scenario.warmup_s=14400
+  - scenario.workers=500
+  - scenario.regime=churn_seti
+  - scenario.churn.split=heldout
+  - scenario.load.trace=azure2019
+  - scenario.load.split=heldout
+  - scenario.network.link.trace=ookla-fixed-2024q1
+  - scenario.geo.pop_trace=wup2025
+  - voss.keys.max_holders=8
+  - scenario.load.rate_mult=4.4
+  - voss.cost.wait_model=per_worker
+systems:
+  voss: [voss.planner.name=hetero]
+seeds: [1]
