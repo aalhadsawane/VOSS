@@ -104,7 +104,7 @@ colva1 is an admin node; its workloads are light. Install Podman and delegate
 the CPU cgroup the same way, using UID **1008**:
 
 ```bash
-dssh colva1 'sudo apt-get update && sudo apt-get install -y podman uidmap slirp4netns crun conmon fuse-overlayfs && sudo mkdir -p /etc/systemd/system/user@.service.d && printf "[Service]\nDelegate=pids memory cpu\n" | sudo tee /etc/systemd/system/user@.service.d/delegate.conf && sudo systemctl daemon-reload && sudo loginctl enable-linger voss'
+dssh colva1 'sudo apt-get update && sudo apt-get install -y podman uidmap slirp4netns crun conmon fuse-overlayfs && sudo mkdir -p /etc/systemd/system/user@1008.service.d && printf "[Service]\nDelegate=pids memory cpu\n" | sudo tee /etc/systemd/system/user@1008.service.d/delegate.conf && sudo systemctl daemon-reload && sudo loginctl enable-linger voss'
 dssh colva1 'sudo chown -R voss:voss /mnt/hdd2/voss-runs/colva1'
 dssh colva1 'podman rm -f voss-runtime >/dev/null 2>&1 || true; podman run -d --name voss-runtime --userns=keep-id --network host --memory=44g --memory-swap=44g --cpus=10 --pids-limit=4096 --security-opt no-new-privileges --cap-drop=ALL -v /home/voss:/home/voss -v /mnt/hdd2:/mnt/hdd2 -w /home/voss/voss-run ubuntu:24.04 sleep infinity'
 dssh colva1 'podman exec --user root voss-runtime bash -lc "apt-get update -qq && apt-get install -y -qq ca-certificates curl git && curl -LsSf https://astral.sh/uv/install.sh | sh && cd /home/voss/voss-run && UV_PROJECT_ENVIRONMENT=/home/voss/voss-run/.venv-podman /root/.local/bin/uv sync --frozen"'
@@ -122,3 +122,22 @@ After the canary passes:
 
 Use `taskset -c 2-17`, `OMP_NUM_THREADS=1`, `OPENBLAS_NUM_THREADS=1` and
 `MKL_NUM_THREADS=1` inside the container.
+
+## What to tell the colva1 admin
+
+- **No reboot.** colva1 is the lab jump host.
+- **`systemctl daemon-reload`** reloads unit metadata. It does not restart
+  admin services and causes no downtime.
+- The delegation drop-in is for **`user@1008.service` only** (voss), not the
+  shared `user@.service` template. Other users' managers are unaffected.
+- `loginctl enable-linger voss` affects voss only.
+- The Podman package install adds packages; it does not restart Docker or
+  system services.
+- VOSS will run **one rootless container**, 8 jobs, **44 GB memory cap**,
+  **10 CPUs**, pinned to `taskset -c 2-17`; cores 0–1 stay free.
+- The container is **not auto-started**, has **no privileged mode**, and does
+  not mount the Docker socket.
+- `chown -R voss:voss /mnt/hdd2/voss-runs/colva1` changes only the VOSS data
+  directory.
+- If they prefer, they can apply the drop-in themselves; no admin service needs
+  to be stopped.
