@@ -53,4 +53,5 @@ manuscript-pdf: manuscript
 # Regenerate the measured-input macros and run the text checks (WRITING_SPEC.md §2 step 5).
 manuscript-check:
 	uv run python -m experiments.analysis.paper_inputs
+	uv run python -m experiments.analysis.results
 	uv run pytest -q tests/unit/test_manuscript.py

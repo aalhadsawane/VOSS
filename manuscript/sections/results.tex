@@ -16,10 +16,15 @@ Figure~\ref{fig:main} shows deadlines met for every provisioning system of Table
 $K \in \{2, 4, 8, 16\}$ and without a budget, at three load levels. The systems run under the same budget, so a
 difference at equal $K$ comes from which workers hold the key and what they keep warm, and not from how many hold it.
 The line for keys on $K$ workers chosen without the model separates the two: it uses the whole budget at all times.
-Table~\ref{tab:holders} reports what each system spends: concurrent key holders, distinct holders per key version,
-key releases per hour, and memory in warm sandboxes.
+Table~\ref{tab:holders} reports what \voss{} spends at the central setting: concurrent key holders, distinct holders
+per key version, key releases per hour, and memory in warm sandboxes.
 \todoitem{T30}{held-out experiments}{Second paragraph: holders needed to meet 95\% of deadlines, per system; latency
 and slowdown distributions (Figure~\ref{fig:latency}); comparison with the trusted hosts and with the exact program.}
+At the central setting, the \VResCentralSeeds{} runs of \voss{} (\VResCentralWorkers{} workers, holder budget
+\VResCentralBudget{}, the middle load level) met \VResCentralDeadlineMet\% of synchronous deadlines (95\% interval
+\VResCentralDeadlineMetLo--\VResCentralDeadlineMetHi\%). The median response time was \VResCentralMedianS~s and the
+99th percentile at least \VResCentralTailS~s; \VResCentralCensoredPct\% of synchronous invocations were lost and
+enter the percentile at their deadline.
 
 \begin{figure}[t]
 \centering
@@ -36,12 +41,19 @@ and slowdown distributions (Figure~\ref{fig:latency}); comparison with the trust
 \end{figure}
 
 \begin{table}[t]
-\caption{Key holders and warm memory per system at the central setting.}
+\caption{Key holders and warm memory of \voss{} at the central setting: \VResCentralWorkers{} workers, holder budget
+\VResCentralBudget{}, the middle load level (pool utilisation \VResCentralUtilPct\%), \VRunWarmupHours{}~h warm-up and
+\VRunMeasuredHours{} measured hours, the held-out trace split, the calibrated fleet of Table~\ref{tab:machines}, and
+\VResCentralSeeds{} seeds. Values are means over seeds, except the peak.}
 \label{tab:holders}
 \small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+\input{generated/tab_holders}
+\end{tabular}
+\end{table}
 \todoitem{T31}{held-out experiments}{Table: per system, concurrent holders (mean, peak), distinct holders per key
 version, key releases per hour, warm memory.}
-\end{table}
 
 \subsection{Why the baselines miss deadlines}
 \label{sec:res-mechanism}
