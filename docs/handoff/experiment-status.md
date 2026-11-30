@@ -1,6 +1,6 @@
 # Experiment status and handover snapshot
 
-Last updated: **2026-11-30 13:05 IST**
+Last updated: **2026-11-30 16:55 IST**
 Status: **stopped and archived for machine handover.**
 Read `docs/handoff/HANDOVER.md` first for the full guide.
 
@@ -60,19 +60,30 @@ containers blindly; start only the VOSS-specific process that is needed.
 Ask the owners to stop the colva1 and colva3 workloads before starting a
 compute-heavy VOSS run.
 
-## Live status — 2026-11-30 13:20 IST
+## Live status — 2026-11-30 16:55 IST
 
-- **Podman runtime `voss-runtime`: Up 16 hours.**
+- **Podman runtime `voss-runtime`: Up 20 hours.**
 - **OpenCode server: HTTP 200 on port 4096.**
-- **R04 shard 2/4: running, 8 jobs, 62/120 manifests.**
-- Host memory: **35 GiB used of 62 GiB**, container hard limit **44 GiB**.
+- **R04 shard 2/4: running, 8 jobs, 76/120 manifests.**
+- Host memory: **36 GiB used of 62 GiB**, container hard limit **44 GiB**.
 - **Canary: `c72c6744cad261c1` matches.**
 - **Actions R01/R02/R03/R07: all four queued**, waiting on GitHub runner
   capacity. They have not started.
 - No host sudo is available (`sudo -n` returns 1).
 
-R04 total across nodes is **89/480**: 62 new runs on colva4, 27 archived on
+R04 total across nodes is **103/480**: 76 new runs on colva4, 27 archived on
 colva3. The other shards remain archived.
+
+## Idle compute
+
+- **colva4:** busy with R04 shard 2 at 8 jobs; no spare VOSS capacity.
+- **colva2:** **idle** — no Podman, Docker API denied to `voss`.
+- **colva3:** **idle** — no Podman, Docker API denied to `voss`.
+- **colva1:** **idle for VOSS** — reserved for its admin workloads.
+- **GitHub Actions:** **idle** — R01/R02/R03/R07 are queued, no runner assigned.
+
+After Podman is installed on colva2 and colva3, use those three colvas:
+colva2 for R04 shards 0/1, colva3 for R04 shard 3, colva4 for shard 2.
 
 ## What is left
 
@@ -105,7 +116,7 @@ colva3. The other shards remain archived.
 | R06 | 90/90 | colva2 HDD `R06/` | no; collect later |
 | R08 | 10/10 | colva4 HDD `R08/` | `results/node-R08` |
 | R09 | 20/20 | colva4 HDD `R09/` | `results/node-R09` |
-| R04 | 89/480 | colva3 HDD `R04/` (27) + colva4 HDD `R04/` (62) | no; incomplete |
+| R04 | 103/480 | colva3 HDD `R04/` (27) + colva4 HDD `R04/` (76) | no; incomplete |
 | V13 | 0/6 | none | no |
 
 R05, R06, D01a and D02_DROP are complete but their collectors were stopped at
@@ -126,7 +137,7 @@ small `results/` trees.
 
 ## R04
 
-- colva3 archived **27/120**; colva4 is running shard 2 at **62/120**.
+- colva3 archived **27/120**; colva4 is running shard 2 at **76/120**.
 - colva1 and colva2 had no completed runs when the handover stopped them.
 - R04 is **not complete**; do not report it as a result.
 - Resume on another machine with 8 jobs after copying the HDD `R04` trees; the

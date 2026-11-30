@@ -1,0 +1,82 @@
+# Install Podman on colva2 and colva3
+
+Run these from a machine with `dssh`. No IP addresses or passwords are stored
+here. The commands need host sudo; the VOSS runtime itself does not.
+
+Podman is already installed on **colva4**. colva2 runs Ubuntu 22.04 (Podman
+3.4) and colva3 runs Ubuntu 24.04 (Podman 4.9). The user IDs differ: `voss` is
+**1015 on colva2** and **1014 on colva3**; verify with `id -u voss` if the
+accounts change.
+
+## 1. Install packages and enable linger
+
+```bash
+dssh colva2 'sudo apt-get update && sudo apt-get install -y podman uidmap slirp4netns crun conmon fuse-overlayfs && sudo loginctl enable-linger voss'
+dssh colva3 'sudo apt-get update && sudo apt-get install -y podman uidmap slirp4netns crun conmon fuse-overlayfs && sudo loginctl enable-linger voss'
+```
+
+## 2. Verify rootless Podman
+
+```bash
+dssh colva2 'podman --version && podman info >/dev/null && loginctl show-user voss -p Linger'
+dssh colva3 'podman --version && podman info >/dev/null && loginctl show-user voss -p Linger'
+```
+
+Expect `Linger=yes`. The rootless cgroup **cpuset** controller may be
+unavailable; that is expected. Use `--cpus` for the hard quota and `taskset`
+inside the container for pinning.
+
+## 3. Fix HDD ownership for VOSS data
+
+```bash
+dssh colva2 'sudo install -d -o voss -g voss /mnt/hdd2/voss-runs/colva2'
+dssh colva3 'sudo chown -R voss:voss /mnt/hdd2/voss-runs/colva3'
+```
+
+## 4. Create the runtime container
+
+```bash
+dssh colva2 'podman rm -f voss-runtime >/dev/null 2>&1 || true; podman run -d --name voss-runtime --userns=keep-id --network host --memory=44g --memory-swap=44g --cpus=10 --pids-limit=4096 --security-opt no-new-privileges --cap-drop=ALL -v /home/voss:/home/voss -v /mnt/hdd2:/mnt/hdd2 -w /home/voss/voss-run ubuntu:24.04 sleep infinity'
+dssh colva3 'podman rm -f voss-runtime >/dev/null 2>&1 || true; podman run -d --name voss-runtime --userns=keep-id --network host --memory=44g --memory-swap=44g --cpus=10 --pids-limit=4096 --security-opt no-new-privileges --cap-drop=ALL -v /home/voss:/home/voss -v /mnt/hdd2:/mnt/hdd2 -w /home/voss/voss-v13 ubuntu:24.04 sleep infinity'
+```
+
+## 5. Install uv and the frozen environment inside each container
+
+```bash
+dssh colva2 'podman exec --user root voss-runtime bash -lc "apt-get update -qq && apt-get install -y -qq ca-certificates curl git && curl -LsSf https://astral.sh/uv/install.sh | sh && cd /home/voss/voss-run && UV_PROJECT_ENVIRONMENT=/home/voss/voss-run/.venv-podman /root/.local/bin/uv sync --frozen"'
+dssh colva3 'podman exec --user root voss-runtime bash -lc "apt-get update -qq && apt-get install -y -qq ca-certificates curl git && curl -LsSf https://astral.sh/uv/install.sh | sh && cd /home/voss/voss-v13 && UV_PROJECT_ENVIRONMENT=/home/voss/voss-v13/.venv-podman /root/.local/bin/uv sync --frozen"'
+```
+
+Then give the environment back to `voss`:
+
+```bash
+dssh colva2 'podman exec --user root voss-runtime chown -R 1015:1015 /home/voss/voss-run/.venv-podman'
+dssh colva3 'podman exec --user root voss-runtime chown -R 1014:1014 /home/voss/voss-v13/.venv-podman'
+```
+
+## 6. Check the numeric canary
+
+```bash
+dssh colva2 'podman exec -e NPY_DISABLE_CPU_FEATURES="X86_V4 X86_V3 AVX512_ICL AVX512_SPR AVX2 FMA3" -e OMP_NUM_THREADS=1 -e OPENBLAS_NUM_THREADS=1 -e MKL_NUM_THREADS=1 voss-runtime /home/voss/voss-run/.venv-podman/bin/python -c "from voss.core.numerics import canary, EXPECTED_CANARY; print(canary(), EXPECTED_CANARY, canary()==EXPECTED_CANARY)"'
+dssh colva3 'podman exec -e NPY_DISABLE_CPU_FEATURES="X86_V4 X86_V3 AVX512_ICL AVX512_SPR AVX2 FMA3" -e OMP_NUM_THREADS=1 -e OPENBLAS_NUM_THREADS=1 -e MKL_NUM_THREADS=1 voss-runtime /home/voss/voss-v13/.venv-podman/bin/python -c "from voss.core.numerics import canary, EXPECTED_CANARY; print(canary(), EXPECTED_CANARY, canary()==EXPECTED_CANARY)"'
+```
+
+Both must print:
+
+```text
+c72c6744cad261c1 c72c6744cad261c1 True
+```
+
+If either differs, stop. Do not start a reported run.
+
+## 7. Start R04
+
+After the canary passes:
+
+- **colva2:** start R04 shard 0 or 1, 8 jobs.
+- **colva3:** start R04 shard 3, 8 jobs, using the archived data under
+  `/mnt/hdd2/voss-runs/colva3/R04`.
+- **colva4:** keeps shard 2; do not add a second container there.
+
+Use `taskset -c 2-17`, `OMP_NUM_THREADS=1`, `OPENBLAS_NUM_THREADS=1` and
+`MKL_NUM_THREADS=1` inside the container.

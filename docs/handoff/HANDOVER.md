@@ -7,7 +7,7 @@ lives, what can continue elsewhere, and what was cleaned up.
 ## Short answer
 
 - **Finished:** D01a, D02_DROP, R05, R06, R08, R09.
-- **Partial:** R04, **89 of 480 runs**.
+- **Partial:** R04, **103 of 480 runs**.
 - **Not started on colvas:** R01, R02, R03, R07; they are on GitHub Actions.
 - **V13:** 0/6, never passed the Firecracker guest boot.
 - **All VOSS experiments run inside rootless Podman containers.** There are no
