@@ -111,13 +111,27 @@ Already in the manuscript from earlier commits:
 - calibration tables from the measured bundles
 - trace-statistics table
 - the machines, costs and capacity tables
-- R08 decision-timing data and R09 upper-bound data are committed under
-  `results/node-R08` and `results/node-R09`
+
+Added by the paper subagent (PR #158, branch `v2/paper-experiments`):
+
+- a generated R08 results macro and VOSS row of the holders table
+- R08 central cell: **74% deadlines met [68, 79]**, median response 0.63 s,
+  p99 at least 29 s, 5 holders mean / 8 peak, 5% pool utilisation
+- the 74% result is below the planned 95% target and is reported as measured
+
+Not usable in Results yet:
+
+- **R09** rows do not support the reference-cloud comparison: the trusted-host
+  rows have 0% deadlines met and 100% censored invocations.
+- **D01a, D02_DROP and D02_FORGE** are development-split and pre-`v2-freeze`;
+  guardrails 22 and 31 keep them out of Results.
+- **R05 and R06** are complete but their summaries are still collecting.
 
 Ready but not yet in the manuscript:
 
-- D01a, D02_DROP, D02_FORGE, R05 and R06: complete runs; summary collection is
-  running now.
+- **D01a** summary and hashes are committed under `results/D01a`.
+- **D02_DROP** summary and hashes are committed under `results/D02_DROP`.
+- R05 and R06: summary collection is running; add them once committed.
 - R02: Actions one-run shard run `46429042646` is in progress.
 
 Still pending and must stay marked:
@@ -127,8 +141,10 @@ Still pending and must stay marked:
 - T45 (domain-failure decision), T28 (code revision/appendix), T46 (parameter
   ledger) and the author inputs
 
-A paper subagent is filling only the completed experiment tables/markers; the
-main prose is not being rewritten.
+PR #158 was merged into `revision-v2` at `2613da3`; a fresh PDF was built and
+pushed on `review/paper-draft-2026-11-30` at
+`manuscript/pdf/VOSS-v2-draft.pdf` (SHA-256 `55132eb67a48...`, 240,887 bytes).
+R05/R06 data will be added after their summaries are committed.
 
 ## What is left
 
@@ -274,11 +290,11 @@ than the 256-job matrix limit, and their runs are already at the 340-minute job
 limit. R07 stays off Actions for the same reason.
 
 **R02 is the Actions test:** branch `v2/actions-r02`, request
-`runs/requests/experiment/r02-actions.yaml`, **80 one-run shards**, run
-`46429042646`. It is in progress; 40 jobs run at once, the rest queue. If a
-single run fits inside the job limit, R02 finishes on Actions. If it times out,
-Actions is closed for these 28-hour simulations and all remaining work stays on
-colvas.
+`runs/requests/experiment/r02-actions.yaml`, **80 one-run shards**. Run
+`46429042646` was cancelled only to let PR #158 CI run; it was restarted as
+`46445480060`. 40 jobs run at once, the rest queue. If a single run fits inside
+the job limit, R02 finishes on Actions. If it times out, Actions is closed for
+these 28-hour simulations and all remaining work stays on colvas.
 
 ## V13
 
