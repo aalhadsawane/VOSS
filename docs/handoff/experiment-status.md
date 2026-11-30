@@ -97,6 +97,8 @@ Each VOSS container is capped at **44 GiB** and **10 CPUs**, with **8 jobs** and
   succeeded**, no failures. The one-run shard format is validated. Results are
   merged in PR #160 at `4fab59b`. R01/R03/R07 remain off Actions because their
   full one-run matrices would take more calendar time than the colvas.
+- **colva2 diagnostic:** one R02 exact-wait seed on cores 18–19; it is
+  diagnostic-only, separate from R04.
 - **No VOSS compute is idle on any colva.**
 
 ## Why `sleep infinity` is expected
@@ -181,6 +183,34 @@ This is the frozen-code measurement and conflicts with H1/H2.
 - To update, upload the new zip to the same project or replace the changed
   files. The generated macros and ablation figure are already committed, so
   Overleaf never runs Python.
+
+## R02 investigation
+
+R02 is complete: VOSS **73.5%** deadlines met versus **86.9%** hybrid histogram,
+**85.8%** greedy-dual, **85.2%** fixed keep-alive and **82.5%** on demand.
+
+Evidence from the committed summary, all 80 runs:
+
+| Metric | VOSS | Fixed keep-alive |
+|---|---:|---:|
+| deadlines met | 73.5% | 85.2% |
+| holders mean | 4.96 | 3.41 |
+| key releases/h | 80.9 | 33.6 |
+| warm memory | 337 GB | 130 GB |
+| pool utilisation | 5.0% | 2.8% |
+| median response | 0.63 s | 0.63 s |
+| p99 response | 29.4 s | 29.4 s |
+
+VOSS provisions substantially more holders, key releases and warm memory, yet
+does not gain deadlines. This points at provisioning or placement rather than a
+trace or calibration mismatch. R08 independently produced the same 74% VOSS
+cell.
+
+A diagnostic is running on **colva2 cores 18–19**, separate from R04: R02 seed 1
+with the exact per-worker wait replay (`voss.cost.wait_model=per_worker`,
+D-139). It is **not a reported run**. Its result will show whether the occupancy
+wait estimate explains the gap. The result stays out of the paper until the
+diagnosis is complete.
 
 ## What is left
 
