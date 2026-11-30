@@ -1,6 +1,6 @@
 # Experiment status and handover snapshot
 
-Last updated: **2026-11-30 18:05 IST**
+Last updated: **2026-11-30 18:20 IST**
 Status: **colva4 running R04; colva2/colva3 blocked on rootless cgroup
 delegation; colva1 idle for VOSS; Actions queued.**
 Read `docs/handoff/HANDOVER.md` first for the full guide.
@@ -68,11 +68,10 @@ All four nodes have the same capacity: **20 CPU cores, 62 GiB RAM, 8 GiB swap**.
 Each VOSS container is capped at **44 GiB** and **10 CPUs**, with **8 jobs** and
 `taskset -c 2-17`. colva4 uses `/mnt/hdd1`; colva1/2/3 use `/mnt/hdd2`.
 
-- **colva2:** R04 shard 0/4 **running**, 8 jobs.
+- **colva1:** R04 shard 1/4 **running**, 8 jobs, **0/120** manifests.
+- **colva2:** R04 shard 0/4 **running**, 8 jobs, **0/120** manifests.
 - **colva3:** R04 shard 3/4 **running**, 8 jobs, **27/120** manifests.
-- **colva4:** R04 shard 2/4 **running**, 8 jobs, **80/120** manifests.
-- **colva1:** runtime ready; waiting on the copied venv and canary, then R04
-  shard 1/4.
+- **colva4:** R04 shard 2/4 **running**, 8 jobs, **81/120** manifests.
 - **OpenCode on colva4:** HTTP 200 on port 4096.
 - **Actions R01/R02/R03/R07:** **cancelled after debugging**; the jobs were not
   queued, they were hitting the 340-minute timeout.
@@ -85,17 +84,18 @@ Each VOSS container is capped at **44 GiB** and **10 CPUs**, with **8 jobs** and
 | colva2 | **match** |
 | colva3 | **match** |
 | colva4 | **match** |
-| colva1 | **pending** (venv copy in progress) |
+| colva1 | **match** |
 
 ## Idle compute
 
+- **colva1:** busy with R04 shard 1.
 - **colva2:** busy with R04 shard 0.
 - **colva3:** busy with R04 shard 3.
 - **colva4:** busy with R04 shard 2.
-- **colva1:** **idle until its venv/canary is ready**, then starts R04 shard 1.
 - **GitHub Actions:** **no usable run** — the four runs were cancelled after
   confirming the 340-minute timeout. Actions 4-vCPU runners cannot finish a
   28-hour shard.
+- **No VOSS compute is idle on any colva.**
 
 ## Why `sleep infinity` is expected
 
@@ -160,7 +160,7 @@ test passes. Do not restart R01/R03 on Actions with their current shard size.
 | R06 | 90/90 | colva2 HDD `R06/` | no; collect later |
 | R08 | 10/10 | colva4 HDD `R08/` | `results/node-R08` |
 | R09 | 20/20 | colva4 HDD `R09/` | `results/node-R09` |
-| R04 | 108/480 | colva2 HDD `R04/` (0) + colva3 HDD `R04/` (27) + colva4 HDD `R04/` (81) | no; incomplete |
+| R04 | 108/480 | colva1 HDD `R04/` (0) + colva2 HDD `R04/` (0) + colva3 HDD `R04/` (27) + colva4 HDD `R04/` (81) | no; incomplete |
 | V13 | 0/6 | none | no |
 
 R05, R06, D01a and D02_DROP are complete but their collectors were stopped at
@@ -181,8 +181,9 @@ small `results/` trees.
 
 ## R04
 
-- colva2 is running shard 0 at **0/120**; colva3 is running shard 3 at
-  **27/120**; colva4 is running shard 2 at **80/120**.
+- colva1 is running shard 1 at **0/120**; colva2 is running shard 0 at
+  **0/120**; colva3 is running shard 3 at **27/120**; colva4 is running shard 2
+  at **81/120**.
 - colva1 and colva2 had no completed runs when the handover stopped them.
 - R04 is **not complete**; do not report it as a result.
 - Resume on another machine with 8 jobs after copying the HDD `R04` trees; the
