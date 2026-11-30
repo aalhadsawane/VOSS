@@ -93,8 +93,10 @@ Each VOSS container is capped at **44 GiB** and **10 CPUs**, with **8 jobs** and
 - **colva2:** busy with R04 shard 0.
 - **colva3:** busy with R04 shard 3.
 - **colva4:** busy with R04 shard 2.
-- **GitHub Actions:** **R02 test running** (run `46445480060`), 40 jobs at
-  once; R01/R03/R07 remain off Actions.
+- **GitHub Actions:** **R02 test running** (run `46445480060`): **45 of 80
+  jobs succeeded**, 36 running, no failures. This confirms a one-run shard
+  fits the job limit. R01/R03/R07 remain off Actions because their full
+  one-run matrices would take more calendar time than the colvas.
 - **No VOSS compute is idle on any colva.**
 
 ## Why `sleep infinity` is expected
@@ -294,9 +296,12 @@ limit. R07 stays off Actions for the same reason.
 **R02 is the Actions test:** branch `v2/actions-r02`, request
 `runs/requests/experiment/r02-actions.yaml`, **80 one-run shards**. Run
 `46429042646` was cancelled only to let PR #158 CI run; it was restarted as
-`46445480060`. 40 jobs run at once, the rest queue. If a single run fits inside
-the job limit, R02 finishes on Actions. If it times out, Actions is closed for
-these 28-hour simulations and all remaining work stays on colvas.
+`46445480060`. **45 jobs succeeded with no failures**; 36 are still running.
+A one-run shard therefore fits the job limit.
+
+R01/R03/R07 still stay off Actions: at 40 concurrent jobs and about 5 h per
+run, their 3,530 remaining runs would take roughly **18 days**, versus about
+10 days on the colvas.
 
 ## V13
 
