@@ -116,24 +116,39 @@ the sweep is running. This is normal for this setup.
 The four colvas give about **32 concurrent runs**. R04 runs at roughly
 **4 runs/hour per node** at 8 jobs, so the fleet is about **16 runs/hour**.
 
+**Reservation window: about 72 hours from 30 Nov 18:00 IST.**
+
 - **R04:** about **30 hours** because the four shards are unbalanced: colva4 is
   near half done, colva2/colva1 are starting from zero.
+- **Remaining colva time after R04:** about **42 hours**, or roughly **650
+  further runs** at 16 runs/hour.
+- **R02 (80) + R07 (710) = 790 runs**, about **49 hours**. That does not fit
+  in the 42 hours left after R04.
 - **R01/R02/R03/R07:** about **9–10 days** after R04 on the same four nodes.
 - **All remaining simulated experiments:** about **10–11 days**, excluding
   result collection and V13.
-- **Result collection:** a few hours, mostly I/O.
+- **Everything cannot finish inside the 72-hour reservation.**
 
 ## Actions with smaller shards?
 
-Possible in principle, but not a reliable speed-up. A single 28-hour simulation
-run takes roughly **6 hours on a 4-vCPU runner**, which is already close to or
-over the **340-minute job limit**. Smaller shards reduce the number of runs per
-job but do not shorten an individual run. Before relying on Actions, one
-single-run shard must be tested end to end.
+Smaller shards do not fix the binding limit. A single 28-hour simulation run
+already takes roughly **5–6 hours on a 4-vCPU runner**, at or over the
+**340-minute job limit**. Shrinking a shard to one run only removes queueing
+inside a run; it does not shorten that run.
 
-Recommendation: keep the colvas as the primary compute and treat Actions as a
-possible parallel channel for small specs (R02/R07) only after a single-run
-test passes. Do not restart R01/R03 on Actions with their current shard size.
+If a single-run shard does fit, the estimate is:
+
+- 40 concurrent Actions jobs
+- roughly 8 runs/hour at 5 hours per run
+- **3,982 remaining runs ≈ 20–25 days**
+
+So Actions would be **slower than the colvas** and would not finish inside the
+72-hour window. Test one single-run shard before considering it; do not restart
+R01/R03 in their current form.
+
+Recommendation: keep the colvas as the primary compute. Finish R04, then put
+the remaining colva time into R02 and as much of R07 as fits. Move R01/R03 to a
+later reservation.
 
 ## Next on colvas
 
