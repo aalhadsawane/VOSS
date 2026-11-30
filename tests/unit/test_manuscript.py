@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 import yaml
-from experiments.analysis import calibration, paper_inputs
+from experiments.analysis import calibration, paper_inputs, results
 from experiments.analysis import traces as trace_stats
 from experiments.analysis.macros import render
 
@@ -76,6 +76,11 @@ def test_generated_inputs_are_fresh() -> None:
     assert (MS / "TODO.md").read_text() == paper_inputs.todo_list()
 
 
+def test_generated_results_are_fresh() -> None:
+    assert (MS / "generated" / "macros.tex").read_text() == render(results.values())
+    assert (MS / "generated" / "tab_holders.tex").read_text() == results.holders_table()
+
+
 def test_calibration_macros_come_from_the_bundles() -> None:
     """T03-T05, T09, T13, T26, T44, T49: the machine and cost macros are the bundles' measured medians."""
     values = paper_inputs.build()
@@ -112,6 +117,10 @@ def test_todo_ids_are_unique() -> None:
 
 
 def test_every_macro_used_is_defined() -> None:
-    defined = set(re.findall(r"\\newcommand\{\\(V[A-Za-z]+)\}", (MS / "generated" / "inputs.tex").read_text()))
+    generated = (MS / "generated" / "inputs.tex", MS / "generated" / "macros.tex")
+    defined = set()
+    for path in generated:
+        if path.exists():
+            defined |= set(re.findall(r"\\newcommand\{\\(V[A-Za-z]+)\}", path.read_text()))
     used = {m for p in FILES for m in re.findall(r"\\(V[A-Z][A-Za-z]+)\b", prose(p))}
     assert used <= defined, f"undefined macros: {sorted(used - defined)}"
