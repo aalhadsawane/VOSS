@@ -1,6 +1,6 @@
 # Experiment status and handover snapshot
 
-Last updated: **2026-12-01 00:25 IST**
+Last updated: **2026-12-01 00:45 IST**
 Status: **All four colvas running R04; R05/R06 collected and pushed; R02 test
 running on Actions.**
 Read `docs/handoff/HANDOVER.md` first for the full guide.
@@ -68,9 +68,9 @@ All four nodes have the same capacity: **20 CPU cores, 62 GiB RAM, 8 GiB swap**.
 Each VOSS container is capped at **44 GiB** and **10 CPUs**, with **8 jobs** and
 `taskset -c 2-17`. colva4 uses `/mnt/hdd1`; colva1/2/3 use `/mnt/hdd2`.
 
-- **colva1:** R04 shard 1/4 **running**, 8 jobs, **23/120** manifests.
-- **colva2:** R04 shard 0/4 **running**, 8 jobs, **23/120** manifests.
-- **colva3:** R04 shard 3/4 **running**, 8 jobs, **48/120** manifests.
+- **colva1:** R04 shard 1/4 **running**, 8 jobs, **24/120** manifests.
+- **colva2:** R04 shard 0/4 **running**, 8 jobs, **24/120** manifests.
+- **colva3:** R04 shard 3/4 **running**, 8 jobs, **49/120** manifests.
 - **colva4:** R04 shard 2/4 **restarted after BrokenProcessPool**, 8 jobs,
   **86/120** manifests; it resumes from the cached 86 and is running again.
 - **OpenCode on colva4:** HTTP 200 on port 4096.
@@ -93,8 +93,8 @@ Each VOSS container is capped at **44 GiB** and **10 CPUs**, with **8 jobs** and
 - **colva2:** busy with R04 shard 0.
 - **colva3:** busy with R04 shard 3.
 - **colva4:** busy with R04 shard 2.
-- **GitHub Actions:** **R02 test running** (run `46445480060`): **45 of 80
-  jobs succeeded**, 36 running, no failures. This confirms a one-run shard
+- **GitHub Actions:** **R02 test running** (run `46445480060`): **50 of 80
+  jobs succeeded**, 31 running, no failures. This confirms a one-run shard
   fits the job limit. R01/R03/R07 remain off Actions because their full
   one-run matrices would take more calendar time than the colvas.
 - **No VOSS compute is idle on any colva.**
@@ -114,12 +114,18 @@ Already in the manuscript from earlier commits:
 - trace-statistics table
 - the machines, costs and capacity tables
 
-Added by the paper subagent (PR #158, branch `v2/paper-experiments`):
+Added by the paper subagent (PR #158 and PR #159):
 
 - a generated R08 results macro and VOSS row of the holders table
 - R08 central cell: **74% deadlines met [68, 79]**, median response 0.63 s,
   p99 at least 29 s, 5 holders mean / 8 peak, 5% pool utilisation
 - the 74% result is below the planned 95% target and is reported as measured
+- R05 forge table and finding: forged answers **470 per 1,000** without audit,
+  **0.03** at 1% audit and **0.0093** at 5%; deadlines met change
+  **+0.86 points [-2.2, 3.9]** and **+1.3 points [-1.3, 4.0]**
+- R06 ablation figure: removing warm sandboxes **−5.1 points [1.8, 8.6]**,
+  backup attempts **−4.9 points [1.1, 8.0]**, synchronous-first **−4.0 points
+  [0.42, 7.8]**; the other five removals' intervals include zero
 
 Not usable in Results yet:
 
@@ -127,8 +133,8 @@ Not usable in Results yet:
   rows have 0% deadlines met and 100% censored invocations.
 - **D01a, D02_DROP and D02_FORGE** are development-split and pre-`v2-freeze`;
   guardrails 22 and 31 keep them out of Results.
-- **R05 and R06** are now collected: 120 and 90 runs, committed under
-  `results/R05` and `results/R06`. A paper subagent is adding them.
+- **R05 and R06** are collected: 120 and 90 runs, committed under
+  `results/R05` and `results/R06`, and **now in the manuscript** via PR #159.
 
 Ready but not yet in the manuscript:
 
@@ -145,11 +151,10 @@ Still pending and must stay marked:
 - T45 (domain-failure decision), T28 (code revision/appendix), T46 (parameter
   ledger) and the author inputs
 
-PR #158 was merged into `revision-v2` at `2613da3`; a fresh PDF was built and
-pushed on `review/paper-draft-2026-11-30` at
-`manuscript/pdf/VOSS-v2-draft.pdf` (SHA-256 `55132eb67a48...`, 240,887 bytes).
-R05/R06 summaries are committed; a paper subagent is adding their tables and
-markers, after which the PDF will be rebuilt.
+PR #158 was merged at `2613da3` and PR #159 at `d4a5184`. A fresh PDF was built
+and pushed on `review/paper-draft-2026-12-01` at
+`manuscript/pdf/VOSS-v2-draft.pdf` (SHA-256 `1bcd48842dcd...`, 257,923 bytes).
+It includes R08, R05 and R06.
 
 ## What is left
 
@@ -239,7 +244,7 @@ later reservation.
 | R06 | 90/90 | colva2 HDD `R06/` | `results/R06` |
 | R08 | 10/10 | colva4 HDD `R08/` | `results/node-R08` |
 | R09 | 20/20 | colva4 HDD `R09/` | `results/node-R09` |
-| R04 | 180/480 | colva1 HDD `R04/` (23) + colva2 HDD `R04/` (23) + colva3 HDD `R04/` (48) + colva4 HDD `R04/` (86) | no; incomplete |
+| R04 | 183/480 | colva1 HDD `R04/` (24) + colva2 HDD `R04/` (24) + colva3 HDD `R04/` (49) + colva4 HDD `R04/` (86) | no; incomplete |
 | V13 | 0/6 | none | no |
 
 R05 and R06 finished collection at 00:18 on 1 Dec and are committed under
