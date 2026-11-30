@@ -1,8 +1,8 @@
 # Experiment status and handover snapshot
 
-Last updated: **2026-12-01 00:45 IST**
-Status: **All four colvas running R04; R05/R06 collected and pushed; R02 test
-running on Actions.**
+Last updated: **2026-12-01 02:55 IST**
+Status: **All four colvas running R04; R05/R06 in the paper; R02 completed on
+Actions and merged.**
 Read `docs/handoff/HANDOVER.md` first for the full guide.
 
 ## Machine state
@@ -68,11 +68,11 @@ All four nodes have the same capacity: **20 CPU cores, 62 GiB RAM, 8 GiB swap**.
 Each VOSS container is capped at **44 GiB** and **10 CPUs**, with **8 jobs** and
 `taskset -c 2-17`. colva4 uses `/mnt/hdd1`; colva1/2/3 use `/mnt/hdd2`.
 
-- **colva1:** R04 shard 1/4 **running**, 8 jobs, **24/120** manifests.
-- **colva2:** R04 shard 0/4 **running**, 8 jobs, **24/120** manifests.
-- **colva3:** R04 shard 3/4 **running**, 8 jobs, **49/120** manifests.
-- **colva4:** R04 shard 2/4 **restarted after BrokenProcessPool**, 8 jobs,
-  **86/120** manifests; it resumes from the cached 86 and is running again.
+- **colva1:** R04 shard 1/4 **running**, 8 jobs, **31/120** manifests.
+- **colva2:** R04 shard 0/4 **running**, 8 jobs, **33/120** manifests.
+- **colva3:** R04 shard 3/4 **running**, 8 jobs, **55/120** manifests.
+- **colva4:** R04 shard 2/4 **running**, 8 jobs, **94/120** manifests after
+  resuming from its cached 86.
 - **OpenCode on colva4:** HTTP 200 on port 4096.
 - **Actions R01/R02/R03/R07:** **cancelled after debugging**; the jobs were not
   queued, they were hitting the 340-minute timeout.
@@ -93,10 +93,10 @@ Each VOSS container is capped at **44 GiB** and **10 CPUs**, with **8 jobs** and
 - **colva2:** busy with R04 shard 0.
 - **colva3:** busy with R04 shard 3.
 - **colva4:** busy with R04 shard 2.
-- **GitHub Actions:** **R02 test running** (run `46445480060`): **50 of 80
-  jobs succeeded**, 31 running, no failures. This confirms a one-run shard
-  fits the job limit. R01/R03/R07 remain off Actions because their full
-  one-run matrices would take more calendar time than the colvas.
+- **GitHub Actions:** **R02 completed** (run `46445480060`): **all 82 jobs
+  succeeded**, no failures. The one-run shard format is validated. Results are
+  merged in PR #160 at `4fab59b`. R01/R03/R07 remain off Actions because their
+  full one-run matrices would take more calendar time than the colvas.
 - **No VOSS compute is idle on any colva.**
 
 ## Why `sleep infinity` is expected
@@ -155,6 +155,23 @@ PR #158 was merged at `2613da3` and PR #159 at `d4a5184`. A fresh PDF was built
 and pushed on `review/paper-draft-2026-12-01` at
 `manuscript/pdf/VOSS-v2-draft.pdf` (SHA-256 `1bcd48842dcd...`, 257,923 bytes).
 It includes R08, R05 and R06.
+
+## Overleaf port
+
+- Source tree: `manuscript/` on `revision-v2` (currently `4fab59b`).
+- Prepared upload: `manuscript-overleaf.zip` at the repository root, 65 KB.
+- The zip has `main.tex` at its **root**, not inside a `manuscript/` folder.
+- It contains `sections/`, `generated/` (including `macros.tex`,
+  `tab_forge.tex`, `tab_holders.tex`), `figures/ablation.pdf`, `diagrams/`,
+  `diagram-styles.tex`, `refs.bib` and `main.tex`.
+- It deliberately excludes `results/`, `runs/`, `reviews/`, `main.pdf`,
+  `main.synctex.gz`, `pdf/` and the writing-notes Markdown.
+- Overleaf: **New Project -> Upload Project -> choose the zip**, then set
+  **Main document = `main.tex`** and **Compiler = pdfLaTeX**, TeX Live 2024.
+  `acmart` and `ACM-Reference-Format` are part of the TeX Live image.
+- To update, upload the new zip to the same project or replace the changed
+  files. The generated macros and ablation figure are already committed, so
+  Overleaf never runs Python.
 
 ## What is left
 
@@ -244,7 +261,7 @@ later reservation.
 | R06 | 90/90 | colva2 HDD `R06/` | `results/R06` |
 | R08 | 10/10 | colva4 HDD `R08/` | `results/node-R08` |
 | R09 | 20/20 | colva4 HDD `R09/` | `results/node-R09` |
-| R04 | 183/480 | colva1 HDD `R04/` (24) + colva2 HDD `R04/` (24) + colva3 HDD `R04/` (49) + colva4 HDD `R04/` (86) | no; incomplete |
+| R04 | 213/480 | colva1 HDD `R04/` (31) + colva2 HDD `R04/` (33) + colva3 HDD `R04/` (55) + colva4 HDD `R04/` (94) | no; incomplete |
 | V13 | 0/6 | none | no |
 
 R05 and R06 finished collection at 00:18 on 1 Dec and are committed under
