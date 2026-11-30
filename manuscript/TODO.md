@@ -35,8 +35,7 @@ generated macro or table.
 | T27 | `conclusion.tex` | What was measured: the headline results, and the pool size and load below which the approach stops working (held-out experiments). |
 | T29 | `results.tex` | Finding sentence: deadlines met by \voss{} and by the best baseline at equal $K$, with the paired difference and its interval; the range of $K$ for which the difference holds. |
 | T30 | `results.tex` | Second paragraph: holders needed to meet 95\% of deadlines, per system; latency and slowdown distributions (Figure~\ref{fig:latency}); comparison with the trusted hosts and with the exact program. |
-| T31 | `results.tex` | Table: per system, concurrent holders (mean, peak), distinct holders per key version, key releases per hour, warm memory. |
-| T32 | `results.tex` | Finding sentence and the statistics of such periods over the whole run: how many, how long, what share of all missed deadlines falls inside them, per system. |
+| T32 | `results.tex` | Share of all missed deadlines inside episodes; time series (Figure~\ref{fig:episode}). |
 | T33 | `results.tex` | Finding sentence: the pool size and load below which no system meets 95\% of deadlines, and the region in which \voss{} does and the baselines do not. |
 | T34 | `results.tex` | Finding sentence with paired differences; time until a dropping worker gets no more invocations; number of workers excluded although they did not drop work. |
 | T36 | `results.tex` | Table: results until the ban, by audit probability $p$ and share of class-P owners. |

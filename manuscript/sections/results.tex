@@ -16,8 +16,8 @@ Figure~\ref{fig:main} shows deadlines met for every provisioning system of Table
 $K \in \{2, 4, 8, 16\}$ and without a budget, at three load levels. The systems run under the same budget, so a
 difference at equal $K$ comes from which workers hold the key and what they keep warm, and not from how many hold it.
 The line for keys on $K$ workers chosen without the model separates the two: it uses the whole budget at all times.
-Table~\ref{tab:holders} reports what \voss{} spends at the central setting: concurrent key holders, distinct holders
-per key version, key releases per hour, and memory in warm sandboxes.
+Table~\ref{tab:holders} reports what each system spends at the central setting: concurrent key holders, distinct
+holders per key version, key releases per hour, and memory in warm sandboxes.
 \todoitem{T30}{held-out experiments}{Second paragraph: holders needed to meet 95\% of deadlines, per system; latency
 and slowdown distributions (Figure~\ref{fig:latency}); comparison with the trusted hosts and with the exact program.}
 At the central setting, the \VResCentralSeeds{} runs of \voss{} (\VResCentralWorkers{} workers, holder budget
@@ -41,27 +41,43 @@ enter the percentile at their deadline.
 \end{figure}
 
 \begin{table}[t]
-\caption{Key holders and warm memory of \voss{} at the central setting: \VResCentralWorkers{} workers, holder budget
+\caption{Key holders and warm memory per system at the central setting: \VResCentralWorkers{} workers, holder budget
 \VResCentralBudget{}, the middle load level (pool utilisation \VResCentralUtilPct\%), \VRunWarmupHours{}~h warm-up and
 \VRunMeasuredHours{} measured hours, the held-out trace split, the calibrated fleet of Table~\ref{tab:machines}, and
 \VResCentralSeeds{} seeds. Values are means over seeds, except the peak.}
 \label{tab:holders}
-\small
-\begin{tabular}{@{}lrrrrr@{}}
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{@{}P{34mm}rrrrr@{}}
 \toprule
 \input{generated/tab_holders}
 \end{tabular}
 \end{table}
-\todoitem{T31}{held-out experiments}{Table: per system, concurrent holders (mean, peak), distinct holders per key
-version, key releases per hour, warm memory.}
 
 \subsection{Why the baselines miss deadlines}
 \label{sec:res-mechanism}
 
-Figure~\ref{fig:episode} follows one function through a period in which several of its key holders leave. It shows,
-for \voss{} and for the best baseline, the number of key holders, the invocations waiting, and the invocations that
-miss their deadline over time. \todoitem{T32}{held-out experiments}{Finding sentence and the statistics of such
-periods over the whole run: how many, how long, what share of all missed deadlines falls inside them, per system.}
+At the central setting, \voss{} met \VResMechVossDeadline\% of deadlines and spent \VResMechVossHours{} hours in
+\VResMechVossEpisodes{} episodes per run; the hybrid histogram met \VResMechHybridDeadline\% and spent
+\VResMechHybridHours{} hours in \VResMechHybridEpisodes{} episodes. \voss{} spent \VResMechHourDiff{} more hours in
+episodes (95\% interval \VResMechHourDiffLo--\VResMechHourDiffHi; Table~\ref{tab:episodes}). Figure~\ref{fig:episode}
+follows one function through a period in which several of its key holders leave. It shows, for \voss{} and for the
+best baseline, the number of key holders, the invocations waiting, and the invocations that miss their deadline over
+time. \todoitem{T32}{held-out experiments}{Share of all missed deadlines inside episodes; time series
+(Figure~\ref{fig:episode}).}
+
+\begin{table}[t]
+\caption{Deadline-miss episodes per system at the central setting: \VResCentralWorkers{} workers, holder budget
+\VResCentralBudget{}, the middle load level, \VRunWarmupHours{}~h warm-up and \VRunMeasuredHours{} measured hours, the
+held-out trace split, the calibrated fleet of Table~\ref{tab:machines}, and \VResCentralSeeds{} seeds. An episode is
+an interval in which a function's deadline-miss rate over 10~s exceeds 50\%. Values are means over seeds.}
+\label{tab:episodes}
+\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\input{generated/tab_episodes}
+\end{tabular}
+\end{table}
 
 \begin{figure}[t]
 \centering
