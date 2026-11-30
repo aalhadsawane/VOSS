@@ -33,6 +33,17 @@ dssh colva2 'cat /sys/fs/cgroup/user.slice/user-1015.slice/cgroup.controllers'
 dssh colva3 'cat /sys/fs/cgroup/user.slice/user-1014.slice/cgroup.controllers'
 ```
 
+If `cpu` is still absent, the existing user manager was started with the old
+delegation. Log out and back in, or restart the user manager when no VOSS
+process is running:
+
+```bash
+sudo systemctl restart user@1015.service   # colva2
+sudo systemctl restart user@1014.service   # colva3
+```
+
+This kills that user's processes and sessions; it does **not** reboot the host.
+
 ## 2. Verify rootless Podman
 
 ```bash
