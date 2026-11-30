@@ -129,6 +129,22 @@ The four colvas give about **32 concurrent runs**. R04 runs at roughly
   result collection and V13.
 - **Everything cannot finish inside the 72-hour reservation.**
 
+## Draft plan for the professor
+
+Do not wait for all held-out runs to produce a draft.
+
+- **Draft v0, now:** D01a, D02_DROP, R05, R06, R08 and R09 are complete. R08/R09
+  summaries are already committed; D01a/D02_DROP/R05/R06 need collection.
+- **Draft v1, about 30–36 h:** add R04 once all four shards finish.
+- **Draft v2, about 36–42 h:** add R02 if colva4 finishes its R04 shard early and
+  runs R02 while the other nodes finish R04.
+- **R07:** about 44 h across all colvas. With the 72-hour window it may reach
+  most but not all of its 710 runs; do not report a partial R07.
+- **R01/R03:** schedule for the next reservation.
+
+The draft must label R01/R03/R07 as pending and must not present R04 as complete
+until all 480 runs exist.
+
 ## Actions with smaller shards?
 
 Smaller shards do not fix the binding limit. A single 28-hour simulation run
