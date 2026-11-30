@@ -97,8 +97,8 @@ Each VOSS container is capped at **44 GiB** and **10 CPUs**, with **8 jobs** and
   succeeded**, no failures. The one-run shard format is validated. Results are
   merged in PR #160 at `4fab59b`. R01/R03/R07 remain off Actions because their
   full one-run matrices would take more calendar time than the colvas.
-- **colva2 diagnostic:** one R02 exact-wait seed on cores 18–19; it is
-  diagnostic-only, separate from R04.
+- **colva2 diagnostics:** two R02 seed-1 variants on cores 18–19 — exact wait
+  and no planning cap; diagnostic-only, separate from R04.
 - **No VOSS compute is idle on any colva.**
 
 ## Why `sleep infinity` is expected
@@ -206,11 +206,18 @@ does not gain deadlines. This points at provisioning or placement rather than a
 trace or calibration mismatch. R08 independently produced the same 74% VOSS
 cell.
 
-A diagnostic is running on **colva2 cores 18–19**, separate from R04: R02 seed 1
-with the exact per-worker wait replay (`voss.cost.wait_model=per_worker`,
-D-139). It is **not a reported run**. Its result will show whether the occupancy
-wait estimate explains the gap. The result stays out of the paper until the
-diagnosis is complete.
+Two diagnostics are running on **colva2 cores 18–19**, separate from R04 and
+**not reported**:
+
+1. R02 seed 1 with the exact per-worker wait replay
+   (`voss.cost.wait_model=per_worker`, D-139).
+2. R02 seed 1 with the D-137 planning cap removed
+   (`voss.planner.max_plan_workers=500`).
+
+The first tests whether the occupancy wait estimate explains the gap. The
+second tests whether the 40-worker planning pre-filter is the cause: the
+keep-alive baselines have no such cap, while VOSS plans only the top 40 workers.
+Both results stay out of the paper until the diagnosis is complete.
 
 ## What is left
 
