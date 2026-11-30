@@ -106,10 +106,34 @@ the sweep is running. This is normal for this setup.
 
 ## What is left
 
-- **R04:** 391 runs remain (480 total, 89 complete).
-- **R01, R02, R03, R07:** not started; queued on Actions.
+- **R04:** 372 runs remain (480 total, 108 complete).
+- **R01, R02, R03, R07:** 3,610 runs not started.
 - **R05/R06/D01a/D02_DROP:** complete runs, summary collection pending.
 - **V13:** 0/6; needs host-level Firecracker/TPM and cannot run in Podman.
+
+## Remaining-time estimate
+
+The four colvas give about **32 concurrent runs**. R04 runs at roughly
+**4 runs/hour per node** at 8 jobs, so the fleet is about **16 runs/hour**.
+
+- **R04:** about **30 hours** because the four shards are unbalanced: colva4 is
+  near half done, colva2/colva1 are starting from zero.
+- **R01/R02/R03/R07:** about **9–10 days** after R04 on the same four nodes.
+- **All remaining simulated experiments:** about **10–11 days**, excluding
+  result collection and V13.
+- **Result collection:** a few hours, mostly I/O.
+
+## Actions with smaller shards?
+
+Possible in principle, but not a reliable speed-up. A single 28-hour simulation
+run takes roughly **6 hours on a 4-vCPU runner**, which is already close to or
+over the **340-minute job limit**. Smaller shards reduce the number of runs per
+job but do not shorten an individual run. Before relying on Actions, one
+single-run shard must be tested end to end.
+
+Recommendation: keep the colvas as the primary compute and treat Actions as a
+possible parallel channel for small specs (R02/R07) only after a single-run
+test passes. Do not restart R01/R03 on Actions with their current shard size.
 
 ## Next on colvas
 
