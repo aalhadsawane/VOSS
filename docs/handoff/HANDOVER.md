@@ -7,7 +7,7 @@ lives, what can continue elsewhere, and what was cleaned up.
 ## Short answer
 
 - **Finished:** D01a, D02_DROP, R05, R06, R08, R09.
-- **Partial:** R04, **88 of 480 runs**.
+- **Partial:** R04, **89 of 480 runs**.
 - **Not started on colvas:** R01, R02, R03, R07; they are on GitHub Actions.
 - **V13:** 0/6, never passed the Firecracker guest boot.
 - **All VOSS experiments run inside rootless Podman containers.** There are no
@@ -201,6 +201,18 @@ processes.** All VOSS runtime containers are rootless Podman.
 helixml. The earlier “start everything” command was a manual `sudo` command,
 not a boot unit. Never run that command again; start only the specific VOSS
 process needed.
+
+## Can Actions workloads run on the colvas?
+
+Technically yes, if they run inside the same canary-matching container and on
+the same `v2-freeze` commit. In practice only **colva4** has a working no-sudo
+Podman runtime. colva2 and colva3 have no Podman and their Docker API is denied
+to `voss` without sudo, so they cannot run VOSS workloads without admin setup.
+colva4 is already saturated by R04 at 8 jobs / 44 GB; adding a second 8-job
+container would return to the OOM conditions seen earlier.
+
+So the colvas are **not a replacement for the 4-vCPU Actions fleet**. Keep
+R01/R02/R03/R07 on Actions and use colva4 for R04.
 
 ## Other users on the colvas
 
