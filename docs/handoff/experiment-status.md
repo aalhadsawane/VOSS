@@ -1,6 +1,6 @@
 # Experiment status and handover snapshot
 
-Last updated: **2026-11-30 16:55 IST**
+Last updated: **2026-11-30 17:45 IST**
 Status: **colva4 running R04; colva2/colva3 blocked on rootless cgroup
 delegation; colva1 idle for VOSS; Actions queued.**
 Read `docs/handoff/HANDOVER.md` first for the full guide.
@@ -62,34 +62,44 @@ colva1 admin workloads are light and co-running is allowed. The colva3 helixml
 stack is gone; only the untouched `node-admin` tail provisioner and monitoring
 remain.
 
-## Live status — 2026-11-30 16:55 IST
+## Live status — 2026-11-30 17:45 IST
 
-- **Podman runtime `voss-runtime`: Up 20 hours.**
-- **OpenCode server: HTTP 200 on port 4096.**
-- **R04 shard 2/4: running, 8 jobs, 76/120 manifests.**
-- Host memory: **36 GiB used of 62 GiB**, container hard limit **44 GiB**.
-- **Canary: `c72c6744cad261c1` matches.**
-- **Actions R01/R02/R03/R07: all four queued**, waiting on GitHub runner
-  capacity. They have not started.
+All four nodes have the same capacity: **20 CPU cores, 62 GiB RAM, 8 GiB swap**.
+Each VOSS container is capped at **44 GiB** and **10 CPUs**, with **8 jobs** and
+`taskset -c 2-17`. colva4 uses `/mnt/hdd1`; colva1/2/3 use `/mnt/hdd2`.
+
+- **colva2:** R04 shard 0/4 **running**, 8 jobs.
+- **colva3:** R04 shard 3/4 **running**, 8 jobs, **27/120** manifests.
+- **colva4:** R04 shard 2/4 **running**, 8 jobs, **80/120** manifests.
+- **colva1:** runtime ready; waiting on the copied venv and canary, then R04
+  shard 1/4.
+- **OpenCode on colva4:** HTTP 200 on port 4096.
+- **Actions R01/R02/R03/R07:** all four **queued**, no runner assigned.
 - No host sudo is available (`sudo -n` returns 1).
 
-R04 total across nodes is **103/480**: 76 new runs on colva4, 27 archived on
-colva3. The other shards remain archived.
+## Canary status
+
+| Node | Canary `c72c6744cad261c1` |
+|---|---|
+| colva2 | **match** |
+| colva3 | **match** |
+| colva4 | **match** |
+| colva1 | **pending** (venv copy in progress) |
 
 ## Idle compute
 
-- **colva4:** busy with R04 shard 2 at 8 jobs; no spare VOSS capacity.
-- **colva2:** **idle** — Podman 3.4 installed, but the rootless CPU cgroup is
-  not delegated (`cpu controller not available`). Needs the `user@.service`
-  drop-in and linger.
-- **colva3:** **idle** — same cgroup delegation issue.
-- **colva1:** **idle for VOSS** — no Podman; admin workloads are light and
-  co-running is allowed.
-- **GitHub Actions:** **idle** — R01/R02/R03/R07 are queued, no runner assigned.
+- **colva2:** busy with R04 shard 0.
+- **colva3:** busy with R04 shard 3.
+- **colva4:** busy with R04 shard 2.
+- **colva1:** **idle until its venv/canary is ready**, then starts R04 shard 1.
+- **GitHub Actions:** **idle** — R01/R02/R03/R07 queued, no runner assigned.
 
-The exact admin commands are in `docs/handoff/podman-setup.md`. After the
-delegation fix: colva2 for R04 shard 0, colva3 for R04 shard 3, colva1 for
-shard 1, colva4 for shard 2.
+## Why `sleep infinity` is expected
+
+The container's PID 1 is deliberately `sleep infinity`. It only keeps the
+rootless container alive. The actual workload runs as a detached
+`podman exec` process; `podman ps` therefore shows `sleep infinity` even while
+the sweep is running. This is normal for this setup.
 
 ## What is left
 
@@ -123,7 +133,7 @@ shard 1, colva4 for shard 2.
 | R06 | 90/90 | colva2 HDD `R06/` | no; collect later |
 | R08 | 10/10 | colva4 HDD `R08/` | `results/node-R08` |
 | R09 | 20/20 | colva4 HDD `R09/` | `results/node-R09` |
-| R04 | 103/480 | colva3 HDD `R04/` (27) + colva4 HDD `R04/` (76) | no; incomplete |
+| R04 | 107/480 | colva2 HDD `R04/` (0) + colva3 HDD `R04/` (27) + colva4 HDD `R04/` (80) | no; incomplete |
 | V13 | 0/6 | none | no |
 
 R05, R06, D01a and D02_DROP are complete but their collectors were stopped at
@@ -144,7 +154,8 @@ small `results/` trees.
 
 ## R04
 
-- colva3 archived **27/120**; colva4 is running shard 2 at **76/120**.
+- colva2 is running shard 0 at **0/120**; colva3 is running shard 3 at
+  **27/120**; colva4 is running shard 2 at **80/120**.
 - colva1 and colva2 had no completed runs when the handover stopped them.
 - R04 is **not complete**; do not report it as a result.
 - Resume on another machine with 8 jobs after copying the HDD `R04` trees; the
