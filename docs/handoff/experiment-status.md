@@ -1,8 +1,8 @@
 # Experiment status and handover snapshot
 
-Last updated: **2026-12-01 02:55 IST**
-Status: **All four colvas running R04; R05/R06 in the paper; R02 completed on
-Actions and merged.**
+Last updated: **2026-12-01 03:15 IST**
+Status: **All four colvas running R04; R05/R06 in the paper; R02 complete but
+its paper PR is held for a decision.**
 Read `docs/handoff/HANDOVER.md` first for the full guide.
 
 ## Machine state
@@ -69,7 +69,7 @@ Each VOSS container is capped at **44 GiB** and **10 CPUs**, with **8 jobs** and
 `taskset -c 2-17`. colva4 uses `/mnt/hdd1`; colva1/2/3 use `/mnt/hdd2`.
 
 - **colva1:** R04 shard 1/4 **running**, 8 jobs, **31/120** manifests.
-- **colva2:** R04 shard 0/4 **running**, 8 jobs, **33/120** manifests.
+- **colva2:** R04 shard 0/4 **running**, 8 jobs, **36/120** manifests.
 - **colva3:** R04 shard 3/4 **running**, 8 jobs, **55/120** manifests.
 - **colva4:** R04 shard 2/4 **running**, 8 jobs, **94/120** manifests after
   resuming from its cached 86.
@@ -135,6 +135,10 @@ Not usable in Results yet:
   guardrails 22 and 31 keep them out of Results.
 - **R05 and R06** are collected: 120 and 90 runs, committed under
   `results/R05` and `results/R06`, and **now in the manuscript** via PR #159.
+- **R02** is complete and collected, but its paper PR **#161 is open and not
+  merged**. It reports VOSS at **74%** deadlines met against **87%** for the
+  hybrid histogram; this conflicts with H1/H2 and needs a decision.
+- **R02 results data** are merged into `revision-v2` via PR #160.
 
 Ready but not yet in the manuscript:
 
@@ -155,6 +159,11 @@ PR #158 was merged at `2613da3` and PR #159 at `d4a5184`. A fresh PDF was built
 and pushed on `review/paper-draft-2026-12-01` at
 `manuscript/pdf/VOSS-v2-draft.pdf` (SHA-256 `1bcd48842dcd...`, 257,923 bytes).
 It includes R08, R05 and R06.
+
+**R02 is not in this PDF or the Overleaf zip.** Its paper PR #161 is open and
+held: R02 ranks VOSS **74%** deadlines met against **87%** for the hybrid
+histogram, **86%** greedy-dual, **85%** fixed keep-alive and **83%** on demand.
+This is the frozen-code measurement and conflicts with H1/H2.
 
 ## Overleaf port
 
@@ -261,7 +270,7 @@ later reservation.
 | R06 | 90/90 | colva2 HDD `R06/` | `results/R06` |
 | R08 | 10/10 | colva4 HDD `R08/` | `results/node-R08` |
 | R09 | 20/20 | colva4 HDD `R09/` | `results/node-R09` |
-| R04 | 213/480 | colva1 HDD `R04/` (31) + colva2 HDD `R04/` (33) + colva3 HDD `R04/` (55) + colva4 HDD `R04/` (94) | no; incomplete |
+| R04 | 216/480 | colva1 HDD `R04/` (31) + colva2 HDD `R04/` (36) + colva3 HDD `R04/` (55) + colva4 HDD `R04/` (94) | no; incomplete |
 | V13 | 0/6 | none | no |
 
 R05 and R06 finished collection at 00:18 on 1 Dec and are committed under
