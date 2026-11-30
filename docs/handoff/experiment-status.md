@@ -1,6 +1,6 @@
 # Experiment status and handover snapshot
 
-Last updated: **2026-11-30 17:45 IST**
+Last updated: **2026-11-30 18:05 IST**
 Status: **colva4 running R04; colva2/colva3 blocked on rootless cgroup
 delegation; colva1 idle for VOSS; Actions queued.**
 Read `docs/handoff/HANDOVER.md` first for the full guide.
@@ -74,7 +74,8 @@ Each VOSS container is capped at **44 GiB** and **10 CPUs**, with **8 jobs** and
 - **colva1:** runtime ready; waiting on the copied venv and canary, then R04
   shard 1/4.
 - **OpenCode on colva4:** HTTP 200 on port 4096.
-- **Actions R01/R02/R03/R07:** all four **queued**, no runner assigned.
+- **Actions R01/R02/R03/R07:** **cancelled after debugging**; the jobs were not
+  queued, they were hitting the 340-minute timeout.
 - No host sudo is available (`sudo -n` returns 1).
 
 ## Canary status
@@ -92,7 +93,9 @@ Each VOSS container is capped at **44 GiB** and **10 CPUs**, with **8 jobs** and
 - **colva3:** busy with R04 shard 3.
 - **colva4:** busy with R04 shard 2.
 - **colva1:** **idle until its venv/canary is ready**, then starts R04 shard 1.
-- **GitHub Actions:** **idle** — R01/R02/R03/R07 queued, no runner assigned.
+- **GitHub Actions:** **no usable run** — the four runs were cancelled after
+  confirming the 340-minute timeout. Actions 4-vCPU runners cannot finish a
+  28-hour shard.
 
 ## Why `sleep infinity` is expected
 
@@ -133,7 +136,7 @@ the sweep is running. This is normal for this setup.
 | R06 | 90/90 | colva2 HDD `R06/` | no; collect later |
 | R08 | 10/10 | colva4 HDD `R08/` | `results/node-R08` |
 | R09 | 20/20 | colva4 HDD `R09/` | `results/node-R09` |
-| R04 | 107/480 | colva2 HDD `R04/` (0) + colva3 HDD `R04/` (27) + colva4 HDD `R04/` (80) | no; incomplete |
+| R04 | 108/480 | colva2 HDD `R04/` (0) + colva3 HDD `R04/` (27) + colva4 HDD `R04/` (81) | no; incomplete |
 | V13 | 0/6 | none | no |
 
 R05, R06, D01a and D02_DROP are complete but their collectors were stopped at
@@ -163,17 +166,24 @@ small `results/` trees.
 
 ## GitHub Actions
 
-R01, R02, R03 and R07 were restarted on `v2-freeze` at 17:02 UTC on 29 Nov;
-they are cloud-only and do not use the colvas. All four are still **queued** for
-runner capacity:
+R01, R02, R03 and R07 were restarted on `v2-freeze` at 17:02 UTC on 29 Nov.
+They are cloud-only and do not use the colvas.
+
+**Debug result:** labels are correct (`ubuntu-latest`), the runner group is
+GitHub Actions, there are no self-hosted runners, and no workflow concurrency
+group is set. The apparent "queued" status was misleading. Matrix jobs started
+at 17:02 and were **cancelled at 22:42 and 04:23 after the 340-minute job
+timeout**. A 4-vCPU runner cannot finish a 28-hour simulation shard.
+
+All four runs were cancelled:
 
 - R01 `46287326577`
 - R02 `46287332936`
 - R03 `46287338834`
 - R07 `46287345705`
 
-The previous four runs (`45964487189`, `45964478846`, `45964469303`,
-`45964460660`) were canceled.
+The previous four runs were also cancelled. Do not restart these on Actions
+without reducing the shard size.
 
 ## V13
 
