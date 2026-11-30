@@ -104,6 +104,32 @@ rootless container alive. The actual workload runs as a detached
 `podman exec` process; `podman ps` therefore shows `sleep infinity` even while
 the sweep is running. This is normal for this setup.
 
+## Paper status
+
+Already in the manuscript from earlier commits:
+
+- calibration tables from the measured bundles
+- trace-statistics table
+- the machines, costs and capacity tables
+- R08 decision-timing data and R09 upper-bound data are committed under
+  `results/node-R08` and `results/node-R09`
+
+Ready but not yet in the manuscript:
+
+- D01a, D02_DROP, D02_FORGE, R05 and R06: complete runs; summary collection is
+  running now.
+- R02: Actions one-run shard run `46429042646` is in progress.
+
+Still pending and must stay marked:
+
+- R01, R03, R04 and R07
+- V13 emulation
+- T45 (domain-failure decision), T28 (code revision/appendix), T46 (parameter
+  ledger) and the author inputs
+
+A paper subagent is filling only the completed experiment tables/markers; the
+main prose is not being rewritten.
+
 ## What is left
 
 - **R04:** 372 runs remain (480 total, 108 complete).
@@ -178,8 +204,9 @@ later reservation.
   and linger, colva2 can run R04 shard 0 and colva3 shard 3.
 - **colva1:** no Podman yet; admin workloads are light, so co-running a VOSS
   shard is acceptable after installation.
-- **Actions:** R01/R02/R03/R07 stay on Actions. They are too large for the
-  available colva capacity.
+- **Actions:** only **R02** is running there as the one-run shard test. R01,
+  R03 and R07 remain off Actions; their shard counts or run times make a
+  one-run matrix impractical.
 
 ## Completed results
 
@@ -238,8 +265,20 @@ All four runs were cancelled:
 - R03 `46287338834`
 - R07 `46287345705`
 
-The previous four runs were also cancelled. Do not restart these on Actions
-without reducing the shard size.
+The previous four runs were also cancelled.
+
+### Decision
+
+R01 and R03 are **not** restarted on Actions: one-run shards would need more
+than the 256-job matrix limit, and their runs are already at the 340-minute job
+limit. R07 stays off Actions for the same reason.
+
+**R02 is the Actions test:** branch `v2/actions-r02`, request
+`runs/requests/experiment/r02-actions.yaml`, **80 one-run shards**, run
+`46429042646`. It is in progress; 40 jobs run at once, the rest queue. If a
+single run fits inside the job limit, R02 finishes on Actions. If it times out,
+Actions is closed for these 28-hour simulations and all remaining work stays on
+colvas.
 
 ## V13
 
