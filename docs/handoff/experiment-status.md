@@ -1,6 +1,6 @@
 # Experiment status and handover snapshot
 
-Last updated: **2026-11-30 18:20 IST**
+Last updated: **2026-11-30 18:25 IST**
 Status: **colva4 running R04; colva2/colva3 blocked on rootless cgroup
 delegation; colva1 idle for VOSS; Actions queued.**
 Read `docs/handoff/HANDOVER.md` first for the full guide.
@@ -71,7 +71,7 @@ Each VOSS container is capped at **44 GiB** and **10 CPUs**, with **8 jobs** and
 - **colva1:** R04 shard 1/4 **running**, 8 jobs, **0/120** manifests.
 - **colva2:** R04 shard 0/4 **running**, 8 jobs, **0/120** manifests.
 - **colva3:** R04 shard 3/4 **running**, 8 jobs, **27/120** manifests.
-- **colva4:** R04 shard 2/4 **running**, 8 jobs, **81/120** manifests.
+- **colva4:** R04 shard 2/4 **running**, 8 jobs, **83/120** manifests.
 - **OpenCode on colva4:** HTTP 200 on port 4096.
 - **Actions R01/R02/R03/R07:** **cancelled after debugging**; the jobs were not
   queued, they were hitting the 340-minute timeout.
@@ -191,7 +191,7 @@ later reservation.
 | R06 | 90/90 | colva2 HDD `R06/` | no; collect later |
 | R08 | 10/10 | colva4 HDD `R08/` | `results/node-R08` |
 | R09 | 20/20 | colva4 HDD `R09/` | `results/node-R09` |
-| R04 | 108/480 | colva1 HDD `R04/` (0) + colva2 HDD `R04/` (0) + colva3 HDD `R04/` (27) + colva4 HDD `R04/` (81) | no; incomplete |
+| R04 | 110/480 | colva1 HDD `R04/` (0) + colva2 HDD `R04/` (0) + colva3 HDD `R04/` (27) + colva4 HDD `R04/` (83) | no; incomplete |
 | V13 | 0/6 | none | no |
 
 R05, R06, D01a and D02_DROP are complete but their collectors were stopped at
@@ -214,7 +214,7 @@ small `results/` trees.
 
 - colva1 is running shard 1 at **0/120**; colva2 is running shard 0 at
   **0/120**; colva3 is running shard 3 at **27/120**; colva4 is running shard 2
-  at **81/120**.
+  at **83/120**.
 - colva1 and colva2 had no completed runs when the handover stopped them.
 - R04 is **not complete**; do not report it as a result.
 - Resume on another machine with 8 jobs after copying the HDD `R04` trees; the
