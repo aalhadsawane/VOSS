@@ -7,10 +7,11 @@ lives, what can continue elsewhere, and what was cleaned up.
 ## Short answer
 
 - **Finished:** D01a, D02_DROP, R05, R06, R08, R09.
-- **Partial:** R04, **28 of 480 runs**.
+- **Partial:** R04, **88 of 480 runs**.
 - **Not started on colvas:** R01, R02, R03, R07; they are on GitHub Actions.
 - **V13:** 0/6, never passed the Firecracker guest boot.
-- **All colva experiment processes and containers are stopped.**
+- **All VOSS experiments run inside rootless Podman containers.** There are no
+  host-level VOSS experiment processes.
 - **All large run data has been moved to the HDD tier.**
 - **GitHub Actions is cloud-only and can continue; it does not need the colvas.**
 
@@ -194,7 +195,8 @@ jump host.
 
 Checked after cleanup: **no enabled VOSS, helixml, cockroach or compose systemd
 units; no root/voss crontab; no `/etc/rc.local`; no profile hooks; no voss user
-units or autostart entries; no VOSS containers or experiment processes.**
+units or autostart entries; no VOSS host containers or host-level experiment
+processes.** All VOSS runtime containers are rootless Podman.
 `docker.service` is enabled, but nothing in its boot path starts VOSS or
 helixml. The earlier “start everything” command was a manual `sudo` command,
 not a boot unit. Never run that command again; start only the specific VOSS
@@ -215,11 +217,12 @@ Checked 2026-11-29 18:49 IST; none of this is VOSS:
   systemd, cron or shell history. A separate `tail-provisioner` container
   belongs to `node-admin` and was not touched. Monitoring
   (netdata/grafana/telegraf) remains. `peercompute` cockroach was stopped and
-  `cockroachdb.service` disabled on 29 Nov. No VOSS containers.
+  `cockroachdb.service` disabled on 29 Nov. No VOSS Docker containers; VOSS
+  runs in rootless Podman.
 - **colva4:** none.
 
-Before resuming R04 or a full sweep, ask the colva1 and colva3 owners to stop
-their workloads.
+VOSS currently uses colva4. The colva1 and colva3 workloads remain; ask their
+owners before placing a heavy VOSS job there.
 
 ## Open items
 

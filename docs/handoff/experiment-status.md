@@ -1,12 +1,13 @@
 # Experiment status and handover snapshot
 
-Last updated: **2026-11-30 01:10 IST**
+Last updated: **2026-11-30 13:05 IST**
 Status: **stopped and archived for machine handover.**
 Read `docs/handoff/HANDOVER.md` first for the full guide.
 
 ## Machine state
 
-- **No VOSS experiment process is running on any colva.**
+- **All VOSS experiments run inside rootless Podman containers.** There are no
+  host-level VOSS experiment processes.
 - VOSS Docker containers are stopped and removed: `noble` on colva1/colva2/colva4
   and `voss-r04` on colva3.
 - Remote opencode servers and the colva4 tmux session are stopped.
@@ -35,7 +36,8 @@ Checked **2026-11-29 18:49 IST**; nothing below belongs to VOSS.
   A separate `tail-provisioner` container belongs to `node-admin`
   (`/home/node-admin/tail-provisioner`) and was not touched. Monitoring
   (netdata/grafana/telegraf) remains. `peercompute` cockroach was stopped on
-  29 Nov and `cockroachdb.service` is disabled. No VOSS containers.
+  29 Nov and `cockroachdb.service` is disabled. No VOSS Docker containers;
+  VOSS runs in rootless Podman.
 
 ## VOSS boot safety
 
@@ -45,7 +47,8 @@ Checked on colva3 on 29 Nov, after cleanup:
 - **No crontab entries** for root or `voss`.
 - **No `/etc/rc.local`; no profile hooks** in `.bashrc` or `.profile`.
 - **No user systemd units** or autostart entries for `voss`.
-- **No VOSS containers** and **no VOSS experiment processes**.
+- **No VOSS host containers** and **no host-level VOSS experiment
+  processes**; all VOSS runtime containers are rootless Podman.
 - `docker.service` is the only enabled service related to containers; it has no
   VOSS startup hook.
 
@@ -57,18 +60,18 @@ containers blindly; start only the VOSS-specific process that is needed.
 Ask the owners to stop the colva1 and colva3 workloads before starting a
 compute-heavy VOSS run.
 
-## Live status — 2026-11-30 01:10 IST
+## Live status — 2026-11-30 13:05 IST
 
-- **Podman runtime `voss-runtime`: Up 4 hours.**
+- **Podman runtime `voss-runtime`: Up 16 hours.**
 - **OpenCode server: HTTP 200 on port 4096.**
-- **R04 shard 2/4: running, 8 jobs, 14/120 manifests.**
-- Host memory: **32 GiB used of 62 GiB**, container hard limit **44 GiB**.
+- **R04 shard 2/4: running, 8 jobs, 61/120 manifests.**
+- Host memory: **35 GiB used of 62 GiB**, container hard limit **44 GiB**.
 - **Canary: `c72c6744cad261c1` matches.**
 - **Actions R01/R02/R03/R07: all four queued**, waiting on GitHub runner
   capacity. They have not started.
 - No host sudo is available (`sudo -n` returns 1).
 
-R04 total across nodes is **41/480**: 14 new runs on colva4, 27 archived on
+R04 total across nodes is **88/480**: 61 new runs on colva4, 27 archived on
 colva3. The other shards remain archived.
 
 ## Completed results
@@ -81,7 +84,7 @@ colva3. The other shards remain archived.
 | R06 | 90/90 | colva2 HDD `R06/` | no; collect later |
 | R08 | 10/10 | colva4 HDD `R08/` | `results/node-R08` |
 | R09 | 20/20 | colva4 HDD `R09/` | `results/node-R09` |
-| R04 | 41/480 | colva3 HDD `R04/` (27) + colva4 HDD `R04/` (14) | no; incomplete |
+| R04 | 88/480 | colva3 HDD `R04/` (27) + colva4 HDD `R04/` (61) | no; incomplete |
 | V13 | 0/6 | none | no |
 
 R05, R06, D01a and D02_DROP are complete but their collectors were stopped at
@@ -102,7 +105,7 @@ small `results/` trees.
 
 ## R04
 
-- colva3 archived **27/120**; colva4 is running shard 2 at **14/120**.
+- colva3 archived **27/120**; colva4 is running shard 2 at **61/120**.
 - colva1 and colva2 had no completed runs when the handover stopped them.
 - R04 is **not complete**; do not report it as a result.
 - Resume on another machine with 8 jobs after copying the HDD `R04` trees; the
