@@ -1,8 +1,8 @@
 # Experiment status and handover snapshot
 
-Last updated: **2026-11-30 18:55 IST**
-Status: **colva4 running R04; colva2/colva3 blocked on rootless cgroup
-delegation; colva1 idle for VOSS; Actions queued.**
+Last updated: **2026-12-01 00:25 IST**
+Status: **All four colvas running R04; R05/R06 collected and pushed; R02 test
+running on Actions.**
 Read `docs/handoff/HANDOVER.md` first for the full guide.
 
 ## Machine state
@@ -68,10 +68,11 @@ All four nodes have the same capacity: **20 CPU cores, 62 GiB RAM, 8 GiB swap**.
 Each VOSS container is capped at **44 GiB** and **10 CPUs**, with **8 jobs** and
 `taskset -c 2-17`. colva4 uses `/mnt/hdd1`; colva1/2/3 use `/mnt/hdd2`.
 
-- **colva1:** R04 shard 1/4 **running**, 8 jobs, **0/120** manifests.
-- **colva2:** R04 shard 0/4 **running**, 8 jobs, **0/120** manifests.
-- **colva3:** R04 shard 3/4 **running**, 8 jobs, **27/120** manifests.
-- **colva4:** R04 shard 2/4 **running**, 8 jobs, **84/120** manifests.
+- **colva1:** R04 shard 1/4 **running**, 8 jobs, **23/120** manifests.
+- **colva2:** R04 shard 0/4 **running**, 8 jobs, **23/120** manifests.
+- **colva3:** R04 shard 3/4 **running**, 8 jobs, **48/120** manifests.
+- **colva4:** R04 shard 2/4 **restarted after BrokenProcessPool**, 8 jobs,
+  **86/120** manifests; it resumes from the cached 86 and is running again.
 - **OpenCode on colva4:** HTTP 200 on port 4096.
 - **Actions R01/R02/R03/R07:** **cancelled after debugging**; the jobs were not
   queued, they were hitting the 340-minute timeout.
@@ -92,9 +93,8 @@ Each VOSS container is capped at **44 GiB** and **10 CPUs**, with **8 jobs** and
 - **colva2:** busy with R04 shard 0.
 - **colva3:** busy with R04 shard 3.
 - **colva4:** busy with R04 shard 2.
-- **GitHub Actions:** **no usable run** — the four runs were cancelled after
-  confirming the 340-minute timeout. Actions 4-vCPU runners cannot finish a
-  28-hour shard.
+- **GitHub Actions:** **R02 test running** (run `46445480060`), 40 jobs at
+  once; R01/R03/R07 remain off Actions.
 - **No VOSS compute is idle on any colva.**
 
 ## Why `sleep infinity` is expected
@@ -125,14 +125,16 @@ Not usable in Results yet:
   rows have 0% deadlines met and 100% censored invocations.
 - **D01a, D02_DROP and D02_FORGE** are development-split and pre-`v2-freeze`;
   guardrails 22 and 31 keep them out of Results.
-- **R05 and R06** are complete but their summaries are still collecting.
+- **R05 and R06** are now collected: 120 and 90 runs, committed under
+  `results/R05` and `results/R06`. A paper subagent is adding them.
 
 Ready but not yet in the manuscript:
 
 - **D01a** summary and hashes are committed under `results/D01a`.
 - **D02_DROP** summary and hashes are committed under `results/D02_DROP`.
-- R05 and R06: summary collection is running; add them once committed.
-- R02: Actions one-run shard run `46429042646` is in progress.
+- **R05** and **R06** are committed; the paper subagent is adding their tables
+  and markers now.
+- R02: Actions one-run shard run `46445480060` is in progress.
 
 Still pending and must stay marked:
 
@@ -144,13 +146,14 @@ Still pending and must stay marked:
 PR #158 was merged into `revision-v2` at `2613da3`; a fresh PDF was built and
 pushed on `review/paper-draft-2026-11-30` at
 `manuscript/pdf/VOSS-v2-draft.pdf` (SHA-256 `55132eb67a48...`, 240,887 bytes).
-R05/R06 data will be added after their summaries are committed.
+R05/R06 summaries are committed; a paper subagent is adding their tables and
+markers, after which the PDF will be rebuilt.
 
 ## What is left
 
-- **R04:** 372 runs remain (480 total, 108 complete).
+- **R04:** 300 runs remain (480 total, 180 complete).
 - **R01, R02, R03, R07:** 3,610 runs not started.
-- **R05/R06/D01a/D02_DROP:** complete runs, summary collection pending.
+- **R05/R06/D01a/D02_DROP:** complete and collected.
 - **V13:** 0/6; needs host-level Firecracker/TPM and cannot run in Podman.
 
 ## Remaining-time estimate
@@ -160,8 +163,7 @@ The four colvas give about **32 concurrent runs**. R04 runs at roughly
 
 **Reservation window: about 72 hours from 30 Nov 18:00 IST.**
 
-- **R04:** about **30 hours** because the four shards are unbalanced: colva4 is
-  near half done, colva2/colva1 are starting from zero.
+- **R04:** about **18–24 hours**; 300 runs remain at roughly 16 runs/hour.
 - **Remaining colva time after R04:** about **42 hours**, or roughly **650
   further runs** at 16 runs/hour.
 - **R02 (80) + R07 (710) = 790 runs**, about **49 hours**. That does not fit
@@ -175,8 +177,9 @@ The four colvas give about **32 concurrent runs**. R04 runs at roughly
 
 Do not wait for all held-out runs to produce a draft.
 
-- **Draft v0, now:** D01a, D02_DROP, R05, R06, R08 and R09 are complete. R08/R09
-  summaries are already committed; D01a/D02_DROP/R05/R06 need collection.
+- **Draft v0, now:** D01a, D02_DROP, R05, R06, R08 and R09 are complete and
+  collected. Only R08 is eligible for Results; D01a/D02_DROP are
+  development-split and pre-freeze, and R09's trusted-host rows are unusable.
 - **Draft v1, about 30–36 h:** add R04 once all four shards finish.
 - **Draft v2, about 36–42 h:** add R02 if colva4 finishes its R04 shard early and
   runs R02 while the other nodes finish R04.
@@ -228,18 +231,17 @@ later reservation.
 
 | Spec | Completed | Raw data location | Summary in git |
 |---|---:|---|---|
-| D01a | 9/9 | colva2 HDD `D01a/` | no; collect later |
-| D02_DROP | 12/12 | colva4 HDD `D02_DROP/` | no; collect later |
-| R05 | 120/120 | colva1 HDD `R05/` + colva4 HDD `R05/` | no; collect later |
-| R06 | 90/90 | colva2 HDD `R06/` | no; collect later |
+| D01a | 9/9 | colva2 HDD `D01a/` | `results/D01a` |
+| D02_DROP | 12/12 | colva4 HDD `D02_DROP/` | `results/D02_DROP` |
+| R05 | 120/120 | colva1 HDD `R05/` + colva4 HDD `R05/` | `results/R05` |
+| R06 | 90/90 | colva2 HDD `R06/` | `results/R06` |
 | R08 | 10/10 | colva4 HDD `R08/` | `results/node-R08` |
 | R09 | 20/20 | colva4 HDD `R09/` | `results/node-R09` |
-| R04 | 111/480 | colva1 HDD `R04/` (0) + colva2 HDD `R04/` (0) + colva3 HDD `R04/` (27) + colva4 HDD `R04/` (84) | no; incomplete |
+| R04 | 180/480 | colva1 HDD `R04/` (23) + colva2 HDD `R04/` (23) + colva3 HDD `R04/` (48) + colva4 HDD `R04/` (86) | no; incomplete |
 | V13 | 0/6 | none | no |
 
-R05, R06, D01a and D02_DROP are complete but their collectors were stopped at
-15:10; the raw Parquet logs are intact. `experiments.collect` can summarise
-them later; R06 is about 65 GB and takes hours.
+R05 and R06 finished collection at 00:18 on 1 Dec and are committed under
+`results/R05` (120 runs) and `results/R06` (90 runs).
 
 ## HDD data roots
 
