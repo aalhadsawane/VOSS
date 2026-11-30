@@ -15,6 +15,24 @@ dssh colva2 'sudo apt-get update && sudo apt-get install -y podman uidmap slirp4
 dssh colva3 'sudo apt-get update && sudo apt-get install -y podman uidmap slirp4netns crun conmon fuse-overlayfs && sudo loginctl enable-linger voss'
 ```
 
+## 1a. Delegate the CPU cgroup and enable linger
+
+Podman 3.4 on colva2 and colva3 fails with
+`the requested cgroup controller cpu is not available` because the default
+`user@.service` delegates only `pids memory`. Add `cpu` and enable linger:
+
+```bash
+dssh colva2 'sudo mkdir -p /etc/systemd/system/user@.service.d && printf "[Service]\nDelegate=pids memory cpu\n" | sudo tee /etc/systemd/system/user@.service.d/delegate.conf && sudo systemctl daemon-reload && sudo loginctl enable-linger voss'
+dssh colva3 'sudo mkdir -p /etc/systemd/system/user@.service.d && printf "[Service]\nDelegate=pids memory cpu\n" | sudo tee /etc/systemd/system/user@.service.d/delegate.conf && sudo systemctl daemon-reload && sudo loginctl enable-linger voss'
+```
+
+Verify the user slice now advertises `cpu`:
+
+```bash
+dssh colva2 'cat /sys/fs/cgroup/user.slice/user-1015.slice/cgroup.controllers'
+dssh colva3 'cat /sys/fs/cgroup/user.slice/user-1014.slice/cgroup.controllers'
+```
+
 ## 2. Verify rootless Podman
 
 ```bash
@@ -68,6 +86,19 @@ c72c6744cad261c1 c72c6744cad261c1 True
 ```
 
 If either differs, stop. Do not start a reported run.
+
+## 6a. colva1
+
+colva1 is an admin node; its workloads are light. Install Podman and delegate
+the CPU cgroup the same way, using UID **1008**:
+
+```bash
+dssh colva1 'sudo apt-get update && sudo apt-get install -y podman uidmap slirp4netns crun conmon fuse-overlayfs && sudo mkdir -p /etc/systemd/system/user@.service.d && printf "[Service]\nDelegate=pids memory cpu\n" | sudo tee /etc/systemd/system/user@.service.d/delegate.conf && sudo systemctl daemon-reload && sudo loginctl enable-linger voss'
+dssh colva1 'sudo chown -R voss:voss /mnt/hdd2/voss-runs/colva1'
+dssh colva1 'podman rm -f voss-runtime >/dev/null 2>&1 || true; podman run -d --name voss-runtime --userns=keep-id --network host --memory=44g --memory-swap=44g --cpus=10 --pids-limit=4096 --security-opt no-new-privileges --cap-drop=ALL -v /home/voss:/home/voss -v /mnt/hdd2:/mnt/hdd2 -w /home/voss/voss-run ubuntu:24.04 sleep infinity'
+dssh colva1 'podman exec --user root voss-runtime bash -lc "apt-get update -qq && apt-get install -y -qq ca-certificates curl git && curl -LsSf https://astral.sh/uv/install.sh | sh && cd /home/voss/voss-run && UV_PROJECT_ENVIRONMENT=/home/voss/voss-run/.venv-podman /root/.local/bin/uv sync --frozen"'
+dssh colva1 'podman exec --user root voss-runtime chown -R 1008:1008 /home/voss/voss-run/.venv-podman'
+```
 
 ## 7. Start R04
 

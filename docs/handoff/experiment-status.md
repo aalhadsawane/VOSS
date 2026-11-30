@@ -1,7 +1,8 @@
 # Experiment status and handover snapshot
 
 Last updated: **2026-11-30 16:55 IST**
-Status: **stopped and archived for machine handover.**
+Status: **colva4 running R04; colva2/colva3 blocked on rootless cgroup
+delegation; colva1 idle for VOSS; Actions queued.**
 Read `docs/handoff/HANDOVER.md` first for the full guide.
 
 ## Machine state
@@ -10,14 +11,14 @@ Read `docs/handoff/HANDOVER.md` first for the full guide.
   host-level VOSS experiment processes.
 - VOSS Docker containers are stopped and removed: `noble` on colva1/colva2/colva4
   and `voss-r04` on colva3.
-- Remote opencode servers and the colva4 tmux session are stopped.
+- **colva4 OpenCode server is running** on port 4096 inside `voss-runtime`.
 - All run data is moved to the HDD tier; no VOSS run data remains on the SSDs.
 - R08/R09 summaries are committed on `results/node-2026-11-27`; raw run data is
   on the HDDs.
 - No machine was rebooted. **colva1 must not be rebooted; it is the lab jump
   host.**
-- **No colva reservation is needed from now on.** The machines can be handed to
-  the other user.
+- The colvas remain reserved for VOSS. colva1 admin workloads are light and
+  co-running is allowed.
 
 ## Other users on the colvas
 
@@ -57,8 +58,9 @@ The earlier “start everything” command was a manual `sudo` command under
 containers blindly; start only the VOSS-specific process that is needed.
 - **colva4:** none.
 
-Ask the owners to stop the colva1 and colva3 workloads before starting a
-compute-heavy VOSS run.
+colva1 admin workloads are light and co-running is allowed. The colva3 helixml
+stack is gone; only the untouched `node-admin` tail provisioner and monitoring
+remain.
 
 ## Live status — 2026-11-30 16:55 IST
 
@@ -77,13 +79,17 @@ colva3. The other shards remain archived.
 ## Idle compute
 
 - **colva4:** busy with R04 shard 2 at 8 jobs; no spare VOSS capacity.
-- **colva2:** **idle** — no Podman, Docker API denied to `voss`.
-- **colva3:** **idle** — no Podman, Docker API denied to `voss`.
-- **colva1:** **idle for VOSS** — reserved for its admin workloads.
+- **colva2:** **idle** — Podman 3.4 installed, but the rootless CPU cgroup is
+  not delegated (`cpu controller not available`). Needs the `user@.service`
+  drop-in and linger.
+- **colva3:** **idle** — same cgroup delegation issue.
+- **colva1:** **idle for VOSS** — no Podman; admin workloads are light and
+  co-running is allowed.
 - **GitHub Actions:** **idle** — R01/R02/R03/R07 are queued, no runner assigned.
 
-After Podman is installed on colva2 and colva3, use those three colvas:
-colva2 for R04 shards 0/1, colva3 for R04 shard 3, colva4 for shard 2.
+The exact admin commands are in `docs/handoff/podman-setup.md`. After the
+delegation fix: colva2 for R04 shard 0, colva3 for R04 shard 3, colva1 for
+shard 1, colva4 for shard 2.
 
 ## What is left
 
@@ -99,12 +105,13 @@ colva2 for R04 shards 0/1, colva3 for R04 shard 3, colva4 for shard 2.
 - **After shard 2:** start another R04 shard on colva4, copying its archived
   data first. Do not add a second container while shard 2 runs; two 8-job
   containers would risk another host OOM.
-- **colva2 and colva3:** idle for VOSS because they have no Podman and their
-  Docker API is not accessible to `voss` without sudo. They cannot be used
-  without an admin installing Podman or granting Docker access.
-- **Actions:** R01/R02/R03/R07 can technically run on colva4, but it is already
-  saturated by R04 and colva2/3 are unavailable. Keep them on Actions; colva
-  runs are not a substitute for the 4-vCPU Actions fleet.
+- **colva2 and colva3:** Podman is installed, but rootless containers fail
+  with `cpu controller not available`. After the `user@.service` delegation fix
+  and linger, colva2 can run R04 shard 0 and colva3 shard 3.
+- **colva1:** no Podman yet; admin workloads are light, so co-running a VOSS
+  shard is acceptable after installation.
+- **Actions:** R01/R02/R03/R07 stay on Actions. They are too large for the
+  available colva capacity.
 
 ## Completed results
 
