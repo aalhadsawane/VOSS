@@ -104,17 +104,32 @@ did not drop work.}
 \label{sec:res-forge}
 
 Here a share of class-P owners return results that the function did not compute, for a stated fraction of the
-invocations they run. Table~\ref{tab:forge} gives the forged results that reached clients and the forged results a
-worker returned before it was banned, for each audit probability, next to the bound $1-(1-p)^n$ of
-Section~\ref{sec:audit}. \todoitem{T35}{held-out experiments}{Finding sentence; overhead of the audit in executions and
-in deadlines met.}
+invocations they run. Table~\ref{tab:forge} gives the forged results that reached clients and all forged results
+returned, for each audit probability, next to the bound $1-(1-p)^n$ of
+Section~\ref{sec:audit}. Across the four class-P and forge cells, the audit reduced forged answers from
+\VResAuditWrongZeroPerK{} per 1,000 synchronous invocations without audit to \VResAuditWrongOnePerK{} at $p=1\%$ and
+\VResAuditWrongFivePerK{} at $p=5\%$. The audit changed deadlines met by \VResAuditDeadlineDiffOne{} points (95\%
+interval \VResAuditDeadlineDiffOneLo--\VResAuditDeadlineDiffOneHi) at $p=1\%$ and by \VResAuditDeadlineDiffFive{}
+points (\VResAuditDeadlineDiffFiveLo--\VResAuditDeadlineDiffFiveHi) at $p=5\%$. It changed attempts per invocation by
+\VResAuditAttemptsDiffOne{} (\VResAuditAttemptsDiffOneLo--\VResAuditAttemptsDiffOneHi) and
+\VResAuditAttemptsDiffFive{} (\VResAuditAttemptsDiffFiveLo--\VResAuditAttemptsDiffFiveHi).
 
 \begin{table}[t]
-\caption{Forged results accepted and results until the ban, by audit probability $p$ and share of class-P owners.}
+\caption{Forged answers and forged results per 1,000 synchronous invocations, and deadlines met, by audit probability
+$p$, share of class-P owners and forge probability. \VResCentralWorkers{} workers, holder budget
+\VResCentralBudget{}, the middle load level, \VRunWarmupHours{}~h warm-up and \VRunMeasuredHours{} measured hours, the
+held-out trace split, the calibrated fleet of Table~\ref{tab:machines}, and \VResCentralSeeds{} seeds. Each row is a
+mean over seeds.}
 \label{tab:forge}
-\small
-\todoitem{T36}{held-out experiments}{Table.}
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+\input{generated/tab_forge}
+\end{tabular}
 \end{table}
+\todoitem{T36}{held-out experiments}{Table: results until the ban, by audit probability $p$ and share of class-P
+owners.}
 
 \subsection{What each part of provisioning contributes}
 \label{sec:res-ablation}
@@ -123,14 +138,22 @@ Figure~\ref{fig:ablation} removes one element of provisioning at a time: the per
 (one speed number per machine remains); the deadline probability (a worker counts fully if its predicted time meets
 the deadline and not at all otherwise); the reliability model (every worker is assumed to stay); the expectation over
 scenarios (replaced by the worst case over a fixed number of lost holders); warm sandboxes; and backup attempts.
-\todoitem{T37}{held-out experiments}{Finding sentence per element with paired differences; prediction error and
-interval coverage of the run-time model for the four cases of Table~\ref{tab:cases}; distance of
-Algorithm~\ref{alg:prov} from the exact program on instances the exact program can solve.}
+Removing warm sandboxes, backup attempts or the rule that serves synchronous invocations first reduced deadlines met
+by \VResAblationNoWarmDrop{} points (95\% interval \VResAblationNoWarmDropLo--\VResAblationNoWarmDropHi),
+\VResAblationBackupDrop{} points (\VResAblationBackupDropLo--\VResAblationBackupDropHi) and
+\VResAblationSyncFirstDrop{} points (\VResAblationSyncFirstDropLo--\VResAblationSyncFirstDropHi). The intervals of
+the other removals include zero.
+\todoitem{T37}{held-out experiments}{Prediction error and interval coverage of the run-time model for the four cases
+of Table~\ref{tab:cases}; distance of Algorithm~\ref{alg:prov} from the exact program on instances the exact program
+can solve.}
 
 \begin{figure}[t]
 \centering
-\fbox{\parbox{0.9\linewidth}{\centering\small\textcolor{red}{Figure to be generated: bars with intervals, one per variant}}}
-\caption{Deadlines met by \voss{} and by \voss{} without each element of provisioning.}
+\includegraphics[width=0.9\linewidth]{figures/ablation.pdf}
+\caption{Deadlines met by \voss{} and by \voss{} without each element of provisioning. \VResCentralWorkers{} workers,
+holder budget \VResCentralBudget{}, the middle load level, \VRunWarmupHours{}~h warm-up and \VRunMeasuredHours{}
+measured hours, the held-out trace split, the calibrated fleet of Table~\ref{tab:machines}, and \VResCentralSeeds{}
+seeds. Bars are means over seeds with 95\% intervals.}
 \label{fig:ablation}
 \end{figure}
 

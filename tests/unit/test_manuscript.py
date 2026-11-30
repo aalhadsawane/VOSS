@@ -79,6 +79,9 @@ def test_generated_inputs_are_fresh() -> None:
 def test_generated_results_are_fresh() -> None:
     assert (MS / "generated" / "macros.tex").read_text() == render(results.values())
     assert (MS / "generated" / "tab_holders.tex").read_text() == results.holders_table()
+    assert (MS / "generated" / "tab_forge.tex").read_text() == results.forge_table()
+    figure = MS / "figures" / "ablation.pdf"
+    assert figure.read_bytes().startswith(b"%PDF")
 
 
 def test_calibration_macros_come_from_the_bundles() -> None:

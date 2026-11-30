@@ -39,9 +39,8 @@ generated macro or table.
 | T32 | `results.tex` | Finding sentence and the statistics of such periods over the whole run: how many, how long, what share of all missed deadlines falls inside them, per system. |
 | T33 | `results.tex` | Finding sentence: the pool size and load below which no system meets 95\% of deadlines, and the region in which \voss{} does and the baselines do not. |
 | T34 | `results.tex` | Finding sentence with paired differences; time until a dropping worker gets no more invocations; number of workers excluded although they did not drop work. |
-| T35 | `results.tex` | Finding sentence; overhead of the audit in executions and in deadlines met. |
-| T36 | `results.tex` | Table. |
-| T37 | `results.tex` | Finding sentence per element with paired differences; prediction error and interval coverage of the run-time model for the four cases of Table~\ref{tab:cases}; distance of Algorithm~\ref{alg:prov} from the exact program on instances the exact program can solve. |
+| T36 | `results.tex` | Table: results until the ban, by audit probability $p$ and share of class-P owners. |
+| T37 | `results.tex` | Prediction error and interval coverage of the run-time model for the four cases of Table~\ref{tab:cases}; distance of Algorithm~\ref{alg:prov} from the exact program on instances the exact program can solve. |
 | T38 | `results.tex` | Table and one paragraph: deadlines met when the deadline's multiple of the execution time, the share of functions that may run twice, the key rotation period, each swept constant of Table~\ref{tab:constants} and the machine mix are varied one at a time. |
 | T40 | `results.tex` | Share of this capacity that the \VRunWorkers{}-worker runs use at their highest load. |
 | T41 | `method.tex` | Measured share of busy cores in the pool at each load level. |
