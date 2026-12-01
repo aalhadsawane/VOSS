@@ -2,7 +2,8 @@
 
 Last updated: **2026-12-02 01:30 IST**
 Status: **R04 at 476/480; R07 started on colva2/colva4; R05/R06 in the paper;
-R02 complete but its paper PR is held; synthetic sanity 4/6.**
+R02 complete but its paper PR is held; synthetic sanity 4/6 plus a second
+favourable sanity running.**
 Read `docs/handoff/HANDOVER.md` first for the full guide.
 
 ## Machine state
@@ -93,7 +94,8 @@ Each VOSS container is capped at **44 GiB** and **10 CPUs**, with **8 jobs** and
 - **colva2:** R04 shard 0, **120/120 — complete**; **R07 shard 0/2 running**.
 - **colva3:** R04 shard 3, **120/120 — complete**; **idle** (no repo checkout
   in `voss-runtime`, so R07 cannot start there yet).
-- **colva4:** R04 shard 2, **120/120 — complete**; **R07 shard 1/2 running**.
+- **colva4:** R04 shard 2, **120/120 — complete**; **R07 shard 1/2** and
+  **SANITY2** running.
 - **R04 overall: 476/480; 4 runs remain on colva1.**
 - **R07:** two shards started, one on colva2 and one on colva4, to use the
   compute freed by R04.
@@ -103,8 +105,9 @@ Each VOSS container is capped at **44 GiB** and **10 CPUs**, with **8 jobs** and
   full one-run matrices would take more calendar time than the colvas.
 - **colva2 diagnostics:** the no-planning-cap run completed; the exact-wait run
   was stopped after 22 h at only 9 simulated hours. Both are diagnostic-only.
-- **Synthetic sanity:** **4 of 6** points complete on colva1 cores 18–19;
-  diagnostic-only, not in git and not in the paper.
+- **Synthetic sanity 1:** **4 of 6** points complete on colva1 cores 18–19.
+- **Synthetic sanity 2:** five systems running on colva4 cores 18–19.
+- Both are diagnostic-only, not in git and not in the paper.
 - **colva3 is idle**: its `voss-runtime` has no `/work` checkout, so R07
   cannot start there without rebuilding the container.
 
@@ -205,6 +208,20 @@ function-specific speed rankings:
 - CPU-heavy functions A 1×, B 2×, C 4×; I/O-heavy A 1.5×, B 1.2×, C 1×.
 
 **Status: 4 of 6 points complete.** Results stay diagnostic until all six finish.
+
+A second diagnostic, `SANITY2`, is running on **colva4 cores 18–19**. It is the
+favourable operating region, not a reported cell:
+
+- 200 workers, 8 h horizon (4 h warm-up), load `rate_mult=6.3`;
+- deadline multiple **2.0**, `mem_frac=0.35`, `cpu_frac=1.0`, **K=2**;
+- same 20/30/50 class weights, with function-specific rank inversion:
+  CPU-heavy A 1× / B 2× / C 4×, memory-heavy A 1.5× / B 1.2× / C 1×,
+  I/O-heavy A 1× / B 1.5× / C 2×;
+- systems: VOSS, VOSS with the D-137 planning caps removed, fixed keep-alive,
+  hybrid histogram, on-demand.
+
+The baselines keep their published parameters. No calibration value is changed.
+The result is diagnostic only and cannot support H1/H2.
 
 ## R02 investigation
 
