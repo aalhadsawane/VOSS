@@ -1,8 +1,8 @@
 # Experiment status and handover snapshot
 
-Last updated: **2026-12-01 03:15 IST**
-Status: **All four colvas running R04; R05/R06 in the paper; R02 complete but
-its paper PR is held for a decision.**
+Last updated: **2026-12-02 01:30 IST**
+Status: **R04 at 476/480; R05/R06 in the paper; R02 complete but its paper PR
+is held; synthetic sanity 4/6.**
 Read `docs/handoff/HANDOVER.md` first for the full guide.
 
 ## Machine state
@@ -89,16 +89,19 @@ Each VOSS container is capped at **44 GiB** and **10 CPUs**, with **8 jobs** and
 
 ## Idle compute
 
-- **colva1:** busy with R04 shard 1.
-- **colva2:** busy with R04 shard 0.
-- **colva3:** busy with R04 shard 3.
-- **colva4:** busy with R04 shard 2.
+- **colva1:** R04 shard 1, **116/120**; also running the synthetic sanity.
+- **colva2:** R04 shard 0, **120/120 — complete**.
+- **colva3:** R04 shard 3, **120/120 — complete**.
+- **colva4:** R04 shard 2, **120/120 — complete**.
+- **R04 overall: 476/480; 4 runs remain on colva1.**
 - **GitHub Actions:** **R02 completed** (run `46445480060`): **all 82 jobs
   succeeded**, no failures. The one-run shard format is validated. Results are
   merged in PR #160 at `4fab59b`. R01/R03/R07 remain off Actions because their
   full one-run matrices would take more calendar time than the colvas.
-- **colva2 diagnostics:** two R02 seed-1 variants on cores 18–19 — exact wait
-  and no planning cap; diagnostic-only, separate from R04.
+- **colva2 diagnostics:** the no-planning-cap run completed; the exact-wait run
+  was stopped after 22 h at only 9 simulated hours. Both are diagnostic-only.
+- **Synthetic sanity:** **4 of 6** points complete on colva1 cores 18–19;
+  diagnostic-only, not in git and not in the paper.
 - **No VOSS compute is idle on any colva.**
 
 ## Why `sleep infinity` is expected
@@ -148,7 +151,8 @@ Ready but not yet in the manuscript:
 - **D02_DROP** summary and hashes are committed under `results/D02_DROP`.
 - **R05** and **R06** are committed; the paper subagent is adding their tables
   and markers now.
-- R02: Actions one-run shard run `46445480060` is in progress.
+- R02: Actions run `46445480060` completed and its data are merged in PR #160.
+  The paper update is PR #161; CI passed and it remains open.
 
 Still pending and must stay marked:
 
@@ -184,6 +188,20 @@ This is the frozen-code measurement and conflicts with H1/H2.
   files. The generated macros and ablation figure are already committed, so
   Overleaf never runs Python.
 
+## Synthetic sanity run
+
+A diagnostic-only run is on **colva1 cores 18–19**; it is not a measurement and
+is not in git or the paper. It uses synthetic machine classes with
+function-specific speed rankings:
+
+- 200 workers, 14 h horizon, load `rate_mult=6.3`, deadline multiple **2.0**;
+- `cpu_frac=1.0`, `mem_frac=0.4`, `K=2` and `K=4`;
+- class weights A 20%, B 30%, C 50%;
+- A fast, 32 GiB, NVMe; B mid, 16 GiB, SATA; C slow, 8 GiB, HDD;
+- CPU-heavy functions A 1×, B 2×, C 4×; I/O-heavy A 1.5×, B 1.2×, C 1×.
+
+**Status: 4 of 6 points complete.** Results stay diagnostic until all six finish.
+
 ## R02 investigation
 
 R02 is complete: VOSS **73.5%** deadlines met versus **86.9%** hybrid histogram,
@@ -206,24 +224,33 @@ does not gain deadlines. This points at provisioning or placement rather than a
 trace or calibration mismatch. R08 independently produced the same 74% VOSS
 cell.
 
-Two diagnostics are running on **colva2 cores 18–19**, separate from R04 and
-**not reported**:
+Two diagnostics ran on **colva2 cores 18–19**, separate from R04 and **not
+reported**:
 
-1. R02 seed 1 with the exact per-worker wait replay
-   (`voss.cost.wait_model=per_worker`, D-139).
-2. R02 seed 1 with the D-137 planning cap removed
-   (`voss.planner.max_plan_workers=500`).
+1. **Exact per-worker wait replay** (`voss.cost.wait_model=per_worker`, D-139).
+   **Stopped** after 22 h at 9 simulated hours; too slow to be useful.
+2. **Planning cap removed** (`voss.planner.max_plan_workers=500`). **Finished**.
 
-The first tests whether the occupancy wait estimate explains the gap. The
-second tests whether the 40-worker planning pre-filter is the cause: the
-keep-alive baselines have no such cap, while VOSS plans only the top 40 workers.
-Both results stay out of the paper until the diagnosis is complete.
+**No-cap result (seed 1): VOSS reaches 80.3% deadlines met on the measured
+horizon, versus 60.3% for the same seed in R02.** The 40-worker planning cap
+therefore explains about **20 points** of the 25-point gap to the baselines.
+
+It does **not** explain all of it. The same seed's hybrid histogram reached
+**87.9%** and fixed keep-alive **88.5%**, so VOSS remains about **7–8 points
+below** them even with the worker cap removed. The tenant and function
+pre-filters (`hot_top_k=20`, `hot_fn_k=50`) are still active, so this is not a
+fully uncapped planner.
+
+The exact-wait variant produced no usable result. Diagnostic results stay out
+of the paper.
 
 ## What is left
 
-- **R04:** 300 runs remain (480 total, 180 complete).
-- **R01, R02, R03, R07:** 3,610 runs not started.
+- **R04:** 4 runs remain (480 total, 476 complete).
+- **R01, R03, R07:** 3,530 runs not started; **R02 is complete**.
 - **R05/R06/D01a/D02_DROP:** complete and collected.
+- **Synthetic sanity:** 4/6 points; diagnostic only.
+- **R02CAP:** no-cap diagnostic finished at 80.3% for seed 1.
 - **V13:** 0/6; needs host-level Firecracker/TPM and cannot run in Podman.
 
 ## Remaining-time estimate
@@ -233,7 +260,7 @@ The four colvas give about **32 concurrent runs**. R04 runs at roughly
 
 **Reservation window: about 72 hours from 30 Nov 18:00 IST.**
 
-- **R04:** about **18–24 hours**; 300 runs remain at roughly 16 runs/hour.
+- **R04:** **under an hour**; 4 runs remain.
 - **Remaining colva time after R04:** about **42 hours**, or roughly **650
   further runs** at 16 runs/hour.
 - **R02 (80) + R07 (710) = 790 runs**, about **49 hours**. That does not fit
@@ -307,7 +334,7 @@ later reservation.
 | R06 | 90/90 | colva2 HDD `R06/` | `results/R06` |
 | R08 | 10/10 | colva4 HDD `R08/` | `results/node-R08` |
 | R09 | 20/20 | colva4 HDD `R09/` | `results/node-R09` |
-| R04 | 216/480 | colva1 HDD `R04/` (31) + colva2 HDD `R04/` (36) + colva3 HDD `R04/` (55) + colva4 HDD `R04/` (94) | no; incomplete |
+| R04 | 476/480 | colva1 HDD `R04/` (116) + colva2 HDD `R04/` (120) + colva3 HDD `R04/` (120) + colva4 HDD `R04/` (120) | no; 4 runs remain |
 | V13 | 0/6 | none | no |
 
 R05 and R06 finished collection at 00:18 on 1 Dec and are committed under
