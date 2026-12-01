@@ -1,8 +1,8 @@
 # Experiment status and handover snapshot
 
 Last updated: **2026-12-02 01:30 IST**
-Status: **R04 at 476/480; R05/R06 in the paper; R02 complete but its paper PR
-is held; synthetic sanity 4/6.**
+Status: **R04 at 476/480; R07 started on colva2/colva4; R05/R06 in the paper;
+R02 complete but its paper PR is held; synthetic sanity 4/6.**
 Read `docs/handoff/HANDOVER.md` first for the full guide.
 
 ## Machine state
@@ -90,10 +90,13 @@ Each VOSS container is capped at **44 GiB** and **10 CPUs**, with **8 jobs** and
 ## Idle compute
 
 - **colva1:** R04 shard 1, **116/120**; also running the synthetic sanity.
-- **colva2:** R04 shard 0, **120/120 — complete**.
-- **colva3:** R04 shard 3, **120/120 — complete**.
-- **colva4:** R04 shard 2, **120/120 — complete**.
+- **colva2:** R04 shard 0, **120/120 — complete**; **R07 shard 0/2 running**.
+- **colva3:** R04 shard 3, **120/120 — complete**; **idle** (no repo checkout
+  in `voss-runtime`, so R07 cannot start there yet).
+- **colva4:** R04 shard 2, **120/120 — complete**; **R07 shard 1/2 running**.
 - **R04 overall: 476/480; 4 runs remain on colva1.**
+- **R07:** two shards started, one on colva2 and one on colva4, to use the
+  compute freed by R04.
 - **GitHub Actions:** **R02 completed** (run `46445480060`): **all 82 jobs
   succeeded**, no failures. The one-run shard format is validated. Results are
   merged in PR #160 at `4fab59b`. R01/R03/R07 remain off Actions because their
@@ -102,7 +105,8 @@ Each VOSS container is capped at **44 GiB** and **10 CPUs**, with **8 jobs** and
   was stopped after 22 h at only 9 simulated hours. Both are diagnostic-only.
 - **Synthetic sanity:** **4 of 6** points complete on colva1 cores 18–19;
   diagnostic-only, not in git and not in the paper.
-- **No VOSS compute is idle on any colva.**
+- **colva3 is idle**: its `voss-runtime` has no `/work` checkout, so R07
+  cannot start there without rebuilding the container.
 
 ## Why `sleep infinity` is expected
 
@@ -247,7 +251,9 @@ of the paper.
 ## What is left
 
 - **R04:** 4 runs remain (480 total, 476 complete).
-- **R01, R03, R07:** 3,530 runs not started; **R02 is complete**.
+- **R01 and R03:** not started.
+- **R07:** started on colva2/colva4 as two shards; **890 runs**, not complete.
+- **R02 is complete**.
 - **R05/R06/D01a/D02_DROP:** complete and collected.
 - **Synthetic sanity:** 4/6 points; diagnostic only.
 - **R02CAP:** no-cap diagnostic finished at 80.3% for seed 1.
@@ -263,9 +269,9 @@ The four colvas give about **32 concurrent runs**. R04 runs at roughly
 - **R04:** **under an hour**; 4 runs remain.
 - **Remaining colva time after R04:** about **42 hours**, or roughly **650
   further runs** at 16 runs/hour.
-- **R02 (80) + R07 (710) = 790 runs**, about **49 hours**. That does not fit
-  in the 42 hours left after R04.
-- **R01/R02/R03/R07:** about **9–10 days** after R04 on the same four nodes.
+- **R07 (890 runs)** is about **44 hours** on all four colvas; it cannot finish
+  inside the remaining window.
+- **R01/R03:** about **9–10 days** after R04 on the same four nodes.
 - **All remaining simulated experiments:** about **10–11 days**, excluding
   result collection and V13.
 - **Everything cannot finish inside the 72-hour reservation.**
@@ -281,7 +287,7 @@ Do not wait for all held-out runs to produce a draft.
 - **Draft v2, about 36–42 h:** add R02 if colva4 finishes its R04 shard early and
   runs R02 while the other nodes finish R04.
 - **R07:** about 44 h across all colvas. With the 72-hour window it may reach
-  most but not all of its 710 runs; do not report a partial R07.
+  most but not all of its 890 runs; do not report a partial R07.
 - **R01/R03:** schedule for the next reservation.
 
 The draft must label R01/R03/R07 as pending and must not present R04 as complete
