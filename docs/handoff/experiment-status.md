@@ -1,9 +1,8 @@
 # Experiment status and handover snapshot
 
 Last updated: **2026-12-02 12:10 IST**
-Status: **R04 complete at 480/480, collection running; R07 at 80/890; SANITY1
-finished with VOSS winning at K=2 and K=4; SANITY2 finished with VOSS not
-winning; R02 still held.**
+Status: **R04 complete at 480/480, collection running; R01 K=2 cell started;
+R07 at 80/890; SANITY1 won, SANITY2 did not; R02 still held.**
 Read `docs/handoff/HANDOVER.md` first for the full guide.
 
 ## Machine state
@@ -90,7 +89,8 @@ Each VOSS container is capped at **44 GiB** and **10 CPUs**, with **8 jobs** and
 
 ## Idle compute
 
-- **colva1:** R04 shard 1, **120/120 — complete**; **R04 collection running**.
+- **colva1:** R04 shard 1, **120/120 — complete**; **R04 collection** and
+  **R01 K=2 cell** running.
 - **colva2:** R04 shard 0, **120/120 — complete**; **R07 shard 0/2 running**.
 - **colva3:** R04 shard 3, **120/120 — complete**; **idle** (no repo checkout
   in `voss-runtime`, so R07 cannot start there yet).
@@ -247,6 +247,35 @@ favourable operating region, not a reported cell:
 The baselines keep their published parameters. No calibration value is changed.
 The result is diagnostic only and cannot support H1/H2.
 
+## Experiment that could show VOSS better
+
+The current R02 is the wrong operating region for VOSS: K=8, pool utilisation
+about 5%, deadline 5× the warm run time, and only two measured CPU classes. A
+fair experiment that could show VOSS better needs all of:
+
+- **Low holder budget:** K=2 and K=4, so holder choice binds.
+- **High load:** `scenario.load.rate_mult=6.3`, so capacity is scarce.
+- **Tight deadline:** `scenario.deadline_multiple=2.0`.
+- **Memory pressure:** `scenario.envelope.mem_frac=0.4`, so warm sandboxes
+  cannot all fit.
+- **A measured fleet with function-specific rank inversion** — at least four
+  CPU/storage classes, two hosts per class, per-function run times that
+  disagree on which worker is fastest. A synthetic fleet cannot support a paper
+  claim.
+- **VOSS planning uncapped** for the pool (`max_plan_workers` at least the
+  worker count); the D-137 cap is a run-time fallback, not a scheduler property.
+- **Same K, timeouts, capacity and baseline parameters** for every system.
+- **10 paired seeds**, deadlines met as the primary metric, lost and late both
+  misses; bootstrap interval over seeds.
+- **Pre-registration before the held-out run**, and one held-out execution.
+
+Ablations must attribute the win: homogeneous fleet, reliability-blind, no warm
+planning, no admission. If VOSS only wins when the baselines are weakened, the
+claim is not supported.
+
+This is a hypothesis, not a result. A synthetic run cannot replace the measured
+held-out experiment.
+
 ## R02 investigation
 
 R02 is complete: VOSS **73.5%** deadlines met versus **86.9%** hybrid histogram,
@@ -292,7 +321,9 @@ of the paper.
 ## What is left
 
 - **R04:** **480/480 complete**; collection running.
-- **R01 and R03:** not started.
+- **R01 K=2 cell:** 80 runs started on colva1; it is a cell of R01 and will be
+  cached by the full R01 sweep.
+- **R01 and R03:** the rest is not started.
 - **R07:** started on colva2/colva4; **80/890 manifests**, not complete.
 - **R02 is complete**.
 - **R05/R06/D01a/D02_DROP:** complete and collected.
