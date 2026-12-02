@@ -1,9 +1,9 @@
 # Experiment status and handover snapshot
 
-Last updated: **2026-12-02 01:30 IST**
-Status: **R04 at 476/480; R07 started on colva2/colva4; R05/R06 in the paper;
-R02 complete but its paper PR is held; synthetic sanity 4/6 plus a second
-favourable sanity running.**
+Last updated: **2026-12-02 12:10 IST**
+Status: **R04 complete at 480/480, collection running; R07 at 80/890; SANITY1
+finished with VOSS winning at K=2 and K=4; SANITY2 finished with VOSS not
+winning; R02 still held.**
 Read `docs/handoff/HANDOVER.md` first for the full guide.
 
 ## Machine state
@@ -90,23 +90,22 @@ Each VOSS container is capped at **44 GiB** and **10 CPUs**, with **8 jobs** and
 
 ## Idle compute
 
-- **colva1:** R04 shard 1, **116/120**; also running the synthetic sanity.
+- **colva1:** R04 shard 1, **120/120 — complete**; **R04 collection running**.
 - **colva2:** R04 shard 0, **120/120 — complete**; **R07 shard 0/2 running**.
 - **colva3:** R04 shard 3, **120/120 — complete**; **idle** (no repo checkout
   in `voss-runtime`, so R07 cannot start there yet).
-- **colva4:** R04 shard 2, **120/120 — complete**; **R07 shard 1/2** and
-  **SANITY2** running.
-- **R04 overall: 476/480; 4 runs remain on colva1.**
-- **R07:** two shards started, one on colva2 and one on colva4, to use the
-  compute freed by R04.
+- **colva4:** R04 shard 2, **120/120 — complete**; **R07 shard 1/2 running**.
+- **R04 overall: 480/480 — complete.** Summary collection is running on
+  colva1; the other three shards still need collection.
+- **R07:** two shards, **80/890 manifests** so far.
 - **GitHub Actions:** **R02 completed** (run `46445480060`): **all 82 jobs
   succeeded**, no failures. The one-run shard format is validated. Results are
   merged in PR #160 at `4fab59b`. R01/R03/R07 remain off Actions because their
   full one-run matrices would take more calendar time than the colvas.
 - **colva2 diagnostics:** the no-planning-cap run completed; the exact-wait run
   was stopped after 22 h at only 9 simulated hours. Both are diagnostic-only.
-- **Synthetic sanity 1:** **4 of 6** points complete on colva1 cores 18–19.
-- **Synthetic sanity 2:** five systems running on colva4 cores 18–19.
+- **Synthetic sanity 1:** finished, **6/6**. VOSS won at K=2 and K=4.
+- **Synthetic sanity 2:** finished, **5/5**. VOSS did not win.
 - Both are diagnostic-only, not in git and not in the paper.
 - **colva3 is idle**: its `voss-runtime` has no `/work` checkout, so R07
   cannot start there without rebuilding the container.
@@ -207,7 +206,32 @@ function-specific speed rankings:
 - A fast, 32 GiB, NVMe; B mid, 16 GiB, SATA; C slow, 8 GiB, HDD;
 - CPU-heavy functions A 1×, B 2×, C 4×; I/O-heavy A 1.5×, B 1.2×, C 1×.
 
-**Status: 4 of 6 points complete.** Results stay diagnostic until all six finish.
+**SANITY1 finished, 6/6.** Deadlines met on the measured horizon:
+
+| System | K=2 | K=4 |
+|---|---:|---:|
+| **VOSS** | **28.8%** | **52.3%** |
+| Fixed keep-alive | 20.8% | 39.7% |
+| Hybrid histogram | 20.8% | 37.6% |
+
+VOSS wins both cells. It also wins both synchronous and asynchronous classes at
+K=4. This is the favourable operating region: low K, high load, tight deadline,
+memory pressure, and function-specific rank inversion.
+
+**SANITY2 finished, 5/5, and VOSS does not win it:**
+
+| System | Deadlines met |
+|---|---:|
+| Hybrid histogram | **30.5%** |
+| Fixed keep-alive | 29.9% |
+| On demand | 28.6% |
+| **VOSS** | **27.5%** |
+| VOSS with planning caps removed | 27.2% |
+
+VOSS is also far behind on synchronous calls: **13.1%** against **26.3–29.7%**
+for the baselines. The first win is therefore **not robust** to a different
+assignment of function-specific ranks. Do not use either sanity as a paper
+result.
 
 A second diagnostic, `SANITY2`, is running on **colva4 cores 18–19**. It is the
 favourable operating region, not a reported cell:
@@ -267,12 +291,12 @@ of the paper.
 
 ## What is left
 
-- **R04:** 4 runs remain (480 total, 476 complete).
+- **R04:** **480/480 complete**; collection running.
 - **R01 and R03:** not started.
-- **R07:** started on colva2/colva4 as two shards; **890 runs**, not complete.
+- **R07:** started on colva2/colva4; **80/890 manifests**, not complete.
 - **R02 is complete**.
 - **R05/R06/D01a/D02_DROP:** complete and collected.
-- **Synthetic sanity:** 4/6 points; diagnostic only.
+- **Synthetic sanity:** 6/6 and 5/5; diagnostic only.
 - **R02CAP:** no-cap diagnostic finished at 80.3% for seed 1.
 - **V13:** 0/6; needs host-level Firecracker/TPM and cannot run in Podman.
 
@@ -283,9 +307,9 @@ The four colvas give about **32 concurrent runs**. R04 runs at roughly
 
 **Reservation window: about 72 hours from 30 Nov 18:00 IST.**
 
-- **R04:** **under an hour**; 4 runs remain.
-- **Remaining colva time after R04:** about **42 hours**, or roughly **650
-  further runs** at 16 runs/hour.
+- **R04:** **complete**; collection remains.
+- **Remaining colva time:** about **42 hours**, or roughly **650 further runs**
+  at 16 runs/hour.
 - **R07 (890 runs)** is about **44 hours** on all four colvas; it cannot finish
   inside the remaining window.
 - **R01/R03:** about **9–10 days** after R04 on the same four nodes.
@@ -357,7 +381,7 @@ later reservation.
 | R06 | 90/90 | colva2 HDD `R06/` | `results/R06` |
 | R08 | 10/10 | colva4 HDD `R08/` | `results/node-R08` |
 | R09 | 20/20 | colva4 HDD `R09/` | `results/node-R09` |
-| R04 | 476/480 | colva1 HDD `R04/` (116) + colva2 HDD `R04/` (120) + colva3 HDD `R04/` (120) + colva4 HDD `R04/` (120) | no; 4 runs remain |
+| R04 | 480/480 | colva1 HDD `R04/` (120) + colva2 HDD `R04/` (120) + colva3 HDD `R04/` (120) + colva4 HDD `R04/` (120) | collection running; shards 0, 2, 3 still need collection |
 | V13 | 0/6 | none | no |
 
 R05 and R06 finished collection at 00:18 on 1 Dec and are committed under
