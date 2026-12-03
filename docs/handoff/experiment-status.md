@@ -2,8 +2,8 @@
 
 Last updated: **2026-12-04 01:55 IST**
 Status: **R01 K=2 cell finished, VOSS second behind eviction-aware; R01 K=4
-started; R04 complete with one shard collected; R07 at 404/890; R02 still
-held.**
+running; R10 scarcity cell queued for colva3; R04 complete, one shard collected;
+R07 at 404/890; R02 still held.**
 Read `docs/handoff/HANDOVER.md` first for the full guide.
 
 ## Machine state
@@ -300,6 +300,23 @@ VOSS is **second**, 3.6 points behind eviction-aware keep-alive. It beats the
 other six systems. The cell is not reportable on its own: R01 needs the other K
 and load cells. The **K=4** cell is running now.
 
+## R10 scarcity cell
+
+The next experiment is the one designed to test whether VOSS's mechanism matters
+when capacity and holders are scarce. It is **not synthetic** and uses the same
+measured fleet, against the same eight systems:
+
+- 500 workers, 28 h horizon, 4 h warm-up, held-out split, seeds 1–10;
+- **K=2** and **K=4** (two cells, 160 runs total);
+- load `rate_mult=6.3`, deadline multiple **2.0**;
+- `mem_frac=0.4`, `cpu_frac=0.75`;
+- VOSS plans all 500 workers (`max_plan_workers=500`, `hot_top_k=50`,
+  `hot_fn_k=100`); baselines keep their published settings.
+
+The K=2 cell is **80 runs**. It is being staged on colva3 after copying the
+repository and virtual environment; colva1 is still running R01 K=4, and
+colva2/colva4 are running R07.
+
 ## R02 investigation
 
 R02 is complete: VOSS **73.5%** deadlines met versus **86.9%** hybrid histogram,
@@ -348,6 +365,7 @@ of the paper.
   pending; colva3 needs a checkout.
 - **R01 K=2 cell:** complete, VOSS 49.3%, second behind eviction-aware 52.9%.
 - **R01 K=4 cell:** running on colva1.
+- **R10 scarcity cell:** K=2 staging on colva3; K=4 after it.
 - **R01 and R03:** the rest is not started.
 - **R07:** started on colva2/colva4; **404/890 manifests**, not complete.
 - **R02 is complete**.
