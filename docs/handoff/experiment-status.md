@@ -1,8 +1,9 @@
 # Experiment status and handover snapshot
 
-Last updated: **2026-12-02 12:10 IST**
-Status: **R04 complete at 480/480, collection running; R01 K=2 cell started;
-R07 at 80/890; SANITY1 won, SANITY2 did not; R02 still held.**
+Last updated: **2026-12-04 01:55 IST**
+Status: **R01 K=2 cell finished, VOSS second behind eviction-aware; R01 K=4
+started; R04 complete with one shard collected; R07 at 404/890; R02 still
+held.**
 Read `docs/handoff/HANDOVER.md` first for the full guide.
 
 ## Machine state
@@ -89,15 +90,18 @@ Each VOSS container is capped at **44 GiB** and **10 CPUs**, with **8 jobs** and
 
 ## Idle compute
 
-- **colva1:** R04 shard 1, **120/120 — complete**; **R04 collection** and
-  **R01 K=2 cell** running.
-- **colva2:** R04 shard 0, **120/120 — complete**; **R07 shard 0/2 running**.
+- **colva1:** R04 shard 1 **complete**; **R01 K=2 cell finished**;
+  **R01 K=4 cell running**.
+- **colva2:** R04 shard 0 **complete**; **R07 shard 0/2 running**.
 - **colva3:** R04 shard 3, **120/120 — complete**; **idle** (no repo checkout
   in `voss-runtime`, so R07 cannot start there yet).
-- **colva4:** R04 shard 2, **120/120 — complete**; **R07 shard 1/2 running**.
-- **R04 overall: 480/480 — complete.** Summary collection is running on
-  colva1; the other three shards still need collection.
-- **R07:** two shards, **80/890 manifests** so far.
+- **colva4:** R04 shard 2 **complete**; **R07 shard 1/2 running**.
+- **R04 overall: 480/480 — complete.**
+- **R04 collection:** colva1 shard collected, **120 rows**; colva2 and colva4
+  are collecting; colva3 still needs a repository checkout. The collector
+  writes `summary.parquet` and `hashes.csv` correctly, then its final print
+  fails on the dict-valued adversary column; the files are usable.
+- **R07:** two shards, **404/890 manifests** so far.
 - **GitHub Actions:** **R02 completed** (run `46445480060`): **all 82 jobs
   succeeded**, no failures. The one-run shard format is validated. Results are
   merged in PR #160 at `4fab59b`. R01/R03/R07 remain off Actions because their
@@ -276,6 +280,26 @@ claim is not supported.
 This is a hypothesis, not a result. A synthetic run cannot replace the measured
 held-out experiment.
 
+## R01 K=2 central cell
+
+The **K=2** cell of R01 finished: 80 runs, 500 workers, load 4.4, held-out
+split, seeds 1–10. Deadlines met on the measured horizon:
+
+| System | Deadlines met |
+|---|---:|
+| Eviction-aware keep-alive | **52.9%** |
+| **VOSS** | **49.3%** |
+| KPA | 45.7% |
+| Provisioned keys | 42.6% |
+| Hybrid histogram | 40.4% |
+| On demand | 38.4% |
+| Fixed keep-alive | 38.0% |
+| Greedy-dual keep-alive | 37.0% |
+
+VOSS is **second**, 3.6 points behind eviction-aware keep-alive. It beats the
+other six systems. The cell is not reportable on its own: R01 needs the other K
+and load cells. The **K=4** cell is running now.
+
 ## R02 investigation
 
 R02 is complete: VOSS **73.5%** deadlines met versus **86.9%** hybrid histogram,
@@ -320,11 +344,12 @@ of the paper.
 
 ## What is left
 
-- **R04:** **480/480 complete**; collection running.
-- **R01 K=2 cell:** 80 runs started on colva1; it is a cell of R01 and will be
-  cached by the full R01 sweep.
+- **R04:** **480/480 complete**; shards 1, 2 and 3 are being collected or
+  pending; colva3 needs a checkout.
+- **R01 K=2 cell:** complete, VOSS 49.3%, second behind eviction-aware 52.9%.
+- **R01 K=4 cell:** running on colva1.
 - **R01 and R03:** the rest is not started.
-- **R07:** started on colva2/colva4; **80/890 manifests**, not complete.
+- **R07:** started on colva2/colva4; **404/890 manifests**, not complete.
 - **R02 is complete**.
 - **R05/R06/D01a/D02_DROP:** complete and collected.
 - **Synthetic sanity:** 6/6 and 5/5; diagnostic only.
