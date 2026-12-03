@@ -2,8 +2,8 @@
 
 Last updated: **2026-12-04 01:55 IST**
 Status: **R01 K=2 cell finished, VOSS second behind eviction-aware; R01 K=4
-running; R10 scarcity cell queued for colva3; R04 complete, one shard collected;
-R07 at 404/890; R02 still held.**
+running; R10 scarcity K=2 running on colva3; R04 complete with two shards
+collecting; R07 at 404/890; R02 still held.**
 Read `docs/handoff/HANDOVER.md` first for the full guide.
 
 ## Machine state
@@ -93,8 +93,8 @@ Each VOSS container is capped at **44 GiB** and **10 CPUs**, with **8 jobs** and
 - **colva1:** R04 shard 1 **complete**; **R01 K=2 cell finished**;
   **R01 K=4 cell running**.
 - **colva2:** R04 shard 0 **complete**; **R07 shard 0/2 running**.
-- **colva3:** R04 shard 3, **120/120 — complete**; **idle** (no repo checkout
-  in `voss-runtime`, so R07 cannot start there yet).
+- **colva3:** R04 shard 3 **complete**; **R10 scarcity K=2** and **R04
+  collection** running.
 - **colva4:** R04 shard 2 **complete**; **R07 shard 1/2 running**.
 - **R04 overall: 480/480 — complete.**
 - **R04 collection:** colva1 shard collected, **120 rows**; colva2 and colva4
@@ -313,9 +313,8 @@ measured fleet, against the same eight systems:
 - VOSS plans all 500 workers (`max_plan_workers=500`, `hot_top_k=50`,
   `hot_fn_k=100`); baselines keep their published settings.
 
-The K=2 cell is **80 runs**. It is being staged on colva3 after copying the
-repository and virtual environment; colva1 is still running R01 K=4, and
-colva2/colva4 are running R07.
+The K=2 cell is **80 runs** and is **running on colva3**. colva1 is still
+running R01 K=4, and colva2/colva4 are running R07.
 
 ## R02 investigation
 
@@ -365,7 +364,7 @@ of the paper.
   pending; colva3 needs a checkout.
 - **R01 K=2 cell:** complete, VOSS 49.3%, second behind eviction-aware 52.9%.
 - **R01 K=4 cell:** running on colva1.
-- **R10 scarcity cell:** K=2 staging on colva3; K=4 after it.
+- **R10 scarcity cell:** **K=2 running on colva3**, 80 runs; K=4 after it.
 - **R01 and R03:** the rest is not started.
 - **R07:** started on colva2/colva4; **404/890 manifests**, not complete.
 - **R02 is complete**.
