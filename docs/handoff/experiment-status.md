@@ -1,9 +1,8 @@
 # Experiment status and handover snapshot
 
-Last updated: **2026-12-04 01:55 IST**
-Status: **R01 K=2 cell finished, VOSS second behind eviction-aware; R01 K=4
-running; R10 scarcity K=2 running on colva3; R04 complete with two shards
-collecting; R07 at 404/890; R02 still held.**
+Last updated: **2026-12-04 16:40 IST**
+Status: **R04 collected, VOSS 71.0% against 85.8% fixed-timeout; R01 K=4 at
+54/80; R10 scarcity K=2 at 18/80; R07 at 530/890; R02 still held.**
 Read `docs/handoff/HANDOVER.md` first for the full guide.
 
 ## Machine state
@@ -97,10 +96,10 @@ Each VOSS container is capped at **44 GiB** and **10 CPUs**, with **8 jobs** and
   collection** running.
 - **colva4:** R04 shard 2 **complete**; **R07 shard 1/2 running**.
 - **R04 overall: 480/480 — complete.**
-- **R04 collection:** colva1 shard collected, **120 rows**; colva2 and colva4
-  are collecting; colva3 still needs a repository checkout. The collector
-  writes `summary.parquet` and `hashes.csv` correctly, then its final print
-  fails on the dict-valued adversary column; the files are usable.
+- **R04 collection:** all four shards collected and merged into
+  `results/R04` — **480 rows, 480 hashes**. The collector's final print fails
+  on the dict-valued adversary column after writing the files; the files are
+  valid.
 - **R07:** two shards, **404/890 manifests** so far.
 - **GitHub Actions:** **R02 completed** (run `46445480060`): **all 82 jobs
   succeeded**, no failures. The one-run shard format is validated. Results are
@@ -363,10 +362,10 @@ of the paper.
 - **R04:** **480/480 complete**; shards 1, 2 and 3 are being collected or
   pending; colva3 needs a checkout.
 - **R01 K=2 cell:** complete, VOSS 49.3%, second behind eviction-aware 52.9%.
-- **R01 K=4 cell:** running on colva1.
-- **R10 scarcity cell:** **K=2 running on colva3**, 80 runs; K=4 after it.
+- **R01 K=4 cell:** **54/80** manifests on colva1.
+- **R10 scarcity cell:** **18/80** manifests on colva3; K=4 after it.
 - **R01 and R03:** the rest is not started.
-- **R07:** started on colva2/colva4; **404/890 manifests**, not complete.
+- **R07:** started on colva2/colva4; **530/890 manifests**, not complete.
 - **R02 is complete**.
 - **R05/R06/D01a/D02_DROP:** complete and collected.
 - **Synthetic sanity:** 6/6 and 5/5; diagnostic only.
@@ -454,7 +453,7 @@ later reservation.
 | R06 | 90/90 | colva2 HDD `R06/` | `results/R06` |
 | R08 | 10/10 | colva4 HDD `R08/` | `results/node-R08` |
 | R09 | 20/20 | colva4 HDD `R09/` | `results/node-R09` |
-| R04 | 480/480 | colva1 HDD `R04/` (120) + colva2 HDD `R04/` (120) + colva3 HDD `R04/` (120) + colva4 HDD `R04/` (120) | collection running; shards 0, 2, 3 still need collection |
+| R04 | 480/480 | colva1 HDD `R04/` (120) + colva2 HDD `R04/` (120) + colva3 HDD `R04/` (120) + colva4 HDD `R04/` (120) | `results/R04` — VOSS 71.0%, fixed-timeout 85.8% |
 | V13 | 0/6 | none | no |
 
 R05 and R06 finished collection at 00:18 on 1 Dec and are committed under
