@@ -174,9 +174,10 @@ and pushed on `review/paper-draft-2026-12-01` at
 `manuscript/pdf/VOSS-v2-draft.pdf` (SHA-256 `1bcd48842dcd...`, 257,923 bytes).
 It includes R08, R05 and R06.
 
-**R04 figure:** generated from `results/R04` and added to `fig:drop` in PR #162.
-It plots VOSS, fixed timeout, hedged and consecutive ejection at 0/10/20\%
-dropping owners; T34 remains for the ban-time and false-exclusion statistics.
+**R04 figure:** generated from `results/R04` and added to `fig:drop` in PR #162,
+merged at `003e313`. It plots VOSS, fixed timeout, hedged and consecutive
+ejection at 0/10/20\% dropping owners; T34 remains for the ban-time and
+false-exclusion statistics.
 
 **R02 is not in this PDF or the Overleaf zip.** Its paper PR #161 is open and
 held: R02 ranks VOSS **74%** deadlines met against **87%** for the hybrid
