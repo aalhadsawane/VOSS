@@ -82,6 +82,8 @@ def test_generated_results_are_fresh() -> None:
     assert (MS / "generated" / "tab_forge.tex").read_text() == results.forge_table()
     figure = MS / "figures" / "ablation.pdf"
     assert figure.read_bytes().startswith(b"%PDF")
+    drop = MS / "figures" / "drop.pdf"
+    assert drop.read_bytes().startswith(b"%PDF")
 
 
 def test_calibration_macros_come_from_the_bundles() -> None:
