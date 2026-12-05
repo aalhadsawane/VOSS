@@ -32,11 +32,13 @@ from experiments.analysis.paired import paired_diff
 R08_SUMMARY = REPO_ROOT / "results" / "node-R08" / "summary.parquet"
 R05_SUMMARY = REPO_ROOT / "results" / "R05" / "summary.parquet"
 R06_SUMMARY = REPO_ROOT / "results" / "R06" / "summary.parquet"
+R04_SUMMARY = REPO_ROOT / "results" / "R04" / "summary.parquet"
 R08_SPEC = REPO_ROOT / "configs" / "experiments" / "R08.yaml"
 OUT_MACROS = REPO_ROOT / "manuscript" / "generated" / "macros.tex"
 OUT_HOLDERS = REPO_ROOT / "manuscript" / "generated" / "tab_holders.tex"
 OUT_FORGE = REPO_ROOT / "manuscript" / "generated" / "tab_forge.tex"
 OUT_FIGURE = REPO_ROOT / "manuscript" / "figures" / "ablation.pdf"
+OUT_DROP = REPO_ROOT / "manuscript" / "figures" / "drop.pdf"
 LABEL = "w500"
 SEEDS = 10
 BOOTSTRAP = 10_000
@@ -64,6 +66,13 @@ R05_REQUIRED = (
     "attempts_per_inv",
 )
 R06_REQUIRED = ("label", "deadline_met", "p50_s", "p99_s", "censored", "attempts_per_inv")
+R04_REQUIRED = ("label", "seed", "scenario.adversary.alpha", "scenario.adversary.mix", "deadline_met")
+DROP_NAMES = {
+    "voss": "VOSS",
+    "fixed_timeout": "Fixed timeout",
+    "hedged": "Hedged",
+    "consecutive_ejection": "Consecutive ejection",
+}
 ABLATION_NAMES = {
     "voss": "VOSS",
     "no_warm": "no warm sandboxes",
@@ -134,6 +143,17 @@ def load_ablation() -> pd.DataFrame:
     counts = df.groupby("label").seed.nunique()
     if len(counts) != 9 or bool((counts != SEEDS).any()) or "voss" not in counts.index:
         raise ValueError(f"R06 summary is not complete: {len(counts)} labels, seeds {counts.to_dict()}")
+    return df
+
+
+def load_drop() -> pd.DataFrame:
+    """The 480 R04 runs: four failure policies x three drop shares x four mixes x ten seeds."""
+    df = _read(R04_SUMMARY, "R04", R04_REQUIRED, 480)
+    counts = df.groupby(["label", "scenario.adversary.alpha"]).seed.nunique()
+    if len(counts) != 12 or bool((counts != SEEDS).any()):
+        raise ValueError(f"R04 summary is not complete: {len(counts)} cells, seeds {counts.tolist()}")
+    if set(df.label) != set(DROP_NAMES):
+        raise ValueError(f"R04 summary labels are {sorted(set(df.label))}")
     return df
 
 
@@ -313,19 +333,66 @@ def ablation_figure() -> bytes:
     return buf.getvalue()
 
 
+def drop_figure() -> bytes:
+    """Grouped bars of deadlines met by drop share and failure policy, with 95% intervals over seeds."""
+    df = load_drop()
+    alphas = sorted(float(a) for a in df["scenario.adversary.alpha"].unique())
+    stats = {}
+    for label in DROP_NAMES:
+        cells = []
+        for alpha in alphas:
+            d = df[df.label.eq(label) & df["scenario.adversary.alpha"].eq(alpha)]
+            mean, lo, hi = _mean_ci(d.groupby("seed", sort=True).deadline_met.mean(), f"R04.figure.{label}.{alpha}")
+            cells.append((mean * 100.0, (mean - lo) * 100.0, (hi - mean) * 100.0))
+        stats[label] = cells
+    colors = {"voss": "#1f4e79", "fixed_timeout": "#9aa7b4", "hedged": "#6f8fa8", "consecutive_ejection": "#c7ced6"}
+    with plt.rc_context({"font.size": 8, "font.family": "serif"}):
+        fig, ax = plt.subplots(figsize=(3.5, 2.6))
+        x = np.arange(len(alphas))
+        width = 0.18
+        for i, (label, name) in enumerate(DROP_NAMES.items()):
+            cells = stats[label]
+            ax.bar(
+                x + (i - 1.5) * width,
+                [c[0] for c in cells],
+                width,
+                yerr=[[c[1] for c in cells], [c[2] for c in cells]],
+                color=colors[label],
+                label=name,
+                capsize=1.5,
+                error_kw={"linewidth": 0.7},
+            )
+        ax.set_xticks(x, [f"{a * 100:.0f}%" for a in alphas])
+        ax.set_xlabel("Owners that drop results")
+        ax.set_ylabel("Deadlines met (%)")
+        ax.set_ylim(0, 100)
+        ax.grid(axis="y", color="#dddddd", linewidth=0.6)
+        ax.set_axisbelow(True)
+        ax.legend(fontsize=6, frameon=False, ncol=2, loc="upper center", bbox_to_anchor=(0.5, 1.18))
+        for spine in ("top", "right"):
+            ax.spines[spine].set_visible(False)
+        fig.tight_layout()
+        buf = io.BytesIO()
+        fig.savefig(buf, format="pdf", metadata={"CreationDate": None, "ModDate": None})
+        plt.close(fig)
+    return buf.getvalue()
+
+
 def write() -> None:
-    """Write the generated result macros, table fragments and figure."""
+    """Write the generated result macros, table fragments and figures."""
     OUT_MACROS.parent.mkdir(parents=True, exist_ok=True)
     OUT_FIGURE.parent.mkdir(parents=True, exist_ok=True)
     OUT_MACROS.write_text(render(values()))
     OUT_HOLDERS.write_text(holders_table())
     OUT_FORGE.write_text(forge_table())
     OUT_FIGURE.write_bytes(ablation_figure())
+    OUT_DROP.write_bytes(drop_figure())
 
 
 if __name__ == "__main__":
     write()
     print(
         f"wrote {OUT_MACROS.relative_to(REPO_ROOT)}, {OUT_HOLDERS.relative_to(REPO_ROOT)}, "
-        f"{OUT_FORGE.relative_to(REPO_ROOT)} and {OUT_FIGURE.relative_to(REPO_ROOT)}"
+        f"{OUT_FORGE.relative_to(REPO_ROOT)}, {OUT_FIGURE.relative_to(REPO_ROOT)} and "
+        f"{OUT_DROP.relative_to(REPO_ROOT)}"
     )
