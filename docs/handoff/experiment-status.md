@@ -1,9 +1,9 @@
 # Experiment status and handover snapshot
 
-Last updated: **2026-12-05 15:58 IST**
-Status: **All VOSS processes and containers stopped for the 18:00 reservation;
-R01 K=2/K=4 complete (160 runs); R10 51/80 partial; R07 725/890 partial;
-checkpoint committed.**
+Last updated: **2026-12-08 12:45 IST**
+Status: **Reservation resumed. Containers up on all four colvas. R01 K=2/K=4
+summaries collecting; R10 51/80 resuming; R07 725/890 resuming. R04 figure
+merged.**
 Read `docs/handoff/HANDOVER.md` first for the full guide.
 
 ## Machine state
@@ -90,12 +90,12 @@ Each VOSS container is capped at **44 GiB** and **10 CPUs**, with **8 jobs** and
 
 ## Idle compute
 
-- **All `voss-runtime` containers are stopped** on colva1, colva2, colva3 and
-  colva4. No VOSS process runs on any host.
-- **colva1:** R01 K=2 and K=4 cells complete, **160/160**.
-- **colva2:** R07 **359/890** partial.
-- **colva3:** R10 **51/80** partial.
-- **colva4:** R07 **366/890** partial.
+- **All four `voss-runtime` containers are up** after the 8 Dec resume.
+- **colva1:** R01 K=2 and K=4 cells complete, **160/160**; summary collection
+  running.
+- **colva2:** R07 resumed from **359/890**.
+- **colva3:** R10 resumed from **51/80**.
+- **colva4:** R07 resumed from **366/890**.
 - **R04 overall: 480/480 — complete.**
 - **R04 collection:** all four shards collected and merged into
   `results/R04` — **480 rows, 480 hashes**.
@@ -316,8 +316,8 @@ hash:
 - `R01K2.yaml`, `R01K4.yaml`, `R10K2.yaml` — exact specs;
 - `README.md` — resume commands and data paths.
 
-No VOSS process or container is running. Resume with `podman start
-voss-runtime` on the relevant node.
+The containers were stopped for the 5 Dec handover and started again on 8 Dec.
+R01 summary collection and the R10/R07 resumes are running.
 
 ## R10 scarcity cell
 
@@ -382,10 +382,10 @@ of the paper.
 - **R04:** **480/480 complete**; shards 1, 2 and 3 are being collected or
   pending; colva3 needs a checkout.
 - **R01 K=2 cell:** complete, VOSS 49.3%, second behind eviction-aware 52.9%.
-- **R01 K=4 cell:** **80/80 complete** on colva1; raw and index preserved.
-- **R10 scarcity cell:** **51/80 partial** on colva3.
+- **R01 K=4 cell:** **80/80 complete** on colva1; summary collection running.
+- **R10 scarcity cell:** resumed from **51/80** on colva3.
 - **R01 and R03:** the rest is not started.
-- **R07:** **725/890 partial** on colva2/colva4.
+- **R07:** resumed from **725/890** on colva2/colva4.
 - **R02 is complete**.
 - **R05/R06/D01a/D02_DROP:** complete and collected.
 - **Synthetic sanity:** 6/6 and 5/5; diagnostic only.
