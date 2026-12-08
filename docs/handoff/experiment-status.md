@@ -2,8 +2,7 @@
 
 Last updated: **2026-12-08 12:45 IST**
 Status: **Reservation resumed. Containers up on all four colvas. R01 K=2/K=4
-summaries collecting; R10 51/80 resuming; R07 725/890 resuming. R04 figure
-merged.**
+summaries collected; R10 59/80; R07 789/890; R04 figure merged.**
 Read `docs/handoff/HANDOVER.md` first for the full guide.
 
 ## Machine state
@@ -285,23 +284,24 @@ held-out experiment.
 
 ## R01 K=2 central cell
 
-The **K=2** cell of R01 finished: 80 runs, 500 workers, load 4.4, held-out
-split, seeds 1–10. Deadlines met on the measured horizon:
+The **K=2** and **K=4** cells of R01 finished: 160 runs, 500 workers, load 4.4,
+held-out split, seeds 1–10. The collector's summary is authoritative; the
+manual quick look at the raw files was wrong.
 
-| System | Deadlines met |
-|---|---:|
-| Eviction-aware keep-alive | **52.9%** |
-| **VOSS** | **49.3%** |
-| KPA | 45.7% |
-| Provisioned keys | 42.6% |
-| Hybrid histogram | 40.4% |
-| On demand | 38.4% |
-| Fixed keep-alive | 38.0% |
-| Greedy-dual keep-alive | 37.0% |
+| System | K=2 | K=4 |
+|---|---:|---:|
+| **VOSS** | **61.8%** | 68.8% |
+| Hybrid histogram | 61.4% | 76.1% |
+| KPA | 58.8% | 68.6% |
+| On demand | 57.1% | 74.7% |
+| Provisioned keys | 56.8% | 64.6% |
+| Fixed keep-alive | 56.8% | 75.8% |
+| Greedy-dual keep-alive | 56.6% | **77.9%** |
+| Eviction-aware keep-alive | 52.3% | 74.1% |
 
-VOSS is **second**, 3.6 points behind eviction-aware keep-alive. It beats the
-other six systems. The cell is not reportable on its own: R01 needs the other K
-and load cells. The **K=4** cell is running now.
+VOSS wins **K=2 by 0.3 points over the hybrid histogram**. At **K=4** it is
+sixth, 9 points behind greedy-dual. The cells are not reportable alone: R01
+needs the other K and load cells.
 
 ## Checkpoint for the 5 Dec reservation
 
@@ -381,8 +381,9 @@ of the paper.
 
 - **R04:** **480/480 complete**; shards 1, 2 and 3 are being collected or
   pending; colva3 needs a checkout.
-- **R01 K=2 cell:** complete, VOSS 49.3%, second behind eviction-aware 52.9%.
-- **R01 K=4 cell:** **80/80 complete** on colva1; summary collection running.
+- **R01 K=2 cell:** complete, VOSS 61.8%, first by 0.3 over hybrid 61.4%.
+- **R01 K=4 cell:** complete, VOSS 68.8%, sixth; greedy-dual 77.9%.
+- **R01 summary:** `results/R01` — 160 rows, 160 hashes.
 - **R10 scarcity cell:** resumed from **51/80** on colva3.
 - **R01 and R03:** the rest is not started.
 - **R07:** resumed from **725/890** on colva2/colva4.
