@@ -1,8 +1,9 @@
 # Experiment status and handover snapshot
 
 Last updated: **2026-12-08 12:45 IST**
-Status: **Reservation resumed. Containers up on all four colvas. R01 K=2/K=4
-summaries collected; R10 59/80; R07 789/890; R04 figure merged.**
+Status: **Reservation resumed. R01 K=2/K=4 summaries collected; R10 K=2 at
+63/80; R10 K=4 running on colva1; R07 810/890; R01 high-load K=2 queued
+behind R07 on colva2/colva4.**
 Read `docs/handoff/HANDOVER.md` first for the full guide.
 
 ## Machine state
@@ -90,11 +91,10 @@ Each VOSS container is capped at **44 GiB** and **10 CPUs**, with **8 jobs** and
 ## Idle compute
 
 - **All four `voss-runtime` containers are up** after the 8 Dec resume.
-- **colva1:** R01 K=2 and K=4 cells complete, **160/160**; summary collection
-  running.
-- **colva2:** R07 resumed from **359/890**.
-- **colva3:** R10 resumed from **51/80**.
-- **colva4:** R07 resumed from **366/890**.
+- **colva1:** R01 K=2/K=4 complete; **R10 K=4 running**.
+- **colva2:** R07 running; **R01 high-load K=2** queued behind it.
+- **colva3:** R10 K=2 running, **63/80**.
+- **colva4:** R07 running; **R01 high-load K=2** queued behind it.
 - **R04 overall: 480/480 — complete.**
 - **R04 collection:** all four shards collected and merged into
   `results/R04` — **480 rows, 480 hashes**.
@@ -317,7 +317,9 @@ hash:
 - `README.md` — resume commands and data paths.
 
 The containers were stopped for the 5 Dec handover and started again on 8 Dec.
-R01 summary collection and the R10/R07 resumes are running.
+R01 summaries are collected; R10 K=2/K=4 and R07 are running. The R01
+high-load K=2 cells are queued behind R07 on colva2 and colva4, so no node is
+left idle when R07 finishes.
 
 ## R10 scarcity cell
 
@@ -384,9 +386,10 @@ of the paper.
 - **R01 K=2 cell:** complete, VOSS 61.8%, first by 0.3 over hybrid 61.4%.
 - **R01 K=4 cell:** complete, VOSS 68.8%, sixth; greedy-dual 77.9%.
 - **R01 summary:** `results/R01` — 160 rows, 160 hashes.
-- **R10 scarcity cell:** resumed from **51/80** on colva3.
+- **R10 scarcity cell:** **K=2 at 63/80** on colva3; **K=4 running on colva1**.
+- **R01 high-load K=2:** queued behind R07 on colva2/colva4, 80 runs.
 - **R01 and R03:** the rest is not started.
-- **R07:** resumed from **725/890** on colva2/colva4.
+- **R07:** **810/890** on colva2/colva4.
 - **R02 is complete**.
 - **R05/R06/D01a/D02_DROP:** complete and collected.
 - **Synthetic sanity:** 6/6 and 5/5; diagnostic only.
