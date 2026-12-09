@@ -2,8 +2,8 @@
 
 Last updated: **2026-12-08 12:45 IST**
 Status: **R01 K=2/K=4 summaries collected; R10 K=2 at 77/80; R10 K=4 restarted
-after a BrokenProcessPool at 3/80; R07 890/890; R01 high-load K=2 queued
-behind R07.**
+after a BrokenProcessPool at 3/80; R07 has 890 manifests and is finalizing;
+R01 high-load K=2 queued behind it.**
 Read `docs/handoff/HANDOVER.md` first for the full guide.
 
 ## Machine state
@@ -93,11 +93,11 @@ Each VOSS container is capped at **44 GiB** and **10 CPUs**, with **8 jobs** and
 - **All four `voss-runtime` containers are up** after the 8 Dec resume.
 - **colva1:** R10 K=4 restarted at **6 jobs** after a BrokenProcessPool;
   **3/80** manifests before the restart.
-- **colva2:** R07 **890/890 manifests**; R01 high-load K=2 queued behind the
-  R07 process.
+- **colva2:** R07 has **890 manifests**; its process is finalizing. R01
+  high-load K=2 is queued behind it.
 - **colva3:** R10 K=2 running, **77/80**.
-- **colva4:** R07 **890/890 manifests**; R01 high-load K=2 queued behind the
-  R07 process.
+- **colva4:** R07 has **890 manifests**; its process is finalizing. R01
+  high-load K=2 is queued behind it.
 - **R04 overall: 480/480 — complete.**
 - **R04 collection:** all four shards collected and merged into
   `results/R04` — **480 rows, 480 hashes**.
@@ -392,7 +392,8 @@ of the paper.
 - **R10 scarcity cell:** **K=2 at 77/80**; **K=4 at 3/80, restarted**.
 - **R01 high-load K=2:** queued behind R07 on colva2/colva4, 80 runs.
 - **R01 and R03:** the rest is not started.
-- **R07:** **890/890 manifests** on colva2/colva4; summary pending.
+- **R07:** **890 manifests** on colva2/colva4; the sweep process is finalizing
+  and the summary is pending.
 - **R02 is complete**.
 - **R05/R06/D01a/D02_DROP:** complete and collected.
 - **Synthetic sanity:** 6/6 and 5/5; diagnostic only.
