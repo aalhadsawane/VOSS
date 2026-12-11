@@ -3,7 +3,7 @@
 Last updated: **2026-12-11 12:40 IST**
 Status: **R10 K=2 complete at 80/80, VOSS first at 12.9%; R10 K=4 at 80/80
 with summary collecting; R01 high-load K=2 complete; R01 high-load K=4
-resumed; R07 890 manifests complete.**
+resumed; R07 950 manifests complete.**
 Read `docs/handoff/HANDOVER.md` first for the full guide.
 
 ## Machine state
@@ -100,7 +100,7 @@ Each VOSS container is capped at **44 GiB** and **10 CPUs**, with **8 jobs** and
 - **R04 overall: 480/480 — complete.**
 - **R04 collection:** all four shards collected and merged into
   `results/R04` — **480 rows, 480 hashes**.
-- **R07:** **890 manifests complete**; summary pending.
+- **R07:** **950 manifests complete**; summary pending.
 - **GitHub Actions:** **R02 completed** (run `46445480060`): **all 82 jobs
   succeeded**, no failures. The one-run shard format is validated. Results are
   merged in PR #160 at `4fab59b`. R01/R03/R07 remain off Actions because their
@@ -110,8 +110,7 @@ Each VOSS container is capped at **44 GiB** and **10 CPUs**, with **8 jobs** and
 - **Synthetic sanity 1:** finished, **6/6**. VOSS won at K=2 and K=4.
 - **Synthetic sanity 2:** finished, **5/5**. VOSS did not win.
 - Both are diagnostic-only, not in git and not in the paper.
-- **colva3 is idle**: its `voss-runtime` has no `/work` checkout, so R07
-  cannot start there without rebuilding the container.
+- **colva3 is running R01 high-load K=4**; there is no idle node.
 
 ## Why `sleep infinity` is expected
 
@@ -319,9 +318,9 @@ hash:
 - `README.md` — resume commands and data paths.
 
 The containers were stopped for the 5 Dec handover and started again on 8 Dec.
-R01 summaries are collected; R10 K=2/K=4 and R07 are running. The R01
-high-load K=2 cells are queued behind R07 on colva2 and colva4, so no node is
-left idle when R07 finishes.
+R10 K=2 is complete and committed; R10 K=4 and the R01 high-load cells are
+collecting or running. R07 has 950 manifests and its summary is pending. No node
+is idle.
 
 ## R10 scarcity cell
 
@@ -394,7 +393,7 @@ of the paper.
 - **R01 high-load K=2:** **80/80 complete**.
 - **R01 high-load K=4:** resumed on colva3/colva4, **18/40** on colva4.
 - **R01 and R03:** the rest is not started.
-- **R07:** **890 manifests complete**; summary pending.
+- **R07:** **950 manifests complete**; summary pending.
 - **New figures:** `results/figures/holders.pdf` (R01 K=2/K=4) and
   `results/figures/scarcity.pdf` (R10 K=2; K=4 when collected).
 - **R02 is complete**.
