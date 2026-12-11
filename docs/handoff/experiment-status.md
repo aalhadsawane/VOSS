@@ -1,8 +1,9 @@
 # Experiment status and handover snapshot
 
-Last updated: **2026-12-08 12:45 IST**
-Status: **R10 K=2 complete at 80/80; R10 K=4 at 64/80; R07 890 manifests;
-R01 high-load K=2 at 74/80; R01 high-load K=4 started.**
+Last updated: **2026-12-11 12:40 IST**
+Status: **R10 K=2 complete at 80/80, VOSS first at 12.9%; R10 K=4 at 80/80
+with summary collecting; R01 high-load K=2 complete; R01 high-load K=4
+resumed; R07 890 manifests complete.**
 Read `docs/handoff/HANDOVER.md` first for the full guide.
 
 ## Machine state
@@ -89,16 +90,17 @@ Each VOSS container is capped at **44 GiB** and **10 CPUs**, with **8 jobs** and
 
 ## Idle compute
 
-- **All four `voss-runtime` containers are up** after the 8 Dec resume.
-- **colva1:** R10 K=4 at **64/80**.
-- **colva2:** R01 high-load K=2 at **34/40**; R07 is complete.
-- **colva3:** R10 K=2 complete, **80/80**; R10 summary collection running;
-  R01 high-load K=4 started.
-- **colva4:** R01 high-load K=2 **40/40 complete**; R01 high-load K=4 started.
+- **All four `voss-runtime` containers are up.**
+- **colva1:** R10 K=4 **80/80 complete**; summary collection running.
+- **colva2:** R01 high-load K=2 **40/40 complete**; R01 summary collection
+  running.
+- **colva3:** R10 K=2 complete, **80/80**; R01 high-load K=4 resumed.
+- **colva4:** R01 high-load K=2 **40/40 complete**; R01 high-load K=4 resumed
+  at **18/40**.
 - **R04 overall: 480/480 — complete.**
 - **R04 collection:** all four shards collected and merged into
   `results/R04` — **480 rows, 480 hashes**.
-- **R07:** **725/890** partial, split across colva2 and colva4.
+- **R07:** **890 manifests complete**; summary pending.
 - **GitHub Actions:** **R02 completed** (run `46445480060`): **all 82 jobs
   succeeded**, no failures. The one-run shard format is validated. Results are
   merged in PR #160 at `4fab59b`. R01/R03/R07 remain off Actions because their
@@ -386,12 +388,15 @@ of the paper.
 - **R01 K=2 cell:** complete, VOSS 61.8%, first by 0.3 over hybrid 61.4%.
 - **R01 K=4 cell:** complete, VOSS 68.8%, sixth; greedy-dual 77.9%.
 - **R01 summary:** `results/R01` — 160 rows, 160 hashes.
-- **R10 scarcity cell:** **K=2 complete, 80/80; summary collecting.** K=4 at
-  **64/80**.
-- **R01 high-load K=2:** **74/80**.
-- **R01 high-load K=4:** started on colva3/colva4.
+- **R10 scarcity cell:** **K=2 complete, 80/80**, VOSS **12.9%**, first.
+  K=4 **80/80**; summary collecting. This cell is exploratory, not part of the
+  preregistered R01-R09 grid.
+- **R01 high-load K=2:** **80/80 complete**.
+- **R01 high-load K=4:** resumed on colva3/colva4, **18/40** on colva4.
 - **R01 and R03:** the rest is not started.
 - **R07:** **890 manifests complete**; summary pending.
+- **New figures:** `results/figures/holders.pdf` (R01 K=2/K=4) and
+  `results/figures/scarcity.pdf` (R10 K=2; K=4 when collected).
 - **R02 is complete**.
 - **R05/R06/D01a/D02_DROP:** complete and collected.
 - **Synthetic sanity:** 6/6 and 5/5; diagnostic only.
