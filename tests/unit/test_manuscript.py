@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 import yaml
-from experiments.analysis import calibration, paper_inputs, results
+from experiments.analysis import calibration, paper_inputs, r01_partial, results
 from experiments.analysis import traces as trace_stats
 from experiments.analysis.macros import render
 
@@ -80,10 +80,13 @@ def test_generated_results_are_fresh() -> None:
     assert (MS / "generated" / "macros.tex").read_text() == render(results.values())
     assert (MS / "generated" / "tab_holders.tex").read_text() == results.holders_table()
     assert (MS / "generated" / "tab_forge.tex").read_text() == results.forge_table()
+    assert (MS / "generated" / "tab_r01_partial.tex").read_text() == r01_partial.table()
     figure = MS / "figures" / "ablation.pdf"
     assert figure.read_bytes().startswith(b"%PDF")
     drop = MS / "figures" / "drop.pdf"
     assert drop.read_bytes().startswith(b"%PDF")
+    holders = MS / "figures" / "holders.pdf"
+    assert holders.read_bytes().startswith(b"%PDF")
 
 
 def test_calibration_macros_come_from_the_bundles() -> None:
