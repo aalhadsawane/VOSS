@@ -1,9 +1,9 @@
 # Experiment status and handover snapshot
 
-Last updated: **2026-12-11 12:40 IST**
-Status: **R10 K=2 complete at 80/80, VOSS first at 12.9%; R10 K=4 at 80/80
-with summary collecting; R01 high-load K=2 complete; R01 high-load K=4
-resumed; R07 950 manifests complete.**
+Last updated: **2026-12-11 18:14 IST**
+Status: **Reservation ended; all experiments stopped. R10 K=2 and K=4 complete;
+R01 high-load K=2 complete; R01 high-load K=4 partial at 18/80; R07 950
+manifests complete. Checkpoint at `results/checkpoint-2026-12-11`.**
 Read `docs/handoff/HANDOVER.md` first for the full guide.
 
 ## Machine state
@@ -90,13 +90,13 @@ Each VOSS container is capped at **44 GiB** and **10 CPUs**, with **8 jobs** and
 
 ## Idle compute
 
-- **All four `voss-runtime` containers are up.**
-- **colva1:** R10 K=4 **80/80 complete**; summary collection running.
-- **colva2:** R01 high-load K=2 **40/40 complete**; R01 summary collection
-  running.
-- **colva3:** R10 K=2 complete, **80/80**; R01 high-load K=4 resumed.
-- **colva4:** R01 high-load K=2 **40/40 complete**; R01 high-load K=4 resumed
-  at **18/40**.
+- **All four `voss-runtime` containers are stopped.** No VOSS process uses CPU
+  or memory on any colva.
+- **colva1:** R10 K=4 **80/80 complete**; container stopped.
+- **colva2:** R01 high-load K=2 **40/40 complete**; container stopped.
+- **colva3:** R10 K=2 complete, **80/80**; container stopped.
+- **colva4:** R01 high-load K=2 **40/40 complete**; R01 high-load K=4 **18/40**;
+  container stopped.
 - **R04 overall: 480/480 — complete.**
 - **R04 collection:** all four shards collected and merged into
   `results/R04` — **480 rows, 480 hashes**.
@@ -335,8 +335,9 @@ measured fleet, against the same eight systems:
 - VOSS plans all 500 workers (`max_plan_workers=500`, `hot_top_k=50`,
   `hot_fn_k=100`); baselines keep their published settings.
 
-The K=2 cell is **80 runs** and is **running on colva3**. colva1 is still
-running R01 K=4, and colva2/colva4 are running R07.
+Both cells are **80 runs each** and are **complete**. The summaries are
+committed under `results/R10-K2` and `results/R10-K4`; the figure is
+`results/figures/scarcity.pdf`.
 
 ## R02 investigation
 
@@ -382,20 +383,21 @@ of the paper.
 
 ## What is left
 
-- **R04:** **480/480 complete**; shards 1, 2 and 3 are being collected or
-  pending; colva3 needs a checkout.
+- **R04:** **480/480 complete**; `results/R04`.
 - **R01 K=2 cell:** complete, VOSS 61.8%, first by 0.3 over hybrid 61.4%.
 - **R01 K=4 cell:** complete, VOSS 68.8%, sixth; greedy-dual 77.9%.
 - **R01 summary:** `results/R01` — 160 rows, 160 hashes.
-- **R10 scarcity cell:** **K=2 complete, 80/80**, VOSS **12.9%**, first.
-  K=4 **80/80**; summary collecting. This cell is exploratory, not part of the
-  preregistered R01-R09 grid.
-- **R01 high-load K=2:** **80/80 complete**.
-- **R01 high-load K=4:** resumed on colva3/colva4, **18/40** on colva4.
+- **R10 scarcity cell:** **K=2 complete, 80/80**, VOSS **12.9%**, first;
+  **K=4 complete, 80/80**, VOSS **21.1%**, second. Both are exploratory, not
+  part of the preregistered R01-R09 grid; summaries are committed.
+- **R01 high-load K=2:** **80/80 complete**; summary only colva2's 40 collected.
+- **R01 high-load K=4:** **18/80** on colva4, paused.
 - **R01 and R03:** the rest is not started.
 - **R07:** **950 manifests complete**; summary pending.
 - **New figures:** `results/figures/holders.pdf` (R01 K=2/K=4) and
-  `results/figures/scarcity.pdf` (R10 K=2; K=4 when collected).
+  `results/figures/scarcity.pdf` (R10 K=2/K=4).
+- **Checkpoint:** `results/checkpoint-2026-12-11` has the indexes, partial
+  manifests and resume commands.
 - **R02 is complete**.
 - **R05/R06/D01a/D02_DROP:** complete and collected.
 - **Synthetic sanity:** 6/6 and 5/5; diagnostic only.
