@@ -1,4 +1,34 @@
 % Outline (WRITING_SPEC.md §3 row A). Every remaining grid cell; reproduction instructions.
+\section{Completed holder budgets}
+\label{sec:app-r01}
+
+Two of the five holder budgets of the holder-budget experiment are complete at the middle load level: $K=2$ and
+$K=4$. They use \VResCentralWorkers{} workers, \VRunWarmupHours{}~h warm-up and \VRunMeasuredHours{} measured hours,
+the held-out trace split and \VResCentralSeeds{} seeds. Figure~\ref{fig:r01-partial} and
+Table~\ref{tab:r01-partial} report deadlines met for every system. The two budgets disagree: \voss{} has the
+highest share at $K=2$ and is sixth at $K=4$. We report both because reporting only the first would hide the reversal.
+The remaining budgets and load levels are not complete; the marker in Section~\ref{sec:res-main} stays open and this
+appendix does not replace it.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.9\linewidth]{figures/holders.pdf}
+\caption{Deadlines met at holder budgets $K=2$ and $K=4$ at the middle load level, for every system of
+Table~\ref{tab:systems}. Bars are means over \VResCentralSeeds{} seeds with 95\% intervals.}
+\label{fig:r01-partial}
+\end{figure}
+
+\begin{table}[t]
+\caption{Deadlines met (\%) at holder budgets $K=2$ and $K=4$ at the middle load level. The cell is the same as
+Figure~\ref{fig:r01-partial}.}
+\label{tab:r01-partial}
+\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+\input{generated/tab_r01_partial}
+\end{tabular}
+\end{table}
+
 \section{Reproduction}
 \label{sec:repro}
 
