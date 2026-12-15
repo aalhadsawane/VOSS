@@ -1,9 +1,25 @@
 # Experiment status and handover snapshot
 
-Last updated: **2026-12-11 18:14 IST**
-Status: **Reservation ended; all experiments stopped. R10 K=2 and K=4 complete;
-R01 high-load K=2 complete; R01 high-load K=4 partial at 18/80; R07 950
-manifests complete. Checkpoint at `results/checkpoint-2026-12-11`.**
+Last updated: **2026-12-15 17:05 IST**
+Status: **Reservation resumed. All four voss-runtime containers are up and all
+canaries match. R01 K=8 central and R01 high-load K=4 are running; R10 K=2/K=4
+complete; R01 high-load K=2 complete; R07 950 manifests complete.**
+
+## Resume — 2026-12-15 16:55 IST
+
+- SSH works on colva1, colva2, colva3 and colva4.
+- `voss-runtime` started on all four; canary `c72c6744cad261c1` matches on all
+  four.
+- No `pfs` processes on any node. Other users are the usual system services and
+  colva1's `node-admin` slack scheduler and `dashlab` SSH sessions.
+- **colva1:** R01 K=8 central, shard 0/2.
+- **colva2:** R01 K=8 central, shard 1/2.
+- **colva3:** R01 high-load K=4, shard 0/2, resuming from the cached 18.
+- **colva4:** R01 high-load K=4, shard 1/2, resuming from the cached 18.
+- **Not idle:** all four nodes are running 8-job sweeps.
+- Remaining preregistered work: **R01 and R03**, about **2,562 runs**; at the
+  measured fleet rate this is **about 9–10 days** of continuous four-node time.
+  V13 emulation remains separate and cannot run in Podman.
 Read `docs/handoff/HANDOVER.md` first for the full guide.
 
 ## Machine state
