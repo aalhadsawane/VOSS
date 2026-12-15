@@ -17,6 +17,14 @@ complete; R01 high-load K=2 complete; R07 950 manifests complete.**
 - **colva3:** R01 high-load K=4, shard 0/2, resuming from the cached 18.
 - **colva4:** R01 high-load K=4, shard 1/2, resuming from the cached 18.
 - **Not idle:** all four nodes are running 8-job sweeps.
+- **Automatic queue:** each node has a detached `queue.sh` that waits for its
+  current sweep, then runs the next assigned jobs without idle time:
+  - **colva1:** R01K16 (L4.4), R01KnL22, then R03 shard 0/4.
+  - **colva2:** R01Kn (L4.4), R01K8L63, then R03 shard 1/4.
+  - **colva3:** R01K16L63, R01K2L22, R01K4L22, then R03 shard 2/4.
+  - **colva4:** R01KnL63, R01K8L22, R01K16L22, then R03 shard 3/4.
+  The ten remaining R01 cells cover every unrun R01 cell; R03 is the full
+  1,620-run grid split into four 405-run shards.
 - Remaining preregistered work: **R01 and R03**, about **2,562 runs**; at the
   measured fleet rate this is **about 9–10 days** of continuous four-node time.
   V13 emulation remains separate and cannot run in Podman.
