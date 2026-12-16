@@ -1,6 +1,6 @@
 # Experiment status and handover snapshot
 
-Last updated: **2026-12-16 09:28 IST**
+Last updated: **2026-12-16 12:31 IST**
 Status: **Live SSH check failed: all four colvas timed out. Last known state:
 reservation resumed, containers up/canaries match, R01 K=8 and R01 high-load K=4
 queued/running; R10 K=2/K=4 and R01 high-load K=2 complete; R07 950 manifests.**
@@ -14,6 +14,8 @@ queued/running; R10 K=2/K=4 and R01 high-load K=2 complete; R07 950 manifests.**
 - Stale local `sshpass`/`ssh` clients from the timed-out calls were killed.
 - **Last known state remains the 15 Dec queue:** all four nodes busy, no idle
   compute. Current progress could not be verified.
+- **Retry at 12:31 IST:** all four still time out after 20 s; no live progress
+  available.
 
 ## Resume — 2026-12-15 16:55 IST
 
