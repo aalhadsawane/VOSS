@@ -1,9 +1,19 @@
 # Experiment status and handover snapshot
 
-Last updated: **2026-12-15 17:05 IST**
-Status: **Reservation resumed. All four voss-runtime containers are up and all
-canaries match. R01 K=8 central and R01 high-load K=4 are running; R10 K=2/K=4
-complete; R01 high-load K=2 complete; R07 950 manifests complete.**
+Last updated: **2026-12-16 09:28 IST**
+Status: **Live SSH check failed: all four colvas timed out. Last known state:
+reservation resumed, containers up/canaries match, R01 K=8 and R01 high-load K=4
+queued/running; R10 K=2/K=4 and R01 high-load K=2 complete; R07 950 manifests.**
+
+## SSH outage — 2026-12-16 09:25 IST
+
+- All four `dssh` calls timed out (20 s each); `dssh --check colva1` failed.
+- `dssh --doctor colva1` reports the jump masters down, with last error
+  `connect to host 10.1.19.75 port 22: Operation timed out`.
+- GitHub/HTTPS works from this laptop, so the outage is on the colva jump path.
+- Stale local `sshpass`/`ssh` clients from the timed-out calls were killed.
+- **Last known state remains the 15 Dec queue:** all four nodes busy, no idle
+  compute. Current progress could not be verified.
 
 ## Resume — 2026-12-15 16:55 IST
 
