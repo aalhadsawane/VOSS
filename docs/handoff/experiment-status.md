@@ -1,9 +1,34 @@
 # Experiment status and handover snapshot
 
-Last updated: **2026-12-18 01:34 IST**
-Status: **Live SSH check failed: all four colvas timed out. Last known state:
-reservation resumed, containers up/canaries match, R01 K=8 and R01 high-load K=4
-queued/running; R10 K=2/K=4 and R01 high-load K=2 complete; R07 950 manifests.**
+Last updated: **2026-12-18 02:30 IST**
+Status: **SSH restored. Root disks cleaned; temporary recorder spill cleaned.
+All four nodes resumed with 7-job queues. R01 771/1200 complete (429 left);
+R03 102/1620 complete (1518 left).**
+
+## Resume — 2026-12-18 02:20 IST
+
+SSH works again on all four nodes; all four `voss-runtime` containers are up and
+running.
+
+- **Recovered disk:** `/tmp` inside the containers had accumulated
+  274–364 GB of `voss-rec-*` spill directories from aborted workers, filling
+  root on colva1/colva2 and nearly filling colva3. Root is now 37–80% used
+  (181–282 GB free on colva1–colva3 and 1.2 TB free on colva4).
+- **OOM finding:** colva4's cgroup shows `oom_kill 3`; high-load K=4/K=8/null
+  and R03 at 8 jobs exceeded the 44 GiB container cap. Heavy cells now run at
+  **7 jobs** (light load-2.2 cells at 8). Queue script cleans `voss-rec-*`
+  before and after every cell.
+- **Completed before the failure:** R01 771/1200 (all load-4.4 cells; load-2.2
+  K=8/K=16/null; load-6.3 K=2; load-6.3 K=4 50/80; load-6.3 K=8 1/80).
+  R03 102/1620 (shards 0/1/3 have 5/60/37 cached).
+- **R01 remaining:** 429 runs: load-2.2 K=2 and K=4; load-6.3 K=4 (30),
+  K=8 (79), K=16 (80), null (80).
+- **R03 remaining:** 1518 runs across the four 405-run shards.
+- **Running now (7 jobs each):** colva1 R01K16L63; colva2 R01K8L63;
+  colva3 R01K4L63 shard 0/2; colva4 R01K4L63 shard 1/2.
+- **Queued after:** colva1 R03 shard 0/4; colva2 R01K4L22 then R03 shard 1/4;
+  colva3 R01KnL63 then R03 shard 2/4; colva4 R01K2L22 then R03 shard 3/4.
+- **No node idle.** Remaining wall time is about **7–8 days** at this rate.
 
 ## SSH outage — 2026-12-16 09:25 IST
 
