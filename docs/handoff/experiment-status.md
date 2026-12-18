@@ -1,9 +1,24 @@
 # Experiment status and handover snapshot
 
-Last updated: **2026-12-18 02:30 IST**
-Status: **SSH restored. Root disks cleaned; temporary recorder spill cleaned.
-All four nodes resumed with 7-job queues. R01 771/1200 complete (429 left);
-R03 102/1620 complete (1518 left).**
+Last updated: **2026-12-18 12:50 IST**
+Status: **SSH works. Four nodes running. R01 837/1200 complete (363 left);
+R03 102/1620 complete (1518 left). R01K16L63 failed at 8/80 with one OOM kill
+and is requeued at 6 jobs after colva1's current R03 shard.**
+
+## Live status — 2026-12-18 12:50 IST
+
+- **colva1:** R03 shard 0/4 running (21/405 manifests); R01K16L63 stopped at
+  **8/80** with `BrokenProcessPool` and one cgroup OOM kill. Retry watcher will
+  run R01K16L63 at **6 jobs**, then R03 shard 0/4 again.
+- **colva2:** R01K8L63 running, **20/80**; then R01K4L22, then R03 shard 1/4.
+- **colva3:** R01K4L63 shard 0/2 running, **33/80** on this node; R01K4L63 is
+  now **73/80** across colva3+colva4; then R01KnL63, then R03 shard 2/4.
+- **colva4:** R01K2L22 running, **16/80**; then R03 shard 3/4.
+- **Root disks:** colva1 34% used, colva2 70%, colva3 83%, colva4 31%.
+- **R01 remaining:** load-2.2 K=2 (64) and K=4 (80); load-6.3 K=4 (7), K=8 (60),
+  K=16 (72), null (80) = **363**.
+- **R03 remaining:** **1518**.
+- **Total remaining:** **1881 runs**, about 7–8 days at the current rate.
 
 ## Resume — 2026-12-18 02:20 IST
 
