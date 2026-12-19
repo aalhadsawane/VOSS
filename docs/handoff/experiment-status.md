@@ -1,9 +1,27 @@
 # Experiment status and handover snapshot
 
-Last updated: **2026-12-18 12:50 IST**
-Status: **SSH works. Four nodes running. R01 837/1200 complete (363 left);
-R03 102/1620 complete (1518 left). R01K16L63 failed at 8/80 with one OOM kill
-and is requeued at 6 jobs after colva1's current R03 shard.**
+Last updated: **2026-12-19 10:10 IST**
+Status: **SSH works. All four nodes running R03 shards. R01 1006/1200 complete
+(194 left: K8L63 30/80, K16L63 8/80, KnL63 8/80). R03 273/1620 complete
+(1347 left). Per-node retry watchers will run the three failed R01 cells at
+6 jobs after their current R03 shard, then resume the R03 shard.**
+
+## Live status — 2026-12-19 10:10 IST
+
+- **colva1:** R03 shard 0/4 running, **104/405 manifests**; retry watcher:
+  R01K16L63 (stuck at 8/80) at 6 jobs, then R03 shard 0/4.
+- **colva2:** R03 shard 1/4 running, **60/405 manifests**; retry watcher:
+  R01K8L63 (stuck at 30/80) at 6 jobs, then R03 shard 1/4.
+- **colva3:** R03 shard 2/4 running, **35/405 manifests**; retry watcher:
+  R01KnL63 (stuck at 8/80) at 6 jobs, then R03 shard 2/4.
+- **colva4:** R03 shard 3/4 running, **74/405 manifests**; retry watcher
+  resumes R03 shard 3/4.
+- **Root disks:** colva1 33%, colva2 70%, colva3 82%, colva4 31% used.
+- **R01 completed:** 1,006/1,200. Failed R01 cells at 7 jobs: R01K8L63
+  (BrokenProcessPool) and R01KnL63 (BrokenProcessPool); R01K16L63 (one OOM).
+- **R01 remaining:** R01K8L63 50, R01K16L63 72, R01KnL63 72.
+- **R03 remaining:** 1,347.
+- **Total remaining:** 1,541 runs. No node is idle.
 
 ## Live status — 2026-12-18 12:50 IST
 
