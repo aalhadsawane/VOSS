@@ -1,10 +1,32 @@
 # Experiment status and handover snapshot
 
-Last updated: **2026-12-19 10:10 IST**
+Last updated: **2026-12-20 11:35 IST**
 Status: **SSH works. All four nodes running R03 shards. R01 1006/1200 complete
-(194 left: K8L63 30/80, K16L63 8/80, KnL63 8/80). R03 273/1620 complete
-(1347 left). Per-node retry watchers will run the three failed R01 cells at
-6 jobs after their current R03 shard, then resume the R03 shard.**
+(194 left: K8L63 50, K16L63 72, KnL63 72). R03 604/1620 complete (1016 left).
+No node is idle; retry watchers still queued behind R03.**
+
+## Live status — 2026-12-20 11:35 IST
+
+- **colva1:** R03 shard 0/4, **195/405** (started 18 Dec 07:51 IST; ~3.6
+  runs/h); then R01K16L63 at 6 jobs, then R03 resume.
+- **colva2:** R03 shard 1/4, **139/405** (started 19 Dec 09:02 IST; ~3.0
+  runs/h); then R01K8L63 at 6 jobs, then R03 resume.
+- **colva3:** R03 shard 2/4, **108/405** (started 18 Dec 23:07 IST; ~3.0
+  runs/h); then R01KnL63 at 6 jobs, then R03 resume.
+- **colva4:** R03 shard 3/4, **162/405** (started 18 Dec 22:48 IST; ~3.4
+  runs/h); then R03 resume.
+- **R01 totals:** 1006/1200. Remaining: load-6.3 K=8 **50**, K=16 **72**,
+  unbounded **72**.
+- **R03 totals:** **604/1620**; remaining per shard: 210, 266, 297, 243.
+- **Root disks:** colva1 33%, colva2 70%, colva3 83%, colva4 31% used.
+- **Memory events:** colva1 one old OOM kill; colva4 three old OOM kills; no
+  new kills on colva2/colva3.
+- **Estimated completion:** R03 slowest shard (colva3) about 4.2 days at
+  current rate; other shards 2.5–3.7 days. With the three R01 retries running
+  after their nodes finish, about **5.5 days** total; colva4 should be
+  reassigned to remaining R01 work when its R03 shard finishes at ~2.9 days
+  rather than left idle.
+- **All four nodes are busy now; no idle compute.**
 
 ## Live status — 2026-12-19 10:10 IST
 
