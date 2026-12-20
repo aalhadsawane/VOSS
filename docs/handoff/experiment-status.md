@@ -1,9 +1,29 @@
 # Experiment status and handover snapshot
 
-Last updated: **2026-12-20 11:35 IST**
+Last updated: **2026-12-20 21:00 IST**
 Status: **SSH works. All four nodes running R03 shards. R01 1006/1200 complete
-(194 left: K8L63 50, K16L63 72, KnL63 72). R03 604/1620 complete (1016 left).
-No node is idle; retry watchers still queued behind R03.**
+(194 left). R03 726/1620 complete (894 left). No node is idle; retry watchers
+queued behind R03.**
+
+## Live status — 2026-12-20 21:00 IST
+
+- **colva1:** R03 shard 0/4, **228/405**; then R01K16L63 at 6 jobs, then R03
+  resume.
+- **colva2:** R03 shard 1/4, **165/405**; then R01K8L63 at 6 jobs, then R03
+  resume.
+- **colva3:** R03 shard 2/4, **141/405**; then R01KnL63 at 6 jobs, then R03
+  resume.
+- **colva4:** R03 shard 3/4, **192/405**; then R03 resume.
+- **R01 remaining:** K=8 load 6.3 **50**, K=16 load 6.3 **72**, unbounded
+  load 6.3 **72**.
+- **R03 remaining per shard:** colva1 177, colva2 240, colva3 264, colva4 213.
+- **Root disks:** colva1 31%, colva2 71%, colva3 81%, colva4 31% used.
+- **Memory events:** no new kills beyond the old colva1/colva4 counts.
+- **All four nodes busy; no idle compute.**
+- **ETA:** slowest R03 shard (colva2) about **3.6 days** at current rate;
+  retries add about 0.9–1.3 days where they run after R03. **About 4.5 days
+  total** if colva4 is reassigned to leftover R01 work when its shard finishes
+  (~2.8 days).
 
 ## Live status — 2026-12-20 11:35 IST
 
