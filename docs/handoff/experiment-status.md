@@ -1,9 +1,31 @@
 # Experiment status and handover snapshot
 
-Last updated: **2026-12-20 21:00 IST**
-Status: **SSH works. All four nodes running R03 shards. R01 1006/1200 complete
-(194 left). R03 726/1620 complete (894 left). No node is idle; retry watchers
-queued behind R03.**
+Last updated: **2026-12-22 10:55 IST**
+Status: **SSH works. R01 1054/1200 complete (146 left). R03 1151/1620 complete
+(469 left). R03 shards 0 and 1 hit BrokenProcessPool; retry watchers resumed
+them. All four nodes busy.**
+
+## Live status — 2026-12-22 10:55 IST
+
+- **colva1:** R01K16L63 running at 6 jobs, **14/80** (66 left), after R03 shard
+  0/4 failed at **375/405** with `BrokenProcessPool` and one additional OOM
+  kill. Retry watcher will rerun R03 shard 0/4 after R01K16L63.
+- **colva2:** R01K8L63 running at 6 jobs, **72/80** (8 left), after R03 shard
+  1/4 failed at **196/405** with `BrokenProcessPool`. Retry watcher will rerun
+  R03 shard 1/4 after R01K8L63.
+- **colva3:** R03 shard 2/4 running, **250/405**; then R01KnL63 (stuck at
+  8/80) at 6 jobs, then R03 resume.
+- **colva4:** R03 shard 3/4 running, **330/405**; retry watcher resumes R03
+  shard 3/4.
+- **R01 remaining:** K=8 load 6.3 **8**, K=16 load 6.3 **66**, unbounded
+  load 6.3 **72** = **146**.
+- **R03 remaining:** shard 0 **30**, shard 1 **209**, shard 2 **155**,
+  shard 3 **75** = **469**.
+- **Total remaining:** **615 runs**.
+- **Root disks:** colva1 32%, colva2 71%, colva3 82%, colva4 32% used.
+- **All four nodes busy; no idle compute.**
+- **ETA:** about **3.5–4 days** at current rates; colva4 finishes its R03 shard
+  first (~0.9 days) and will need reassignment to remaining R01 work.
 
 ## Live status — 2026-12-20 21:00 IST
 
