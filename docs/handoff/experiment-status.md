@@ -1,9 +1,29 @@
 # Experiment status and handover snapshot
 
-Last updated: **2026-12-23 00:25 IST**
-Status: **SSH works. R01 1092/1200 complete (108 left). R03 1296/1620 complete
-(324 left). All four nodes busy. R01KnL63 split across colva3/colva4 shards
-with the 8 completed manifests copied to colva4 for cache skipping.**
+Last updated: **2026-12-23 10:57 IST**
+Status: **SSH works. R03 complete on colva4 (405/405). R01 1118/1200 complete
+(82 left); R03 1402/1620 complete (218 left). colva4 KnL63 shard 1/2
+restarted at 5 jobs after a 6-job failure; all four nodes busy.**
+
+## Live status — 2026-12-23 10:57 IST
+
+- **colva1:** R01K16L63 at 6 jobs, **68/80** (12 left); then R03 shard 0/4
+  remaining 30.
+- **colva2:** R03 shard 1/4 at 7 jobs, **278/405** (127 left); retry watcher
+  resumes at 6 jobs if it fails.
+- **colva3:** R03 shard 2/4 at 6 jobs, **344/405** (61 left); then R01KnL63
+  shard 0/2.
+- **colva4:** R03 **405/405 complete**. R01KnL63 shard 1/2 restarted at **5
+  jobs** with a retry loop after failing at 6 jobs with `BrokenProcessPool`
+  and cgroup OOM kills; 330 manifests in its R01 dir including 8 copied from
+  colva3 (2 new KnL63 runs since the previous check).
+- **R01 remaining:** K=16 load 6.3 **12**, unbounded load 6.3 **70** = **82**.
+- **R03 remaining:** shard 0 **30**, shard 1 **127**, shard 2 **61**, shard 3
+  **0** = **218**.
+- **Total remaining:** **300 runs**.
+- **Root disks:** colva1 33%, colva2 69%, colva3 80%, colva4 30% used.
+- **No node idle.**
+- **ETA:** about **2–2.5 days** at current rates.
 
 ## Live status — 2026-12-23 00:25 IST
 
