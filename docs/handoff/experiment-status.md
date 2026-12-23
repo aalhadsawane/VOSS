@@ -1,9 +1,30 @@
 # Experiment status and handover snapshot
 
-Last updated: **2026-12-23 10:57 IST**
-Status: **SSH works. R03 complete on colva4 (405/405). R01 1118/1200 complete
-(82 left); R03 1402/1620 complete (218 left). colva4 KnL63 shard 1/2
-restarted at 5 jobs after a 6-job failure; all four nodes busy.**
+Last updated: **2026-12-24 01:55 IST**
+Status: **SSH works. R01 1155/1200 complete (45 left, all R01KnL63); R03
+1569/1620 complete (51 left). colva1 and colva4 R03 complete; colva1 R01
+complete. colva1 is collecting R03 summary; colva2 and colva3 finishing the
+last R03 shards; colva4 running R01KnL63 shard 1/2.**
+
+## Live status — 2026-12-24 01:55 IST
+
+- **colva1:** all assigned work complete: R01 **440**, R03 **405/405**. No
+  sweep running; `experiments.collect R03` started at nice 15 to summarize its
+  completed 405 runs.
+- **colva2:** R03 shard 1/4 at 6 jobs, **356/405** (49 left); retry loop
+  active.
+- **colva3:** R03 shard 2/4 at 6 jobs, **403/405** (2 left); queue-kn0 watcher
+  then starts R01KnL63 shard 0/2 at 6 jobs. Added a safety retry loop that
+  resumes shard 0/2 at **5 jobs** if the 6-job attempt fails.
+- **colva4:** R03 **405/405 complete**; R01KnL63 shard 1/2 running at 5 jobs
+  with retry loop (4 jobs fallback). R01 dir has **355 manifests**, including
+  8 copied from colva3 for cache skipping, so 27 new KnL63 runs here.
+- **R01 remaining:** all **45** are R01KnL63 (unbounded load 6.3). Unique
+  completed KnL63 = 8 on colva3 + 27 on colva4 = 35.
+- **R03 remaining:** shard 1 **49**, shard 2 **2** = **51**.
+- **Total remaining:** **96 runs**.
+- **Root disks:** colva1 25%, colva2 70%, colva3 83%, colva4 31% used.
+- **ETA:** about **1 day** if the 5-job KnL63 shards complete cleanly.
 
 ## Live status — 2026-12-23 10:57 IST
 
