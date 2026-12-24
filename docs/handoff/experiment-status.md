@@ -1,10 +1,28 @@
 # Experiment status and handover snapshot
 
-Last updated: **2026-12-24 01:55 IST**
-Status: **SSH works. R01 1155/1200 complete (45 left, all R01KnL63); R03
-1569/1620 complete (51 left). colva1 and colva4 R03 complete; colva1 R01
-complete. colva1 is collecting R03 summary; colva2 and colva3 finishing the
-last R03 shards; colva4 running R01KnL63 shard 1/2.**
+Last updated: **2026-12-24 14:27 IST**
+Status: **SSH works. R01 1192/1200 complete (8 left, all R01KnL63 shard 0/2);
+R03 1619/1620 complete (1 left). All sweeps almost done; R03 summary
+collection running on colva1 and colva4.**
+
+## Live status — 2026-12-24 14:27 IST
+
+- **colva1:** all assigned sweeps complete (R01 440, R03 405/405); R03 summary
+  collection still running at nice 15 (12.5 h elapsed, 3.5 GB RSS).
+- **colva2:** R03 shard 1/4 at 6 jobs, **404/405**; 1 run left; retry loop
+  active.
+- **colva3:** R03 **405/405 complete**; R01KnL63 shard 0/2 at 6 jobs,
+  **32/40** on this node (8 left); R01 dir has 72 manifests.
+- **colva4:** R03 **405/405 complete**; R01KnL63 shard 1/2 **40/40 complete**
+  (34 ok, 6 cached from copied manifests); R01 dir has 364 manifests
+  including the 8 copied from colva3. Idle for sweeps; R03 summary collection
+  started at nice 15.
+- **R01 remaining:** R01KnL63 shard 0/2 only, **8 runs**.
+- **R03 remaining:** shard 1 **1 run**.
+- **Total remaining:** **9 runs**.
+- **Root disks:** colva1 25%, colva2 71%, colva3 81%, colva4 30% used.
+- **ETA:** R03 completes within hours; R01KnL63 shard 0/2 needs about 3 hours
+  at the current 6-job rate, then only summary collection and consolidation.
 
 ## Live status — 2026-12-24 01:55 IST
 
