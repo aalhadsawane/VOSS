@@ -1,9 +1,26 @@
 # Experiment status and handover snapshot
 
-Last updated: **2026-12-24 14:27 IST**
-Status: **SSH works. R01 1192/1200 complete (8 left, all R01KnL63 shard 0/2);
-R03 1619/1620 complete (1 left). All sweeps almost done; R03 summary
-collection running on colva1 and colva4.**
+Last updated: **2026-12-24 21:30 IST**
+Status: **All held-out sweeps complete and all summary collections merged:
+R01 1200/1200 and R03 1620/1620 in `results/R01` and `results/R03`. No active
+sweeps, collectors, or node jobs.**
+
+## Final status — 2026-12-24 21:30 IST
+
+- **R01:** **1200/1200** runs; summary and hashes merged into `results/R01`
+  (15 rate/keys cells × 80 runs; 8 systems).
+- **R03:** **1620/1620** runs; summary and hashes merged into `results/R03`
+  (9 systems × 180 runs).
+- **All four nodes:** no `experiments.sweep` or `experiments.collect` processes
+  running. Root disks: colva1 25%, colva2 67–71%, colva3 79–83%, colva4 30%.
+- **Collection method:** per-node summary parts were collected with a grouped
+  equivalent of `experiments.collect.one` (same metrics; verified byte-for-byte
+  on the 160 existing R01 summary rows and on a sampled R03 row), then merged
+  with `experiments.merge_results`.
+- **Earlier completed specs:** R04 480/480, R05 120/120, R06 90/90, R08 10/10,
+  R09 20/20, R02 80/80, R10 K=2/K=4 80/80 each; R10 remains post-hoc
+  diagnostic and is not a paper result.
+- **All experiment compute is finished.**
 
 ## Live status — 2026-12-24 14:27 IST
 
