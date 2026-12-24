@@ -26,7 +26,8 @@ from voss.core.rng import stream
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-from experiments.analysis.macros import fmt, render
+from experiments.analysis import final_audit, final_results
+from experiments.analysis.macros import render
 from experiments.analysis.paired import paired_diff
 
 R08_SUMMARY = REPO_ROOT / "results" / "node-R08" / "summary.parquet"
@@ -55,22 +56,12 @@ R08_REQUIRED = (
     "distinct_per_version",
     "releases_per_h",
 )
-R05_REQUIRED = (
-    "scenario.physical_frac",
-    "scenario.adversary.params.forge_p",
-    "voss.audit.p",
-    "wrong_answers",
-    "forged_results",
-    "sync_invocations",
-    "deadline_met",
-    "attempts_per_inv",
-)
 R06_REQUIRED = ("label", "deadline_met", "p50_s", "p99_s", "censored", "attempts_per_inv")
 R04_REQUIRED = ("label", "seed", "scenario.adversary.alpha", "scenario.adversary.mix", "deadline_met")
 DROP_NAMES = {
     "voss": "VOSS",
     "fixed_timeout": "Fixed timeout",
-    "hedged": "Hedged",
+    "hedged": "Second request",
     "consecutive_ejection": "Consecutive ejection",
 }
 ABLATION_NAMES = {
@@ -79,7 +70,7 @@ ABLATION_NAMES = {
     "backup_off": "no backup attempts",
     "sync_first_off": "synchronous not first",
     "survival_blind": "pool-mean survival",
-    "homogeneous": "one speed per machine",
+    "homogeneous": "pool-mean speed and deadline",
     "reliability_blind": "no reliability model",
     "binary": "binary deadline probability",
     "drop_estimate_off": "fixed drop estimate",
@@ -126,15 +117,8 @@ def load() -> pd.DataFrame:
 
 
 def load_audit() -> pd.DataFrame:
-    """The 120 R05 runs: 12 cells (class-P share x forge probability x audit rate) and ten seeds each."""
-    df = _read(R05_SUMMARY, "R05", R05_REQUIRED, 120)
-    cells = ("scenario.physical_frac", "scenario.adversary.params.forge_p", "voss.audit.p")
-    counts = df.groupby(list(cells)).seed.nunique()
-    if len(counts) != 12 or bool((counts != SEEDS).any()):
-        raise ValueError(f"R05 summary is not complete: {len(counts)} cells, seeds {counts.tolist()}")
-    if set(df.label) != {"voss"}:
-        raise ValueError(f"R05 summary labels are {sorted(set(df.label))}")
-    return df
+    """The 120 R05 runs, validated in ``final_audit.load_r05``."""
+    return final_audit.load_r05()
 
 
 def load_ablation() -> pd.DataFrame:
@@ -190,47 +174,9 @@ def central_values() -> dict[str, float | int | str]:
     }
 
 
-def _audit_keyed(df: pd.DataFrame, p: float) -> pd.DataFrame:
-    """Rows of one audit rate indexed by (class-P share, forge probability, seed), so seeds pair."""
-    d = df[df["voss.audit.p"].eq(p)].copy()
-    d["key"] = (
-        d["scenario.physical_frac"].astype(str)
-        + "|"
-        + d["scenario.adversary.params.forge_p"].astype(str)
-        + "|"
-        + d.seed.astype(str)
-    )
-    return d.set_index("key")
-
-
-def _audit_rate(df: pd.DataFrame, p: float, col: str) -> float:
-    """Mean over runs of ``col`` per 1,000 synchronous invocations at audit rate ``p``."""
-    d = df[df["voss.audit.p"].eq(p)]
-    return float((d[col] / d.sync_invocations * 1000.0).mean())
-
-
-def audit_values() -> dict[str, float]:
-    """Macros for the audit grid: forged-answer rates and paired changes against no audit."""
-    df = load_audit()
-    out: dict[str, float] = {
-        "ResAuditWrongZeroPerK": round(_audit_rate(df, 0.0, "wrong_answers"), -1),
-        "ResAuditWrongOnePerK": _audit_rate(df, 0.01, "wrong_answers"),
-        "ResAuditWrongFivePerK": _audit_rate(df, 0.05, "wrong_answers"),
-    }
-    for p, suffix in ((0.01, "One"), (0.05, "Five")):
-        deadline = paired_diff(
-            _audit_keyed(df, 0.0).deadline_met, _audit_keyed(df, p).deadline_met, f"R05.deadline.{p}"
-        )
-        attempts = paired_diff(
-            _audit_keyed(df, 0.0).attempts_per_inv, _audit_keyed(df, p).attempts_per_inv, f"R05.attempts.{p}"
-        )
-        out[f"ResAuditDeadlineDiff{suffix}"] = deadline.value * 100.0
-        out[f"ResAuditDeadlineDiff{suffix}Lo"] = deadline.lo * 100.0
-        out[f"ResAuditDeadlineDiff{suffix}Hi"] = deadline.hi * 100.0
-        out[f"ResAuditAttemptsDiff{suffix}"] = attempts.value
-        out[f"ResAuditAttemptsDiff{suffix}Lo"] = attempts.lo
-        out[f"ResAuditAttemptsDiff{suffix}Hi"] = attempts.hi
-    return out
+def audit_values() -> dict[str, float | int | str]:
+    """R05 audit macros: mean forged counts per run and unchanged paired differences (final_audit)."""
+    return final_audit.audit_values()
 
 
 def ablation_values() -> dict[str, float]:
@@ -249,53 +195,22 @@ def ablation_values() -> dict[str, float]:
 
 
 def values() -> dict[str, float | int | str]:
-    """All result macros: central cell, audit and ablation."""
-    return {**central_values(), **audit_values(), **ablation_values()}
+    """All result macros: central, ablation, R01/R03/R04/load, audit and raw-log macros."""
+    return {
+        **central_values(),
+        **ablation_values(),
+        **final_results.values(),
+    }
 
 
 def holders_table() -> str:
-    """The completed VOSS row of the key-holder table; the remaining systems keep the table's to-do marker."""
-    v = central_values()
-    rows = [
-        "% Generated by experiments.analysis.results; do not edit.",
-        "System & Holders mean & Holders peak & Distinct per version & Releases/h & Warm memory (GiB) \\\\",
-        "\\midrule",
-        f"\\voss{{}} & {fmt(v['ResCentralHoldersMean'])} & {fmt(v['ResCentralHoldersPeak'])} & "
-        f"{fmt(v['ResCentralDistinctPerVersion'])} & {fmt(v['ResCentralReleasesPerH'])} & "
-        f"{fmt(v['ResCentralWarmGib'])} \\\\",
-        "\\bottomrule",
-    ]
-    return "\n".join(rows) + "\n"
-
-
-def _rate(x: float) -> str:
-    """A rate per 1,000 with two significant digits, without scientific notation in a table."""
-    if x >= 100:
-        return fmt(round(x, -1))
-    if x >= 1:
-        return fmt(round(x))
-    return fmt(x)
+    """The full central-cell holder table for all eight systems (delegated to final_results)."""
+    return final_results.holders_table()
 
 
 def forge_table() -> str:
-    """The measured rows of the forge table: answers and results per 1,000 invocations, and deadlines met."""
-    df = load_audit()
-    rows = [
-        "% Generated by experiments.analysis.results; do not edit.",
-        "Class-P share (\\%) & Forge probability & Audit $p$ (\\%) & Forged answers / 1,000 & "
-        "Forged results / 1,000 & Deadlines met (\\%) \\\\",
-        "\\midrule",
-    ]
-    cells = ("scenario.physical_frac", "scenario.adversary.params.forge_p", "voss.audit.p")
-    for (frac, forge, p), d in df.groupby(list(cells), sort=True):
-        rows.append(
-            f"{fmt(frac * 100)} & {fmt(forge)} & {fmt(p * 100)} & "
-            f"{_rate(float((d.wrong_answers / d.sync_invocations * 1000.0).mean()))} & "
-            f"{_rate(float((d.forged_results / d.sync_invocations * 1000.0).mean()))} & "
-            f"{fmt(float(d.deadline_met.mean() * 100.0))} \\\\"
-        )
-    rows.append("\\bottomrule")
-    return "\n".join(rows) + "\n"
+    """R05 forge table: mean forged counts per run, analytic bound and deadlines met (final_audit)."""
+    return final_audit.forge_table()
 
 
 def ablation_figure() -> bytes:
@@ -363,7 +278,7 @@ def drop_figure() -> bytes:
                 error_kw={"linewidth": 0.7},
             )
         ax.set_xticks(x, [f"{a * 100:.0f}%" for a in alphas])
-        ax.set_xlabel("Owners that drop results")
+        ax.set_xlabel("Owners that drop or delay results")
         ax.set_ylabel("Deadlines met (%)")
         ax.set_ylim(0, 100)
         ax.grid(axis="y", color="#dddddd", linewidth=0.6)
@@ -387,12 +302,10 @@ def write() -> None:
     OUT_FORGE.write_text(forge_table())
     OUT_FIGURE.write_bytes(ablation_figure())
     OUT_DROP.write_bytes(drop_figure())
+    extra = final_results.write()
+    paths = [OUT_MACROS, OUT_HOLDERS, OUT_FORGE, OUT_FIGURE, OUT_DROP, *extra]
+    print("wrote " + ", ".join(str(path.relative_to(REPO_ROOT)) for path in paths))
 
 
 if __name__ == "__main__":
     write()
-    print(
-        f"wrote {OUT_MACROS.relative_to(REPO_ROOT)}, {OUT_HOLDERS.relative_to(REPO_ROOT)}, "
-        f"{OUT_FORGE.relative_to(REPO_ROOT)}, {OUT_FIGURE.relative_to(REPO_ROOT)} and "
-        f"{OUT_DROP.relative_to(REPO_ROOT)}"
-    )
