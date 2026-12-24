@@ -20,7 +20,7 @@ Hybrid histogram~\cite{shahrad2020wild}, FaaSCache~\cite{fuerst2021faascache} & 
 Paragon, Quasar~\cite{delimitrou2013paragon,delimitrou2014quasar}; Gavel~\cite{narayanan2020gavel} &
   per application and machine type & --- & quality targets & --- \\
 Harvested resources~\cite{zhang2021harvest} & varying cores & eviction notice & --- & --- \\
-\voss{} & per function, machine class and worker & per worker, correlated by owner, city and ISP &
+\voss{} & per function, machine class and worker & per worker; no domain correlation &
   probability of meeting it & budget per function \\
 \bottomrule
 \end{tabular}
@@ -48,9 +48,9 @@ warned of eviction~\cite{zhang2021harvest}. The machines belong to
 the provider, are trusted, and announce evictions. Volunteer machines belong to others, leave without notice, and
 must hold a key before they can serve.
 
-\paragraph{Volunteer computing.} BOINC and SETI@home run batch computations on volunteered
-machines~\cite{anderson2004boinc,anderson2002seti} and establish correctness by running each task on several machines
-and comparing. Availability of such machines has been measured and modelled in the Failure Trace
+\paragraph{Volunteer computing.} BOINC~\cite{anderson2004boinc} and SETI@home~\cite{anderson2002seti} run batch
+computations on volunteered machines and establish correctness by running each task on several machines and
+comparing. Availability of such machines has been measured and modelled in the Failure Trace
 Archive~\cite{javadi2013fta,javadi2009seti}, which we use as input. Deadlines there are hours to days. We replace
 replication of every task by attestation, and re-execute only a sample.
 

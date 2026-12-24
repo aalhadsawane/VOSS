@@ -1,6 +1,6 @@
 % Outline (WRITING_SPEC.md §3 row 5). What is real and what is modelled; machines and calibration; workload and
-% traces with splits; network data; systems compared with deviations; experiments table; metrics and estimators;
-% validation against the emulation. No results.
+% traces with splits; network data; systems compared with deviations; experiments table; metrics and estimators.
+% No results.
 \section{Methodology}
 \label{sec:method}
 
@@ -14,7 +14,9 @@ pays comes from measurements of the real image on real machines: boot and attest
 snapshot restore per disk type, each function's execution time per input size, and the slowdown of invocations that
 run together. Every decision of the scheduler delays the simulation by the time that decision took on a stated
 processor (Section~\ref{sec:res-scale}). Two runs with the same configuration and seed produce identical logs, and
-each reported run is identified by a hash of its logs.
+each reported run is identified by a hash of its logs. No multi-worker emulation on real hardware was run; the
+reported evaluation is the simulator. The measurements cover single-machine costs, and placement, session churn and
+pool behaviour are not validated against a multi-worker deployment.
 
 \subsection{Machines and calibration}
 \label{sec:calib}
@@ -60,9 +62,9 @@ snapshot. Reads of the pages the function touches are modelled separately.}
 \end{table}
 
 \begin{table}[t]
-\caption{Concurrency limit, memory and measured co-run slowdown of each calibrated machine. Slowdown is the median
+\caption{Physical cores, memory and measured co-run slowdown of each calibrated machine. Slowdown is the median
 ratio of the execution time with $n$ concurrent sandboxes to the time with one, with the range over functions in
-parentheses. The last row gives the number of functions measured at 2 and at the limit.}
+parentheses. The last row gives the number of functions measured at 2 and at the physical core count.}
 \label{tab:capacity}
 \small
 \begin{tabular}{@{}P{38mm}rr@{}}
@@ -150,18 +152,17 @@ System & Source & Deviation from the source \\
 \multicolumn{3}{@{}l}{\emph{Provisioning}} \\
 On demand & lower bound: no preparation & none \\
 Fixed keep-alive & 10-minute timer~\cite{shahrad2020wild} & keys follow first use and are held until the session ends \\
-Hybrid histogram & Shahrad et al.~\cite{shahrad2020wild} & one histogram per function; idle times outside the
-  histogram use the fixed timer instead of a time-series forecast \\
+Hybrid histogram & Shahrad et al.~\cite{shahrad2020wild} & one histogram per function (each application has one
+  function); idle times outside the histogram use the fixed timer instead of a time-series forecast; the minimum
+  sample count and the out-of-range fallback share are stated values the paper does not give \\
 Autoscaler & Knative pod autoscaler, default settings~\cite{knativekpa} & one invocation per sandbox; sandboxes placed
   on key holders first, then on the most reliable workers \\
 Greedy-dual keep-alive & FaaSCache~\cite{fuerst2021faascache} & cold-start cost is the measured initialisation time \\
 Eviction-aware placement & Zhang et al.~\cite{zhang2021harvest}: min-worker-set load balancing, no new
   invocations after an eviction notice & the hash ring holds the candidates every system sees; occupied cores in place
   of CPU and memory utilisation; a session's end notice in place of the eviction notice \\
-Keys on $K$ workers & keys released to $K$ workers chosen without the model & none; isolates how many holders from
-  which holders \\
-Exact program & the provisioning problem solved exactly & none; bounds the distance from the optimum \\
-Trusted hosts & hosts that never leave and need no attestation & none; upper bound \\
+Keys on $K$ workers & the $K$ most reliable eligible workers hold each key; no planning of warm sandboxes or
+  snapshots & none; selects holders by worker reliability alone \\
 \midrule
 \multicolumn{3}{@{}l}{\emph{Failure handling}} \\
 Fixed timeout & timeout at the deadline and one retry & none \\
@@ -191,7 +192,7 @@ Section & Varied & Seeds \\
 \midrule
 \ref{sec:res-main}, \ref{sec:res-mechanism} & provisioning system; holder budget $K \in \{2,4,8,16\}$ and none; three load levels & \VRunSeedLo--\VRunSeedHi \\
 \ref{sec:res-region} & pool size; load; share of sessions that end with notice & \VRunSeedLo--\VRunSeedHi \\
-\ref{sec:res-drop} & share of owners who drop results; failure-handling policy & \VRunSeedLo--\VRunSeedHi \\
+\ref{sec:res-drop} & share of owners who drop or delay results; failure-handling policy & \VRunSeedLo--\VRunSeedHi \\
 \ref{sec:res-forge} & share of class-P owners; fraction of results they forge; audit probability & \VRunSeedLo--\VRunSeedHi \\
 \ref{sec:res-ablation} & one element of provisioning removed at a time & \VRunSeedLo--\VRunSeedHi \\
 \ref{sec:res-sens} & deadline multiple; share of functions that may run twice; rotation period; swept constants; machine mix & \VRunSeedLo--\VRunSeedHi \\
@@ -200,25 +201,37 @@ Section & Varied & Seeds \\
 \end{table}
 
 \paragraph{Load.} The trace's functions run for fractions of a second, so the pool as a whole is lightly used at
-any load that one run can simulate. \todoitem{T41}{held-out experiments}{Measured share of busy cores in the pool at
-each load level.} Load matters at the level of one function: its invocations can run only on its key holders. We
-therefore report, for each load level, the load of each function relative to the capacity of its key holders.
-\todoitem{T42}{held-out experiments}{Median and 95th percentile over functions of that ratio, per load level and
-$K$.}
+any load that one run can simulate. Load matters at the level of one function: its invocations can run only on its
+key holders. Table~\ref{tab:load} reports, for the \voss{} rows of the holder-budget grid, the pool utilisation (time-averaged busy
+concurrency over the concurrency capacity of attested workers) and the per-function utilisation of each function
+relative to the capacity of its key holders, weighted by invocations. Pool utilisation ranges from
+\VResLoadPoolMin\% to \VResLoadPoolMax\% across the \VResMainCells{} cells; the invocation-weighted median
+per-function utilisation ranges from \VResLoadFnMedianMin\% to \VResLoadFnMedianMax\%. In the committed summaries the
+95th-percentile entry equals the median in every row, so it carries no information about the upper tail.
+\todoitem{T42}{a separate 95th percentile}{The committed summaries record the same value as the median for every
+row of Table~\ref{tab:load}.}
+
+\begin{table}[t]
+\caption{Pool and per-function utilisation of \voss{} in the holder-budget grid, by load and holder budget $K$. Pool
+utilisation is time-averaged busy concurrency over the capacity of attested workers; function columns are the
+invocation-weighted median and 95th percentile of per-function utilisation relative to its key holders. In the
+committed summaries the 95th percentile equals the median in every row. \VResCentralWorkers{} workers,
+\VRunWarmupHours{}~h warm-up and \VRunMeasuredHours{} measured hours, held-out trace split, calibrated fleet, seeds
+\VRunSeedLo--\VRunSeedHi; each value is a mean over seeds.}
+\label{tab:load}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\input{generated/tab_load}
+\end{tabular}
+\end{table}
 
 The primary metric is \emph{deadlines met}: the share of synchronous invocations whose correct result reaches the
 client within the deadline. An invocation that is lost and one that is late both count as missed. Latency percentiles
 include lost invocations at their deadline. Key holders are reported three ways: concurrent holders, distinct holders
 per key version, and key releases per hour. Comparisons between two systems are paired by seed; we report the mean
 difference with a 95\% bootstrap interval~\cite{efron1993bootstrap} and correct for the number of stated
-comparisons. The comparisons were written down before the held-out experiments ran: at equal $K$, \voss{} against
-every provisioning baseline in deadlines met; the holders needed to meet 95\% of deadlines; the failure-handling
-policies under owners who drop work; the audit's detection against its bound; and the pool size and load below which
-no system meets 95\%.
-
-\subsection{Validation on real machines}
-\label{sec:validation}
-
-\todoitem{T17}{emulation on real machines}{Emulation: several workers as process groups with pinned cores, memory limits and injected network delay
-on one machine, real sandboxes and real TPM quotes, the same scheduler code; agreement and disagreement with the
-simulator on deadlines met, key holders and latency. Runs after the scheduler is fixed.}
+comparisons. The comparisons were fixed before the held-out experiments ran: at equal $K$, \voss{} against every
+provisioning baseline in deadlines met and whether any system reaches 95\% of deadlines within the budget axis; the
+failure-handling policies under owners who drop work; forged answers and audit overhead; and whether any system meets
+95\% anywhere in the pool-size and load grid.

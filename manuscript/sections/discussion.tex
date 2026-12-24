@@ -1,16 +1,49 @@
-% Outline (WRITING_SPEC.md §3 row 7, §9). When the results hold and what would change them (after the held-out
-% experiments); limitations as plain statements.
+% Outline (WRITING_SPEC.md §3 row 7, §9). When the results hold and what would change them; limitations as plain
+% statements.
 \section{Discussion and Limitations}
 \label{sec:discussion}
 
-\todoitem{T25}{held-out experiments}{When the results hold, why, and what would change them: written after the held-out experiments.}
+\paragraph{What the evaluation shows.}
+The results do not show an advantage for \voss{} over the strongest keep-alive baselines at equal holder budgets.
+In the holder-budget grid, \voss{} met \VResMainOverallVoss\% of synchronous deadlines against
+\VResMainOverallBest\% for \VResMainOverallBestName{} and ranked \VResMainOverallRank{} of the eight systems; its
+paired interval lay below zero in \VResMainSigLossCells{} of \VResMainCells{} cells and above zero in none. In the
+operating-region grid it had the highest cell mean in \VResRegionWins{} of \VResRegionCells{} cells, and its overall
+mean was \VResRegionVossMean\% against \VResRegionBestMean\% for \VResRegionBestName. No system reached 95\% of
+deadlines in any cell of either grid.
+
+\paragraph{Failure handling and the audit.}
+With class-S and class-P owners who drop or delay results, fixed timeouts met \VResDropFixedTimeoutTen\% of deadlines
+at the middle drop share and \VResDropFixedTimeoutTwenty\% at the largest, against \VResDropVossTen\% and
+\VResDropVossTwenty\% for \voss{}; the paired difference excludes zero at every share. \voss{} met more deadlines
+than consecutive ejection (\VResDropDiffConsecutiveTen{} points at the middle share), and its paired interval
+against the second-request policy includes zero. The audit reduced the forged answers that reached clients and the forged results
+returned; the paired intervals for deadlines met and attempts per invocation include zero at both audit rates.
+
+\paragraph{Why the keep-alive baselines met more deadlines.}
+At the central cell \voss{} used more concurrent key holders, more key releases per hour and more warm memory than
+the best baseline (Table~\ref{tab:holders}) and met fewer deadlines. The ablation shows that removing warm sandboxes,
+backup attempts or synchronous-first queueing lowers deadlines met; the intervals of the other removals include
+zero. The summaries do not identify which of these choices caused the shortfall.
+
+\paragraph{Scope of the measurements.}
+The reported results use \VMachCount{} calibrated machines in \VMachClasses{} machine classes
+(Section~\ref{sec:method}). Of the surveyed host population, \VFleetUnrepresentedPct\% of hosts lie more than one
+power-of-two step from every class and \VFleetNonXPct\% are not x86; no calibrated machine had memory encryption
+enabled, so class-M owners are not evaluated; and the smaller machine has no TPM, so its attestation costs are the
+reference machine's measured values. The pool as a whole is lightly used: \voss{} pool utilisation ranges from
+\VResLoadPoolMin\% to \VResLoadPoolMax\% over the holder-budget grid, while per-function utilisation reaches
+\VResLoadFnMedianMax\% at the median (Table~\ref{tab:load}). A different fleet, a larger pool than those in the
+operating-region grid, or a different arrival or session trace can change the results; those cases are not measured
+here. Section~\ref{sec:res-sens} reports how deadlines met move when the swept constants and stated assumptions are
+varied one at a time.
 
 \paragraph{The owner cannot use a lent machine.} Attestation covers the whole machine from boot, so a session
 excludes the owner's own use. The design applies to machines that are idle for whole periods, such as office machines
 at night, and not to machines with spare cores during use.
 
 \paragraph{Availability data.} The availability trace is from 2007--2009 and records when a host's processor was free
-for a volunteer project. Machines lent by booting an image may follow other patterns; in particular a restart into
+for a volunteer project. Machines lent by booting an image may follow other patterns; in particular, a restart into
 the owner's system ends a session, where the trace would show a short gap. The archived copy of the trace is
 truncated.
 
@@ -27,14 +60,16 @@ class.
 can refuse service. The design removes the provider's ability to read functions and their data, and does not remove
 its ability to deny them.
 
-\paragraph{One scheduler.} All decisions are made by one scheduler, whose measured capacity
+\paragraph{One scheduler.} All decisions are made by one scheduler, whose measured decision time
 (Section~\ref{sec:res-scale}) bounds the pool at a given load. The bound is for one scheduler.
 
 \paragraph{Guarantees hold for the model.} Propositions~\ref{prop:submodular} and~\ref{prop:shared} bound the greedy
 choice against the best choice under the model objective. The Erlang loss formula assumes Poisson arrivals and
 treats an invocation that finds no free core as lost, while the system queues it; the deadline probability treats the
-wait, start-up and transfer terms at their predicted values.
+wait, start-up and transfer terms at their predicted values. Failure scenarios draw independent session ends per
+worker; correlated failures of one owner, city or ISP are not modelled.
 
-\paragraph{What is simulated.} The network, the sessions and the scale are simulated. We measure worker costs on
-\VMachCount{} machines of \VMachProcClasses{} processor classes (Section~\ref{sec:method}). Machines unlike these
-are represented by the nearest measured one.
+\paragraph{What is simulated.} The scheduler, run-time model, placement, failure handling and compared policies are
+real code; execution times and per-step costs come from measurements on \VMachCount{} calibrated machines. The
+network, sessions and scale are simulated, and no multi-worker emulation on real hardware was run. Placement,
+session churn and pool behaviour are therefore not validated against a multi-worker deployment.

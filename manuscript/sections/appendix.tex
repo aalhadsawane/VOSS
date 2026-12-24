@@ -1,41 +1,72 @@
-% Outline (WRITING_SPEC.md §3 row A). Every remaining grid cell; reproduction instructions.
-\section{Completed holder budgets}
+% Outline (WRITING_SPEC.md §3 row A). Every grid cell; reproduction instructions.
+\section{Holder-budget grid}
 \label{sec:app-r01}
 
-Two of the five holder budgets of the holder-budget experiment are complete at the middle load level: $K=2$ and
-$K=4$. They use \VResCentralWorkers{} workers, \VRunWarmupHours{}~h warm-up and \VRunMeasuredHours{} measured hours,
-the held-out trace split and \VResCentralSeeds{} seeds. Figure~\ref{fig:r01-partial} and
-Table~\ref{tab:r01-partial} report deadlines met for every system. The two budgets disagree: \voss{} has the
-highest share at $K=2$ and is sixth at $K=4$. We report both because reporting only the first would hide the reversal.
-The remaining budgets and load levels are not complete; the marker in Section~\ref{sec:res-main} stays open and this
-appendix does not replace it.
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=0.9\linewidth]{figures/holders.pdf}
-\caption{Deadlines met at holder budgets $K=2$ and $K=4$ at the middle load level, for every system of
-Table~\ref{tab:systems}. Bars are means over \VResCentralSeeds{} seeds with 95\% intervals.}
-\label{fig:r01-partial}
-\end{figure}
+Table~\ref{tab:r01} reports every cell of the holder-budget grid: eight provisioning systems at five holder budgets
+and three load levels. Each cell is a mean over \VResCentralSeeds{} seeds at \VResCentralWorkers{} workers,
+\VRunWarmupHours{}~h warm-up and \VRunMeasuredHours{} measured hours, on the held-out trace split and the
+calibrated fleet of Table~\ref{tab:machines}. $K=\infty$ is the unbounded budget.
 
 \begin{table}[t]
-\caption{Deadlines met (\%) at holder budgets $K=2$ and $K=4$ at the middle load level. The cell is the same as
-Figure~\ref{fig:r01-partial}.}
-\label{tab:r01-partial}
-\small
-\begin{tabular}{@{}lrr@{}}
+\caption{Deadlines met (\%) in every holder-budget grid cell by load, holder budget $K$ and provisioning system.
+Values are means over \VResCentralSeeds{} seeds at \VResCentralWorkers{} workers, \VRunWarmupHours{}~h warm-up and
+\VRunMeasuredHours{} measured hours, held-out trace split, calibrated fleet.}
+\label{tab:r01}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}llrrrrrrrr@{}}
 \toprule
-\input{generated/tab_r01_partial}
-\end{tabular}
+\input{generated/tab_r01}
+\end{tabular}}
+\end{table}
+
+\section{Operating-region grid}
+\label{sec:app-r03}
+
+Table~\ref{tab:r03} reports every valid cell of the operating-region grid: eight provisioning systems at three pool
+sizes, three load levels and two shares of sessions that end with a notice. The committed summary also has rows for
+the reference trusted-host system; those rows record no deadlines met and all invocations censored, and are
+excluded as invalid.
+
+\begin{table}[t]
+\caption{Deadlines met (\%) in every valid operating-region cell by pool size, load, notice share and provisioning
+system. Values are means over \VResCentralSeeds{} seeds; trusted-host rows are excluded as invalid (no deadlines
+met, all invocations censored).}
+\label{tab:r03}
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lllrrrrrrrr@{}}
+\toprule
+\input{generated/tab_r03}
+\end{tabular}}
+\end{table}
+
+\section{One-at-a-time sensitivity}
+\label{sec:app-r07}
+
+Table~\ref{tab:r07} reports the VOSS baseline and all \VResSensVariants{} one-at-a-time variants at the central
+cell. Each row gives mean deadlines met and the paired difference of the variant minus VOSS with its 95\% interval;
+positive differences mean the variant met more deadlines than \voss{}.
+
+\begin{table}[t]
+\caption{Deadlines met (\%) for the VOSS baseline and the \VResSensVariants{} one-at-a-time variants at the central
+cell (\VResCentralWorkers{} workers, holder budget \VResCentralBudget{}, middle load, \VRunWarmupHours{}~h warm-up
+and \VRunMeasuredHours{} measured hours, held-out trace split, calibrated fleet, seeds \VRunSeedLo--\VRunSeedHi).
+VOSS met \VResSensBaseline\% of deadlines. Diff is variant minus VOSS (percentage points; positive means more
+deadlines); brackets are 95\% paired bootstrap intervals. Rows are sorted by difference, ascending.}
+\label{tab:r07}
+\resizebox{\linewidth}{!}{\input{generated/tab_r07}}
 \end{table}
 
 \section{Reproduction}
 \label{sec:repro}
 
-Every experiment is defined by a specification file and started by a request file in the repository; it runs on
-hosted runners, publishes its raw logs, and records a hash of each run's logs. Running a specification again with the
-same code revision reproduces the hashes. The public datasets are fetched by scripts that record the source, the
+The code and specifications are at \url{https://github.com/aalhadsawane/VOSS}, at tag \texttt{v2-freeze}
+(commit \texttt{aecc6b76d32c8befa7ec6cbdb16dda5114bc2264}). Every experiment is defined by a specification file and started
+by a request file; the runs execute on hosted runners. The released results contain a summary table and a hash of
+every run's logs, and a raw-log sample of one run from every hundredth shard. Running a specification again with
+that code revision reproduces the hashes. The public datasets are fetched by scripts that record the source, the
 retrieval time and the checksum of each input and derived file. The calibration measurements of each machine are
 committed with the machine's specification and the versions of every tool used.
-\todoitem{T28}{code revision of the results}{Repository URL, code revision of the reported results, and the table of every grid cell not shown in
-Section~\ref{sec:results}.}

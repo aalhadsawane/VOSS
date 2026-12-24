@@ -90,11 +90,11 @@ require~\cite{awslambdaretries}.
 \subsection{Capacity of a worker}
 \label{sec:bg-capacity}
 
-A worker runs at most as many invocations at once as it has physical cores (its \emph{concurrency limit}). Each
-sandbox has one virtual processor. Invocations that run together slow each other. We measure the slowdown per machine
-and function for every number of concurrent sandboxes up to the hardware thread count
-(Section~\ref{sec:method}). A sandbox is admitted only if its memory fits in the worker's memory minus what the image
-uses. Table~\ref{tab:capacity} gives the concurrency limit, the memory and the measured co-run slowdown of each
+A worker runs at most as many invocations at once as its \emph{concurrency limit}, set from its hardware threads and
+the memory its owner donates. Each sandbox has one virtual processor. Invocations that run together slow each other.
+We measure the slowdown per machine and function for every number of concurrent sandboxes up to the physical core
+count (Section~\ref{sec:method}). A sandbox is admitted only if its memory fits in the worker's memory minus what the
+image uses. Table~\ref{tab:capacity} gives the physical cores, the memory and the measured co-run slowdown of each
 calibrated machine.
 
 \subsection{Problem statement}

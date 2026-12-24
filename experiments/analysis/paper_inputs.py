@@ -92,8 +92,12 @@ def run_size(values: dict[str, float | int | str]) -> None:
 
 # constants shown in the paper: ledger key -> (name in the paper, unit)
 CONSTANTS = {
+    "voss.planner.T_plan": ("provisioning period", "s"),
     "voss.planner.scenarios": ("failure scenarios sampled per provisioning decision ($M$)", ""),
     "voss.planner.horizon_factor": ("provisioning horizon $H$, in provisioning periods", ""),
+    "voss.verifier.valid_s": ("session certificate validity", ""),
+    "voss.verifier.reattest_every_s": ("re-attestation period", ""),
+    "voss.worker.warm_ttl_s": ("keep-alive time of the fixed keep-alive baseline", "s"),
     "voss.detection.quantile": ("quantile of the predicted completion time at which the timer expires", ""),
     "voss.detection.probe_timeout_s": ("time allowed for the answer to a progress question", "s"),
     "voss.detection.suspect_streak": ("consecutive failures after which a worker gets no invocations", ""),
@@ -176,8 +180,6 @@ OTHER = [
     "| Author's read of the abstract, introduction and background; log it in HUMAN_FEEDBACK.md | author |",
     "| Verify every entry of `refs.bib` marked `TODO verify` against the publisher or DBLP | builder |",
     "| Feedback regression checklist (WRITING_SPEC.md §6) as `FEEDBACK_REGRESSION.md` | final front matter |",
-    "| Generators for result macros, tables and figures from the experiment summaries | held-out experiments |",
-    "| Scheduler fixed (`v2-freeze`); then the held-out experiments run once | development experiments |",
     "| Affiliation and country in `main.tex` | author |",
     "",
 ]

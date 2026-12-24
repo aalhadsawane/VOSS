@@ -5,52 +5,26 @@ Each marker stands where a number, table, figure or sentence is missing. Nothing
 value: a missing value is a marker. Remove a marker only when its source exists and the value comes from a
 generated macro or table.
 
-## Waits for: a decision on domain failures
+## Waits for: a separate 95th percentile
 
 | Id | File | What is missing |
 |---|---|---|
-| T45 | `design.tex` | $\rho$ is not yet estimated (the code uses zero): estimate it from how often several hosts of one domain leave together in the availability trace, or remove domain failures from the model and from this paragraph. |
-
-## Waits for: code revision of the results
-
-| Id | File | What is missing |
-|---|---|---|
-| T28 | `appendix.tex` | Repository URL, code revision of the reported results, and the table of every grid cell not shown in Section~\ref{sec:results}. |
-
-## Waits for: emulation on real machines
-
-| Id | File | What is missing |
-|---|---|---|
-| T02 | `main.tex` | Emulation clause: checked against an N-worker emulation; N after V13. |
-| T17 | `method.tex` | Emulation: several workers as process groups with pinned cores, memory limits and injected network delay on one machine, real sandboxes and real TPM quotes, the same scheduler code; agreement and disagreement with the simulator on deadlines met, key holders and latency. Runs after the scheduler is fixed. |
+| T42 | `method.tex` | The committed summaries record the same value as the median for every row of Table~\ref{tab:load}. |
 
 ## Waits for: held-out experiments
 
 | Id | File | What is missing |
 |---|---|---|
-| T01 | `main.tex` | Headline result (held-out experiments): deadlines met at a stated holder limit, VOSS against the best of the keep-alive, histogram and autoscaling policies; failure result if supported. |
-| T06 | `intro.tex` | Main numbers from the held-out experiments. |
-| T10 | `trust.tex` | Measured: forged results accepted and results until the ban, per audit rate (held-out experiments). |
-| T25 | `discussion.tex` | When the results hold, why, and what would change them: written after the held-out experiments. |
-| T27 | `conclusion.tex` | What was measured: the headline results, and the pool size and load below which the approach stops working (held-out experiments). |
-| T29 | `results.tex` | Finding sentence: deadlines met by \voss{} and by the best baseline at equal $K$, with the paired difference and its interval; the range of $K$ for which the difference holds. |
-| T30 | `results.tex` | Second paragraph: holders needed to meet 95\% of deadlines, per system; latency and slowdown distributions (Figure~\ref{fig:latency}); comparison with the trusted hosts and with the exact program. |
-| T31 | `results.tex` | Table: per system, concurrent holders (mean, peak), distinct holders per key version, key releases per hour, warm memory. |
-| T32 | `results.tex` | Finding sentence and the statistics of such periods over the whole run: how many, how long, what share of all missed deadlines falls inside them, per system. |
-| T33 | `results.tex` | Finding sentence: the pool size and load below which no system meets 95\% of deadlines, and the region in which \voss{} does and the baselines do not. |
-| T34 | `results.tex` | Finding sentence with paired differences; time until a dropping worker gets no more invocations; number of workers excluded although they did not drop work. |
-| T36 | `results.tex` | Table: results until the ban, by audit probability $p$ and share of class-P owners. |
-| T37 | `results.tex` | Prediction error and interval coverage of the run-time model for the four cases of Table~\ref{tab:cases}; distance of Algorithm~\ref{alg:prov} from the exact program on instances the exact program can solve. |
-| T38 | `results.tex` | Table and one paragraph: deadlines met when the deadline's multiple of the execution time, the share of functions that may run twice, the key rotation period, each swept constant of Table~\ref{tab:constants} and the machine mix are varied one at a time. |
-| T40 | `results.tex` | Share of this capacity that the \VRunWorkers{}-worker runs use at their highest load. |
-| T41 | `method.tex` | Measured share of busy cores in the pool at each load level. |
-| T42 | `method.tex` | Median and 95th percentile over functions of that ratio, per load level and $K$. |
+| T10 | `trust.tex` | Results until the ban, by audit rate; the committed summaries do not record them. |
+| T36 | `results.tex` | Results until the ban, by audit probability $p$ and share of class-P owners; the committed summaries do not record them. |
+| T37 | `results.tex` | Prediction error and interval coverage of the run-time model for the four cases of Table~\ref{tab:cases}. |
+| T40 | `results.tex` | Share of this capacity that the \VRunWorkers{}-worker runs use at their highest load; not measured from the committed summaries. |
 
-## Waits for: parameter ledger
+## Waits for: log analysis
 
 | Id | File | What is missing |
 |---|---|---|
-| T46 | `design.tex` | The provisioning period, the certificate renewal period and the keep-alive time of the fixed baseline are not in Table~\ref{tab:constants}: their class in the parameter ledger is not final. |
+| T34 | `results.tex` | Time until a dropping worker receives no more invocations, and workers excluded although they did not drop work. |
 
 ## Not tied to a marker
 
@@ -59,6 +33,4 @@ generated macro or table.
 | Author's read of the abstract, introduction and background; log it in HUMAN_FEEDBACK.md | author |
 | Verify every entry of `refs.bib` marked `TODO verify` against the publisher or DBLP | builder |
 | Feedback regression checklist (WRITING_SPEC.md §6) as `FEEDBACK_REGRESSION.md` | final front matter |
-| Generators for result macros, tables and figures from the experiment summaries | held-out experiments |
-| Scheduler fixed (`v2-freeze`); then the held-out experiments run once | development experiments |
 | Affiliation and country in `main.tex` | author |
