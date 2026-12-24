@@ -111,10 +111,8 @@ $r_j = S(H \mid \mathit{age}_j)\,(1-p_j)$. $S$ is the survival function of sessi
 to observed session lengths including sessions still running, with a factor for the hour of the day; it is evaluated
 conditional on the session's current age, because a session that has lasted long is likely to last longer when the
 fitted shape is below one. $p_j$ is the estimated probability that $j$ drops an invocation it accepted
-(Section~\ref{sec:fail}). Workers of one owner, city or ISP form a \emph{failure domain}; in a scenario a domain fails as a
-whole with probability $\rho$. \todoitem{T45}{a decision on domain failures}{$\rho$ is not yet estimated
-(the code uses zero): estimate it from how often several hosts of one domain leave together in the availability
-trace, or remove domain failures from the model and from this paragraph.}
+(Section~\ref{sec:fail}). Failure scenarios model independent session ends from this survival model; correlated
+failures of one owner, city or ISP are not modelled.
 
 \paragraph{Objective.}
 One reserved core on worker $j$ is worth $v_{fj} = (t_f / \mathrm{E}[T_{fj}])\,\pi_{fj}$ reference servers to
@@ -320,6 +318,3 @@ Constant & Value & Basis \\
 \input{generated/constants}
 \end{tabular}
 \end{table}
-
-\todoitem{T46}{parameter ledger}{The provisioning period, the certificate renewal period and the keep-alive time of
-the fixed baseline are not in Table~\ref{tab:constants}: their class in the parameter ledger is not final.}

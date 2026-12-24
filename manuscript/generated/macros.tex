@@ -20,9 +20,12 @@
 \newcommand{\VResAuditDeadlineDiffOne}{0.86}
 \newcommand{\VResAuditDeadlineDiffOneHi}{3.9}
 \newcommand{\VResAuditDeadlineDiffOneLo}{-2.2}
-\newcommand{\VResAuditWrongFivePerK}{0.0093}
-\newcommand{\VResAuditWrongOnePerK}{0.03}
-\newcommand{\VResAuditWrongZeroPerK}{470}
+\newcommand{\VResAuditForgedFive}{19}
+\newcommand{\VResAuditForgedOne}{51}
+\newcommand{\VResAuditForgedZero}{280{,}000}
+\newcommand{\VResAuditWrongFive}{4.9}
+\newcommand{\VResAuditWrongOne}{16}
+\newcommand{\VResAuditWrongZero}{240{,}000}
 \newcommand{\VResCentralBudget}{8}
 \newcommand{\VResCentralCensoredPct}{5}
 \newcommand{\VResCentralDeadlineMet}{74}
@@ -38,3 +41,357 @@
 \newcommand{\VResCentralUtilPct}{5}
 \newcommand{\VResCentralWarmGib}{330}
 \newcommand{\VResCentralWorkers}{500}
+\newcommand{\VResDropBestNameTen}{Fixed timeout}
+\newcommand{\VResDropBestNameTwenty}{Fixed timeout}
+\newcommand{\VResDropBestNameZero}{Fixed timeout}
+\newcommand{\VResDropConsecutiveTen}{50}
+\newcommand{\VResDropConsecutiveTenHi}{52}
+\newcommand{\VResDropConsecutiveTenLo}{48}
+\newcommand{\VResDropConsecutiveTwenty}{50}
+\newcommand{\VResDropConsecutiveTwentyHi}{52}
+\newcommand{\VResDropConsecutiveTwentyLo}{48}
+\newcommand{\VResDropConsecutiveZero}{50}
+\newcommand{\VResDropConsecutiveZeroHi}{52}
+\newcommand{\VResDropConsecutiveZeroLo}{48}
+\newcommand{\VResDropDiffConsecutiveTen}{20}
+\newcommand{\VResDropDiffConsecutiveTenHi}{26}
+\newcommand{\VResDropDiffConsecutiveTenLo}{15}
+\newcommand{\VResDropDiffConsecutiveTwenty}{20}
+\newcommand{\VResDropDiffConsecutiveTwentyHi}{25}
+\newcommand{\VResDropDiffConsecutiveTwentyLo}{14}
+\newcommand{\VResDropDiffConsecutiveZero}{23}
+\newcommand{\VResDropDiffConsecutiveZeroHi}{30}
+\newcommand{\VResDropDiffConsecutiveZeroLo}{16}
+\newcommand{\VResDropDiffFixedTimeoutTen}{-15}
+\newcommand{\VResDropDiffFixedTimeoutTenHi}{-9.8}
+\newcommand{\VResDropDiffFixedTimeoutTenLo}{-21}
+\newcommand{\VResDropDiffFixedTimeoutTwenty}{-16}
+\newcommand{\VResDropDiffFixedTimeoutTwentyHi}{-10}
+\newcommand{\VResDropDiffFixedTimeoutTwentyLo}{-21}
+\newcommand{\VResDropDiffFixedTimeoutZero}{-14}
+\newcommand{\VResDropDiffFixedTimeoutZeroHi}{-7.3}
+\newcommand{\VResDropDiffFixedTimeoutZeroLo}{-20}
+\newcommand{\VResDropDiffHedgedTen}{-0.5}
+\newcommand{\VResDropDiffHedgedTenHi}{2.3}
+\newcommand{\VResDropDiffHedgedTenLo}{-3.1}
+\newcommand{\VResDropDiffHedgedTwenty}{0.37}
+\newcommand{\VResDropDiffHedgedTwentyHi}{3.7}
+\newcommand{\VResDropDiffHedgedTwentyLo}{-2.6}
+\newcommand{\VResDropDiffHedgedZero}{0.88}
+\newcommand{\VResDropDiffHedgedZeroHi}{5.6}
+\newcommand{\VResDropDiffHedgedZeroLo}{-3.7}
+\newcommand{\VResDropFixedTimeoutTen}{86}
+\newcommand{\VResDropFixedTimeoutTenHi}{87}
+\newcommand{\VResDropFixedTimeoutTenLo}{84}
+\newcommand{\VResDropFixedTimeoutTwenty}{85}
+\newcommand{\VResDropFixedTimeoutTwentyHi}{86}
+\newcommand{\VResDropFixedTimeoutTwentyLo}{83}
+\newcommand{\VResDropFixedTimeoutZero}{87}
+\newcommand{\VResDropFixedTimeoutZeroHi}{89}
+\newcommand{\VResDropFixedTimeoutZeroLo}{85}
+\newcommand{\VResDropHedgedTen}{71}
+\newcommand{\VResDropHedgedTenHi}{75}
+\newcommand{\VResDropHedgedTenLo}{67}
+\newcommand{\VResDropHedgedTwenty}{69}
+\newcommand{\VResDropHedgedTwentyHi}{72}
+\newcommand{\VResDropHedgedTwentyLo}{65}
+\newcommand{\VResDropHedgedZero}{73}
+\newcommand{\VResDropHedgedZeroHi}{78}
+\newcommand{\VResDropHedgedZeroLo}{68}
+\newcommand{\VResDropVossTen}{70}
+\newcommand{\VResDropVossTenHi}{75}
+\newcommand{\VResDropVossTenLo}{65}
+\newcommand{\VResDropVossTwenty}{69}
+\newcommand{\VResDropVossTwentyHi}{74}
+\newcommand{\VResDropVossTwentyLo}{64}
+\newcommand{\VResDropVossZero}{74}
+\newcommand{\VResDropVossZeroHi}{79}
+\newcommand{\VResDropVossZeroLo}{68}
+\newcommand{\VResEpisodeBestName}{Hybrid histogram}
+\newcommand{\VResEpisodeDurationMax}{140{,}000}
+\newcommand{\VResEpisodeDurationMaxName}{Autoscaler}
+\newcommand{\VResEpisodeDurationMin}{89{,}000}
+\newcommand{\VResEpisodeDurationMinName}{Hybrid histogram}
+\newcommand{\VResEpisodeEpisodesMax}{5{,}900}
+\newcommand{\VResEpisodeEpisodesMaxName}{Eviction-aware}
+\newcommand{\VResEpisodeEpisodesMin}{4{,}100}
+\newcommand{\VResEpisodeEpisodesMinName}{Hybrid histogram}
+\newcommand{\VResEpisodeHybridDuration}{89{,}000}
+\newcommand{\VResEpisodeHybridEpisodes}{4{,}100}
+\newcommand{\VResEpisodeHybridMeanLength}{22}
+\newcommand{\VResEpisodeHybridMissedInsidePct}{76}
+\newcommand{\VResEpisodeMeanLengthMax}{29}
+\newcommand{\VResEpisodeMeanLengthMaxName}{Autoscaler}
+\newcommand{\VResEpisodeMeanLengthMin}{22}
+\newcommand{\VResEpisodeMeanLengthMinName}{Hybrid histogram}
+\newcommand{\VResEpisodeMissedInsidePctMax}{88}
+\newcommand{\VResEpisodeMissedInsidePctMaxName}{Autoscaler}
+\newcommand{\VResEpisodeMissedInsidePctMin}{61}
+\newcommand{\VResEpisodeMissedInsidePctMinName}{Eviction-aware}
+\newcommand{\VResEpisodeVossDuration}{130{,}000}
+\newcommand{\VResEpisodeVossEpisodes}{5{,}200}
+\newcommand{\VResEpisodeVossMeanLength}{25}
+\newcommand{\VResEpisodeVossMissedInsidePct}{85}
+\newcommand{\VResLatencyBestName}{Hybrid histogram}
+\newcommand{\VResLatencyHybridCensoredPct}{2}
+\newcommand{\VResLatencyHybridMedianS}{0.62}
+\newcommand{\VResLatencyHybridMedianSlowdown}{10}
+\newcommand{\VResLatencyVossCensoredPct}{5}
+\newcommand{\VResLatencyVossMedianS}{0.63}
+\newcommand{\VResLatencyVossMedianSlowdown}{17}
+\newcommand{\VResLoadFnMedianHighEight}{17}
+\newcommand{\VResLoadFnMedianHighFour}{33}
+\newcommand{\VResLoadFnMedianHighSixteen}{9.4}
+\newcommand{\VResLoadFnMedianHighTwo}{95}
+\newcommand{\VResLoadFnMedianHighUnbounded}{2}
+\newcommand{\VResLoadFnMedianLowEight}{5.5}
+\newcommand{\VResLoadFnMedianLowFour}{9.9}
+\newcommand{\VResLoadFnMedianLowSixteen}{2.9}
+\newcommand{\VResLoadFnMedianLowTwo}{19}
+\newcommand{\VResLoadFnMedianLowUnbounded}{0.78}
+\newcommand{\VResLoadFnMedianMax}{95}
+\newcommand{\VResLoadFnMedianMidEight}{12}
+\newcommand{\VResLoadFnMedianMidFour}{23}
+\newcommand{\VResLoadFnMedianMidSixteen}{6.3}
+\newcommand{\VResLoadFnMedianMidTwo}{57}
+\newcommand{\VResLoadFnMedianMidUnbounded}{1.5}
+\newcommand{\VResLoadFnMedianMin}{0.78}
+\newcommand{\VResLoadFnTailHighEight}{17}
+\newcommand{\VResLoadFnTailHighFour}{33}
+\newcommand{\VResLoadFnTailHighSixteen}{9.4}
+\newcommand{\VResLoadFnTailHighTwo}{95}
+\newcommand{\VResLoadFnTailHighUnbounded}{2}
+\newcommand{\VResLoadFnTailLowEight}{5.5}
+\newcommand{\VResLoadFnTailLowFour}{9.9}
+\newcommand{\VResLoadFnTailLowSixteen}{2.9}
+\newcommand{\VResLoadFnTailLowTwo}{19}
+\newcommand{\VResLoadFnTailLowUnbounded}{0.78}
+\newcommand{\VResLoadFnTailMax}{95}
+\newcommand{\VResLoadFnTailMidEight}{12}
+\newcommand{\VResLoadFnTailMidFour}{23}
+\newcommand{\VResLoadFnTailMidSixteen}{6.3}
+\newcommand{\VResLoadFnTailMidTwo}{57}
+\newcommand{\VResLoadFnTailMidUnbounded}{1.5}
+\newcommand{\VResLoadFnTailMin}{0.78}
+\newcommand{\VResLoadPoolMax}{8.8}
+\newcommand{\VResLoadPoolMin}{1.4}
+\newcommand{\VResLoadUtilHighEight}{7.8}
+\newcommand{\VResLoadUtilHighFour}{5.4}
+\newcommand{\VResLoadUtilHighSixteen}{8.8}
+\newcommand{\VResLoadUtilHighTwo}{3.1}
+\newcommand{\VResLoadUtilHighUnbounded}{7.4}
+\newcommand{\VResLoadUtilLowEight}{2}
+\newcommand{\VResLoadUtilLowFour}{2}
+\newcommand{\VResLoadUtilLowSixteen}{2.2}
+\newcommand{\VResLoadUtilLowTwo}{1.4}
+\newcommand{\VResLoadUtilLowUnbounded}{1.9}
+\newcommand{\VResLoadUtilMidEight}{5}
+\newcommand{\VResLoadUtilMidFour}{4.2}
+\newcommand{\VResLoadUtilMidSixteen}{5.9}
+\newcommand{\VResLoadUtilMidTwo}{2.5}
+\newcommand{\VResLoadUtilMidUnbounded}{4.7}
+\newcommand{\VResMainBestMax}{89}
+\newcommand{\VResMainBestMin}{31}
+\newcommand{\VResMainCells}{15}
+\newcommand{\VResMainCentralBest}{87}
+\newcommand{\VResMainCentralBestHi}{88}
+\newcommand{\VResMainCentralBestLo}{86}
+\newcommand{\VResMainCentralBestName}{Hybrid histogram}
+\newcommand{\VResMainCentralDiff}{-13}
+\newcommand{\VResMainCentralDiffHi}{-7.8}
+\newcommand{\VResMainCentralDiffLo}{-19}
+\newcommand{\VResMainCentralVoss}{74}
+\newcommand{\VResMainCentralVossHi}{79}
+\newcommand{\VResMainCentralVossLo}{67}
+\newcommand{\VResMainLeadCells}{3}
+\newcommand{\VResMainLeadHighFourBest}{59}
+\newcommand{\VResMainLeadHighFourBestHi}{67}
+\newcommand{\VResMainLeadHighFourBestLo}{51}
+\newcommand{\VResMainLeadHighFourBestName}{Hybrid histogram}
+\newcommand{\VResMainLeadHighFourDiff}{3.7}
+\newcommand{\VResMainLeadHighFourDiffHi}{14}
+\newcommand{\VResMainLeadHighFourDiffLo}{-4.8}
+\newcommand{\VResMainLeadHighFourVoss}{62}
+\newcommand{\VResMainLeadHighFourVossHi}{70}
+\newcommand{\VResMainLeadHighFourVossLo}{54}
+\newcommand{\VResMainLeadHighTwoBest}{43}
+\newcommand{\VResMainLeadHighTwoBestHi}{53}
+\newcommand{\VResMainLeadHighTwoBestLo}{37}
+\newcommand{\VResMainLeadHighTwoBestName}{Eviction-aware}
+\newcommand{\VResMainLeadHighTwoDiff}{1.7}
+\newcommand{\VResMainLeadHighTwoDiffHi}{13}
+\newcommand{\VResMainLeadHighTwoDiffLo}{-13}
+\newcommand{\VResMainLeadHighTwoVoss}{44}
+\newcommand{\VResMainLeadHighTwoVossHi}{50}
+\newcommand{\VResMainLeadHighTwoVossLo}{38}
+\newcommand{\VResMainLeadMidTwoBest}{61}
+\newcommand{\VResMainLeadMidTwoBestHi}{67}
+\newcommand{\VResMainLeadMidTwoBestLo}{55}
+\newcommand{\VResMainLeadMidTwoBestName}{Hybrid histogram}
+\newcommand{\VResMainLeadMidTwoDiff}{0.34}
+\newcommand{\VResMainLeadMidTwoDiffHi}{8}
+\newcommand{\VResMainLeadMidTwoDiffLo}{-6.2}
+\newcommand{\VResMainLeadMidTwoVoss}{62}
+\newcommand{\VResMainLeadMidTwoVossHi}{68}
+\newcommand{\VResMainLeadMidTwoVossLo}{56}
+\newcommand{\VResMainOverallBest}{78}
+\newcommand{\VResMainOverallBestHi}{79}
+\newcommand{\VResMainOverallBestLo}{76}
+\newcommand{\VResMainOverallBestName}{Hybrid histogram}
+\newcommand{\VResMainOverallDiff}{-6.3}
+\newcommand{\VResMainOverallDiffHi}{-4.2}
+\newcommand{\VResMainOverallDiffLo}{-8.3}
+\newcommand{\VResMainOverallRank}{6}
+\newcommand{\VResMainOverallVoss}{71}
+\newcommand{\VResMainOverallVossHi}{74}
+\newcommand{\VResMainOverallVossLo}{69}
+\newcommand{\VResMainSigLeadCells}{0}
+\newcommand{\VResMainSigLossCells}{10}
+\newcommand{\VResMainVossMax}{86}
+\newcommand{\VResMainVossMaxCellName}{load 2.2, K=8}
+\newcommand{\VResMainVossMin}{44}
+\newcommand{\VResMainVossMinCellName}{load 6.3, K=2}
+\newcommand{\VResMainWorstDiff}{-19}
+\newcommand{\VResMainWorstDiffCellName}{load 6.3, K=16}
+\newcommand{\VResRegionBestFiveHundredHighNoNotice}{76}
+\newcommand{\VResRegionBestFiveHundredHighNotice}{77}
+\newcommand{\VResRegionBestFiveHundredLowNoNotice}{89}
+\newcommand{\VResRegionBestFiveHundredLowNotice}{89}
+\newcommand{\VResRegionBestFiveHundredMidNoNotice}{87}
+\newcommand{\VResRegionBestFiveHundredMidNotice}{87}
+\newcommand{\VResRegionBestHundredHighNoNotice}{70}
+\newcommand{\VResRegionBestHundredHighNotice}{70}
+\newcommand{\VResRegionBestHundredLowNoNotice}{89}
+\newcommand{\VResRegionBestHundredLowNotice}{89}
+\newcommand{\VResRegionBestHundredMidNoNotice}{78}
+\newcommand{\VResRegionBestHundredMidNotice}{79}
+\newcommand{\VResRegionBestMax}{89}
+\newcommand{\VResRegionBestMean}{81}
+\newcommand{\VResRegionBestMeanHi}{82}
+\newcommand{\VResRegionBestMeanLo}{79}
+\newcommand{\VResRegionBestMin}{70}
+\newcommand{\VResRegionBestName}{Hybrid histogram}
+\newcommand{\VResRegionBestNameFiveHundredHighNoNotice}{Greedy-dual}
+\newcommand{\VResRegionBestNameFiveHundredHighNotice}{Fixed keep-alive}
+\newcommand{\VResRegionBestNameFiveHundredLowNoNotice}{Fixed keep-alive}
+\newcommand{\VResRegionBestNameFiveHundredLowNotice}{Greedy-dual}
+\newcommand{\VResRegionBestNameFiveHundredMidNoNotice}{Hybrid histogram}
+\newcommand{\VResRegionBestNameFiveHundredMidNotice}{Hybrid histogram}
+\newcommand{\VResRegionBestNameHundredHighNoNotice}{Eviction-aware}
+\newcommand{\VResRegionBestNameHundredHighNotice}{Eviction-aware}
+\newcommand{\VResRegionBestNameHundredLowNoNotice}{Fixed keep-alive}
+\newcommand{\VResRegionBestNameHundredLowNotice}{Hybrid histogram}
+\newcommand{\VResRegionBestNameHundredMidNoNotice}{Greedy-dual}
+\newcommand{\VResRegionBestNameHundredMidNotice}{Fixed keep-alive}
+\newcommand{\VResRegionBestNameThreeHundredHighNoNotice}{Eviction-aware}
+\newcommand{\VResRegionBestNameThreeHundredHighNotice}{Eviction-aware}
+\newcommand{\VResRegionBestNameThreeHundredLowNoNotice}{Greedy-dual}
+\newcommand{\VResRegionBestNameThreeHundredLowNotice}{Fixed keep-alive}
+\newcommand{\VResRegionBestNameThreeHundredMidNoNotice}{Hybrid histogram}
+\newcommand{\VResRegionBestNameThreeHundredMidNotice}{Hybrid histogram}
+\newcommand{\VResRegionBestThreeHundredHighNoNotice}{74}
+\newcommand{\VResRegionBestThreeHundredHighNotice}{74}
+\newcommand{\VResRegionBestThreeHundredLowNoNotice}{89}
+\newcommand{\VResRegionBestThreeHundredLowNotice}{89}
+\newcommand{\VResRegionBestThreeHundredMidNoNotice}{85}
+\newcommand{\VResRegionBestThreeHundredMidNotice}{85}
+\newcommand{\VResRegionCells}{18}
+\newcommand{\VResRegionDiff}{-9}
+\newcommand{\VResRegionDiffFiveHundredHighNoNotice}{-9.1}
+\newcommand{\VResRegionDiffFiveHundredHighNotice}{-15}
+\newcommand{\VResRegionDiffFiveHundredLowNoNotice}{-2.9}
+\newcommand{\VResRegionDiffFiveHundredLowNotice}{-2.6}
+\newcommand{\VResRegionDiffFiveHundredMidNoNotice}{-15}
+\newcommand{\VResRegionDiffFiveHundredMidNotice}{-13}
+\newcommand{\VResRegionDiffHi}{-7.6}
+\newcommand{\VResRegionDiffHundredHighNoNotice}{-13}
+\newcommand{\VResRegionDiffHundredHighNotice}{-14}
+\newcommand{\VResRegionDiffHundredLowNoNotice}{-10}
+\newcommand{\VResRegionDiffHundredLowNotice}{-11}
+\newcommand{\VResRegionDiffHundredMidNoNotice}{-12}
+\newcommand{\VResRegionDiffHundredMidNotice}{-13}
+\newcommand{\VResRegionDiffLo}{-10}
+\newcommand{\VResRegionDiffMax}{-2.6}
+\newcommand{\VResRegionDiffMin}{-15}
+\newcommand{\VResRegionDiffThreeHundredHighNoNotice}{-11}
+\newcommand{\VResRegionDiffThreeHundredHighNotice}{-11}
+\newcommand{\VResRegionDiffThreeHundredLowNoNotice}{-3.9}
+\newcommand{\VResRegionDiffThreeHundredLowNotice}{-4.1}
+\newcommand{\VResRegionDiffThreeHundredMidNoNotice}{-11}
+\newcommand{\VResRegionDiffThreeHundredMidNotice}{-12}
+\newcommand{\VResRegionMaxAny}{89}
+\newcommand{\VResRegionMaxAnyName}{100 workers, load 2.2, notice 0.5}
+\newcommand{\VResRegionNoticeDiffVoss}{-0.86}
+\newcommand{\VResRegionNoticeDiffVossHi}{0.69}
+\newcommand{\VResRegionNoticeDiffVossLo}{-2.5}
+\newcommand{\VResRegionSigLossCells}{17}
+\newcommand{\VResRegionVossFiveHundredHighNoNotice}{67}
+\newcommand{\VResRegionVossFiveHundredHighNotice}{62}
+\newcommand{\VResRegionVossFiveHundredLowNoNotice}{86}
+\newcommand{\VResRegionVossFiveHundredLowNotice}{86}
+\newcommand{\VResRegionVossFiveHundredMidNoNotice}{72}
+\newcommand{\VResRegionVossFiveHundredMidNotice}{74}
+\newcommand{\VResRegionVossHundredHighNoNotice}{57}
+\newcommand{\VResRegionVossHundredHighNotice}{56}
+\newcommand{\VResRegionVossHundredLowNoNotice}{79}
+\newcommand{\VResRegionVossHundredLowNotice}{78}
+\newcommand{\VResRegionVossHundredMidNoNotice}{66}
+\newcommand{\VResRegionVossHundredMidNotice}{66}
+\newcommand{\VResRegionVossMax}{86}
+\newcommand{\VResRegionVossMaxCellName}{500 workers, load 2.2, notice 0.5}
+\newcommand{\VResRegionVossMean}{72}
+\newcommand{\VResRegionVossMeanHi}{75}
+\newcommand{\VResRegionVossMeanLo}{69}
+\newcommand{\VResRegionVossMin}{56}
+\newcommand{\VResRegionVossMinCellName}{100 workers, load 6.3, notice 0.5}
+\newcommand{\VResRegionVossThreeHundredHighNoNotice}{64}
+\newcommand{\VResRegionVossThreeHundredHighNotice}{62}
+\newcommand{\VResRegionVossThreeHundredLowNoNotice}{86}
+\newcommand{\VResRegionVossThreeHundredLowNotice}{85}
+\newcommand{\VResRegionVossThreeHundredMidNoNotice}{74}
+\newcommand{\VResRegionVossThreeHundredMidNotice}{73}
+\newcommand{\VResRegionWins}{0}
+\newcommand{\VResSensAboveZero}{1}
+\newcommand{\VResSensAllAboveZero}{1}
+\newcommand{\VResSensAllBelowZero}{23}
+\newcommand{\VResSensAllMax}{78}
+\newcommand{\VResSensAllMaxDiff}{4.6}
+\newcommand{\VResSensAllMaxDiffHi}{8.1}
+\newcommand{\VResSensAllMaxDiffLo}{0.59}
+\newcommand{\VResSensAllMaxName}{Deadline multiple 10x}
+\newcommand{\VResSensAllMin}{30}
+\newcommand{\VResSensAllMinDiff}{-43}
+\newcommand{\VResSensAllMinDiffHi}{-39}
+\newcommand{\VResSensAllMinDiffLo}{-48}
+\newcommand{\VResSensAllMinName}{Deadline multiple 2x}
+\newcommand{\VResSensBaseline}{74}
+\newcommand{\VResSensBelowZero}{23}
+\newcommand{\VResSensDeadlineTen}{78}
+\newcommand{\VResSensDeadlineTenDiff}{4.6}
+\newcommand{\VResSensDeadlineTenDiffHi}{8.1}
+\newcommand{\VResSensDeadlineTenDiffLo}{0.59}
+\newcommand{\VResSensDeadlineTenName}{Deadline multiple 10x}
+\newcommand{\VResSensDeadlineTwo}{30}
+\newcommand{\VResSensDeadlineTwoDiff}{-43}
+\newcommand{\VResSensDeadlineTwoDiffHi}{-39}
+\newcommand{\VResSensDeadlineTwoDiffLo}{-48}
+\newcommand{\VResSensDeadlineTwoName}{Deadline multiple 2x}
+\newcommand{\VResSensExclAboveZero}{0}
+\newcommand{\VResSensExclBelowZero}{20}
+\newcommand{\VResSensExclCount}{90}
+\newcommand{\VResSensExclMax}{77}
+\newcommand{\VResSensExclMaxDiff}{3.1}
+\newcommand{\VResSensExclMaxDiffHi}{8.4}
+\newcommand{\VResSensExclMaxDiffLo}{-1.9}
+\newcommand{\VResSensExclMaxName}{View refresh 0.125 s}
+\newcommand{\VResSensExclMin}{66}
+\newcommand{\VResSensExclMinDiff}{-7.2}
+\newcommand{\VResSensExclMinDiffHi}{-1.8}
+\newcommand{\VResSensExclMinDiffLo}{-13}
+\newcommand{\VResSensExclMinName}{Cert. 450 s, re-attest 300 s}
+\newcommand{\VResSensRotateOneHour}{53}
+\newcommand{\VResSensRotateOneHourDiff}{-21}
+\newcommand{\VResSensRotateOneHourDiffHi}{-14}
+\newcommand{\VResSensRotateOneHourDiffLo}{-28}
+\newcommand{\VResSensRotateOneHourName}{Key rotation 1 h}
+\newcommand{\VResSensVariants}{94}

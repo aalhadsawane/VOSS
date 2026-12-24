@@ -37,19 +37,18 @@
 \email{aalhadsawane@gmail.com}
 
 \begin{abstract}
-We study serverless functions whose results are due within seconds, served by home and office machines that their
-owners lend. An owner can take a machine back at any moment and cannot be trusted with code or data.
-Each machine therefore boots a measured image and proves it by remote attestation before it receives a function's
-decryption key; an owner who does not physically attack the machine can then only switch it off or drop its
-messages. \voss{} is an architecture and a scheduler for this setting. The scheduler chooses, within a limit the tenant
-sets on how many machines may hold a function's key, the key holders and warm sandboxes that serve the most
-invocations on time when machines differ in speed per function and leave without notice; it places each invocation
-by its probability of meeting its deadline; and it runs an invocation on a second machine when the first does not
-answer in time.
-\todoitem{T01}{held-out experiments}{Headline result (held-out experiments): deadlines met at a stated holder limit, VOSS against the best of
-the keep-alive, histogram and autoscaling policies; failure result if supported.}
-The evaluation uses a simulator driven by public traces and calibrated on \VMachCount{} machines.
-\todoitem{T02}{emulation on real machines}{Emulation clause: checked against an N-worker emulation; N after V13.}
+We study serverless functions due within seconds on machines lent by owners. An owner can
+take a machine back at any moment and cannot be trusted with code or data. Each worker proves by remote
+attestation that it runs a measured image before receiving a function's key; an owner who does not physically
+attack it can then only switch it off or drop or delay its messages. \voss{} is an architecture and scheduler for
+this setting. Within a tenant's limit on machines holding a function's key, provisioning chooses key holders and
+warm sandboxes; placement chooses a worker by deadline probability; a backup runs on a second worker if the first
+misses its predicted completion. On the held-out grid at equal holder budgets, \voss{} met \VResMainOverallVoss{}\%
+of deadlines against \VResMainOverallBest\% for the best baseline, \VResMainOverallBestName{}. With class-S and
+class-P owners who drop or delay results, fixed timeouts met
+\VResDropFixedTimeoutTwenty{}--\VResDropFixedTimeoutTen\% of deadlines and \voss{}
+\VResDropVossTwenty{}--\VResDropVossTen\%. The evaluation is a simulator driven by public traces, calibrated on
+\VMachCount{} machines, without multi-worker emulation.
 \end{abstract}
 
 \begin{CCSXML}

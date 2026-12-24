@@ -1,0 +1,88 @@
+{
+ "episode_figure": {
+  "bin_s": 60.0,
+  "departures_session_end_s": [
+   15148.213999986649,
+   16856.200999975204,
+   19719.421999931335
+  ],
+  "function": "tr0005",
+  "holders": "key_release opens a holding on worker; key_dropped closes it (metrics._intervals semantics)",
+  "missed": "synchronous invocations of tr0005 arriving in the 60 s bin that miss their deadline",
+  "run_nodes": {
+   "hybrid_histogram": "colva1",
+   "voss": "colva1"
+  },
+  "run_paths": {
+   "hybrid_histogram": "/mnt/hdd2/voss-runs/colva1/R01/15356984b35eb752",
+   "voss": "/mnt/hdd2/voss-runs/colva1/R01/3147f027ca8501c8"
+  },
+  "runs": {
+   "hybrid_histogram": "15356984b35eb752",
+   "voss": "3147f027ca8501c8"
+  },
+  "seed": 1,
+  "tenant_key": "034642b50882/tr0005",
+  "waiting": "time-weighted mean over each 60 s bin of synchronous invocations of tr0005 with t_arrive <= t < t_done (all arrivals overlapping the window)",
+  "window_s": [
+   14400.0,
+   21600.0
+  ]
+ },
+ "episode_runs": {
+  "episode_definition": "metrics.episodes: 10 s arrival windows, missed share > 0.5, merged consecutive windows per function",
+  "filter": "slo_class == 0 and t_arrive >= 14400.0",
+  "miss_definition": "not (outcome == 'ok' and e2e <= deadline)",
+  "source": "invocations.parquet: fn, slo_class, t_arrive, e2e, deadline, outcome"
+ },
+ "experiment": "R01/R02 central cell",
+ "labels": [
+  "eviction_aware",
+  "fixed_keepalive",
+  "greedy_dual",
+  "hybrid_histogram",
+  "kpa",
+  "on_demand",
+  "prereleased_keys",
+  "voss"
+ ],
+ "latency": {
+  "aggregation": "pooled counts over seeds 1-10 per system",
+  "filter": "slo_class == 0 and t_arrive >= 14400.0",
+  "histogram_bins": {
+   "response_time": "log-spaced 1e-4..1e3 s, 2100 bins (300/decade)",
+   "slowdown": "log-spaced 1e-2..1e8, 3000 bins (300/decade)"
+  },
+  "response_time": "where(outcome == 'ok', e2e, deadline)",
+  "slowdown": "response_time / warm_run_s[fn] (warm_estimate_s at the mapped input size; see warm_run_s.json)",
+  "source": "invocations.parquet: fn, slo_class, t_arrive, e2e, deadline, outcome"
+ },
+ "runs": 80,
+ "seeds": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10
+ ],
+ "setting": {
+  "calibration_bundle": "node02-i7-12700-64g-nvme_nvme",
+  "churn_split": "heldout",
+  "deadline_multiple": 5.0,
+  "geo_trace": "wup2025",
+  "holders_K": 8,
+  "horizon_s": 100800.0,
+  "load_rate_mult": 4.4,
+  "load_split": "heldout",
+  "load_trace": "azure2019",
+  "network_trace": "ookla-fixed-2024q1",
+  "regime": "churn_seti",
+  "warmup_s": 14400.0,
+  "workers": 500
+ }
+}

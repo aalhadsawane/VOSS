@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 import yaml
-from experiments.analysis import calibration, paper_inputs, r01_partial, results
+from experiments.analysis import calibration, final_results, paper_inputs, results
 from experiments.analysis import traces as trace_stats
 from experiments.analysis.macros import render
 
@@ -80,13 +80,17 @@ def test_generated_results_are_fresh() -> None:
     assert (MS / "generated" / "macros.tex").read_text() == render(results.values())
     assert (MS / "generated" / "tab_holders.tex").read_text() == results.holders_table()
     assert (MS / "generated" / "tab_forge.tex").read_text() == results.forge_table()
-    assert (MS / "generated" / "tab_r01_partial.tex").read_text() == r01_partial.table()
-    figure = MS / "figures" / "ablation.pdf"
-    assert figure.read_bytes().startswith(b"%PDF")
-    drop = MS / "figures" / "drop.pdf"
-    assert drop.read_bytes().startswith(b"%PDF")
-    holders = MS / "figures" / "holders.pdf"
-    assert holders.read_bytes().startswith(b"%PDF")
+    assert (MS / "generated" / "tab_r01.tex").read_text() == final_results.r01_table()
+    assert (MS / "generated" / "tab_r03.tex").read_text() == final_results.r03_table()
+    assert (MS / "generated" / "tab_load.tex").read_text() == final_results.load_table()
+    assert (MS / "generated" / "tab_episodes.tex").read_text() == final_results.episodes_table()
+    assert (MS / "generated" / "tab_r07.tex").read_text() == final_results.r07_table()
+    macros_md = Path(__file__).resolve().parents[2] / "experiments" / "analysis" / "RESULTS_MACROS.md"
+    assert macros_md.read_text() == final_results.macros_markdown()
+    assert "ResAuditWrongZeroPerK" not in (MS / "generated" / "macros.tex").read_text()
+    for name in ("ablation", "drop", "main", "region"):
+        figure = MS / "figures" / f"{name}.pdf"
+        assert figure.read_bytes().startswith(b"%PDF"), f"{name}.pdf is not a PDF"
 
 
 def test_calibration_macros_come_from_the_bundles() -> None:
