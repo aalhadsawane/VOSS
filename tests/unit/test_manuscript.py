@@ -24,6 +24,7 @@ FORBIDDEN = [
     r"the front\b", r"judg", r"returned work", r"second copy", r"hedg", r"\bclusters?\b", r"broker", r"blockchain",
     r"\bE\d\d[a-z]*\b", r"\bH\d+\b", r"\bR\d\d\b", r"\brounds?\b(?![- ]trip)", r"rerun", r"placeholder", r"shipped",
     r"pre-registered", r"frozen", r"the world\b", r"Lambda-like", r"Azure-like",
+    r"\bcell\b", r"\bgrid\b", r"\bvariants?\b", r"paired interval",
 ]  # fmt: skip
 PATTERNS = {
     "rhetorical question": r"\?\s",
@@ -125,7 +126,7 @@ def test_trace_macros_come_from_the_committed_summary() -> None:
 
 def test_todo_ids_are_unique() -> None:
     ids = [m for p in FILES for m in re.findall(r"\\todoitem\{(T\d+)\}", p.read_text())]
-    assert len(ids) == len(set(ids)) and ids, "every to-do marker has its own id"
+    assert len(ids) == len(set(ids)), "every to-do marker has its own id"
 
 
 def test_every_macro_used_is_defined() -> None:

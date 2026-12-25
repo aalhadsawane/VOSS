@@ -75,19 +75,16 @@ workers that keep failing. The contributions are:
 \item \textbf{An evaluation with measured costs and public traces} (Sections~\ref{sec:method}
   and~\ref{sec:results}): start-up, attestation and execution times measured with the real image on \VMachCount{}
   machines of \VMachProcClasses{} processor classes; request arrivals, machine availability and home network links
-  from public datasets; every compared policy under the same holder budget; development and held-out data kept apart.
+  from public datasets; every compared policy under the same holder budget; development and evaluation traces kept apart.
 \end{enumerate}
 
-In the held-out evaluation at equal holder budgets, \voss{} met \VResMainOverallVoss{}\% of deadlines against
-\VResMainOverallBest{}\% for the best baseline, \VResMainOverallBestName{}, and ranked \VResMainOverallRank{} of
-eight. It had the highest cell mean in \VResMainLeadCells{} of \VResMainCells{} cells, with no paired interval above
-zero, and its paired interval was below zero in \VResMainSigLossCells{}. In the operating-region grid no system
-reached 95\% of deadlines in any cell; \voss{} had the highest cell mean in \VResRegionWins{} of \VResRegionCells{}
-cells, and its overall mean was \VResRegionVossMean\% against \VResRegionBestMean\% for the best baseline. With
-class-S and class-P owners who drop or delay results, fixed timeouts met more deadlines than \voss{}
-(\VResDropFixedTimeoutTen\% against \VResDropVossTen\% at the middle drop share), while \voss{} met
-\VResDropDiffConsecutiveTen{} points more than consecutive ejection.
+In the evaluation, at the same limit on key holders, \voss{} met \VResMainOverallVoss\% of deadlines and the best
+baseline, \VResMainOverallBestName, met \VResMainOverallBest\%. No policy met 95\% of deadlines in any tested
+combination of request load and holder budget, and the 95\% interval of the difference between \voss{} and the best
+baseline lay below zero in \VResMainSigLossCells{} of the \VResMainCells{} combinations. When owners returned forged
+results, running a sample of invocations again reduced forged results. When owners dropped or delayed results, a
+fixed timeout met more deadlines than \voss{}: \VResDropFixedTimeoutTen\% against \VResDropVossTen\% at the middle
+share of dropping owners.
 
 The scheduler, the worker image and the cost measurements are real code and real measurements; the network, the
-sessions and the scale are simulated, and Section~\ref{sec:method} states what is modelled. No multi-worker
-emulation was run.
+sessions and the scale are simulated, and Section~\ref{sec:method} states what is modelled.

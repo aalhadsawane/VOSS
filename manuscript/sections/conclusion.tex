@@ -10,12 +10,10 @@ execution time on each machine and of each machine's probability of staying; the
 of the best under the model. Invocations are placed by their probability of meeting the deadline, and run a second
 time on another owner's machine when the first does not answer when predicted.
 
-In the held-out evaluation at equal holder budgets, \voss{} met \VResMainOverallVoss\% of deadlines against
-\VResMainOverallBest\% for the best baseline, \VResMainOverallBestName, and ranked \VResMainOverallRank{} of eight;
-its paired interval was below zero in \VResMainSigLossCells{} of \VResMainCells{} cells and above zero in none. No
-system reached 95\% of deadlines in the operating-region grid, where \voss{} had the highest cell mean in
-\VResRegionWins{} of \VResRegionCells{} cells. Fixed timeouts met more deadlines than \voss{} when owners of classes S
-and P drop or delay results, and the audit reduced forged answers without a detectable change in deadlines met. One
-scheduler places \VDecCapLargeLo--\VDecCapLargeHi{} invocations per second with \VDecPoolLarge{} workers, which sets
-the size of pool it can serve. The evaluation uses a simulator calibrated on \VMachCount{} machines; no multi-worker
-emulation was run.
+In the evaluation, \voss{} met \VResMainOverallVoss\% of deadlines at the same limit on key holders, against
+\VResMainOverallBest\% for \VResMainOverallBestName, and no policy met 95\% of deadlines in any tested combination of
+pool size, load and holder budget. When owners dropped or delayed results, a fixed timeout met more deadlines than
+\voss{}; \voss{} met more than consecutive ejection. The sampled audit reduced forged results without a measurable
+change in deadlines met. One scheduler places \VDecCapLargeLo--\VDecCapLargeHi{} invocations per second with
+\VDecPoolLarge{} workers, which sets the size of pool it can serve. The evaluation uses a simulator calibrated on
+\VMachCount{} machines; placement, session churn and pool behaviour were not validated against a deployment.

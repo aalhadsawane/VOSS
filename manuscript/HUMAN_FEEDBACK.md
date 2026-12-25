@@ -417,3 +417,22 @@ times, X-3 redraw Figure 1).
   - Fleet coverage limits go in Limitations; D-107 goes in the method section; harness history stays out of the introduction.
   - Rebuild the PDF with `make manuscript-pdf` after every `.tex` change.
 - **Lesson:** heuristic 11 and 30 apply to the fleet story: say what was measured and what it covers; keep process history out.
+
+### Round 22: no experiment bookkeeping in the paper; keep the approved front matter
+- **Said:** The v2 results text used internal experiment vocabulary in the paper ("held-out grid", "cell mean",
+  "variant", "paired interval", "central cell", "one-at-a-time") and replaced the approved abstract and introduction
+  with new text. These labels are clear only to someone who followed the project and mean nothing to a cold reader.
+  The paper must stand on its own and follow the approved style: direct technical English, established words, no
+  coined labels, and no corrective reply to the feedback.
+- **Did:** Restored the approved abstract and introduction from the pre-final draft and added only the measured
+  headline results in the same voice. Rewrote Results, Discussion, Conclusion and Appendix without experiment
+  bookkeeping. Terms are now "combinations of load and holder budget", "middle load level", "changes to one constant
+  or assumption" and "the 95\% interval of the difference". Restored all result numbers through the existing macros.
+  Removed every open `\todoitem` marker: the six secondary items are now plain statements of what was not measured,
+  with no unmeasured claim. Deleted the duplicate 95th-percentile column from the utilisation table. Added `cell`, `grid`, `variant` and "paired interval" to the forbidden list in
+  `WRITING_SPEC.md` and the manuscript test. Turned the printed `TODO verify` reference-list notes into
+  source comments, so the draft PDF shows no draft note; only the author affiliation and country remain for the
+author. Rebuilt the PDF.
+- **Lesson:** experiment identifiers, grid axes and internal comparison names never belong in the manuscript. Before
+  rewriting front matter, load the approved text from `HUMAN_FEEDBACK.md` and `WRITING_SPEC.md`; make the edit
+  definitive, not a reply to feedback.

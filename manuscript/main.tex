@@ -37,18 +37,16 @@
 \email{aalhadsawane@gmail.com}
 
 \begin{abstract}
-We study serverless functions due within seconds on machines lent by owners. An owner can
-take a machine back at any moment and cannot be trusted with code or data. Each worker proves by remote
-attestation that it runs a measured image before receiving a function's key; an owner who does not physically
-attack it can then only switch it off or drop or delay its messages. \voss{} is an architecture and scheduler for
-this setting. Within a tenant's limit on machines holding a function's key, provisioning chooses key holders and
-warm sandboxes; placement chooses a worker by deadline probability; a backup runs on a second worker if the first
-misses its predicted completion. On the held-out grid at equal holder budgets, \voss{} met \VResMainOverallVoss{}\%
-of deadlines against \VResMainOverallBest\% for the best baseline, \VResMainOverallBestName{}. With class-S and
-class-P owners who drop or delay results, fixed timeouts met
-\VResDropFixedTimeoutTwenty{}--\VResDropFixedTimeoutTen\% of deadlines and \voss{}
-\VResDropVossTwenty{}--\VResDropVossTen\%. The evaluation is a simulator driven by public traces, calibrated on
-\VMachCount{} machines, without multi-worker emulation.
+We study serverless functions due in seconds on home and office machines that owners lend. Owners can take
+machines back at any moment and cannot be trusted with code or data. Each machine boots a measured image and proves
+it by remote attestation before it receives a function's key; an owner who does not physically attack it can then
+only switch it off or drop its messages. \voss{} is an architecture and scheduler for this setting. Within a tenant's
+limit on key holders, provisioning chooses holders and warm sandboxes, placement chooses a worker by deadline
+probability, and a backup runs an invocation on a second worker if the first does not answer in time. At the same
+limit, \voss{} met \VResMainOverallVoss\% of deadlines and the best baseline met \VResMainOverallBest\%. When owners
+dropped or delayed results, a fixed timeout met more deadlines than \voss{}. Running a sample again reduced forged
+results without a measurable change in deadlines met. A simulator driven by public traces, calibrated on
+\VMachCount{} machines, evaluates it.
 \end{abstract}
 
 \begin{CCSXML}

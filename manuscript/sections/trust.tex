@@ -94,8 +94,8 @@ An audited invocation exposes a forged result unless the auditing worker forges 
 coordinate, a worker that forges $n$ results is detected with probability $1-(1-p)^n$, and is banned after $1/p$
 forged results in expectation. The audit covers functions that are deterministic and may run twice; for other
 functions on class-P machines there is no integrity guarantee, and a tenant can exclude class~P for them.
-\todoitem{T10}{held-out experiments}{Results until the ban, by audit rate; the committed summaries do not record
-them.}
+The evaluation measures forged results that reached clients and the total forged results returned, not the time
+until a worker is banned.
 
 \subsection{What a tenant must trust, and limits}
 \label{sec:limits-trust}
