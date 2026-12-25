@@ -3,40 +3,42 @@
 \section{Discussion and Limitations}
 \label{sec:discussion}
 
-\paragraph{What the evaluation shows.}
-The results do not show an advantage for \voss{} over the strongest keep-alive baselines at equal holder budgets.
-In the holder-budget grid, \voss{} met \VResMainOverallVoss\% of synchronous deadlines against
-\VResMainOverallBest\% for \VResMainOverallBestName{} and ranked \VResMainOverallRank{} of the eight systems; its
-paired interval lay below zero in \VResMainSigLossCells{} of \VResMainCells{} cells and above zero in none. In the
-operating-region grid it had the highest cell mean in \VResRegionWins{} of \VResRegionCells{} cells, and its overall
-mean was \VResRegionVossMean\% against \VResRegionBestMean\% for \VResRegionBestName. No system reached 95\% of
-deadlines in any cell of either grid.
+\paragraph{What the results show.} At the same limit on key holders, \voss{} did not meet more deadlines than the best
+keep-alive policy. Across the \VResMainCells{} combinations of load level and holder budget, \voss{} met
+\VResMainOverallVoss\% of synchronous deadlines, against \VResMainOverallBest\% for \VResMainOverallBestName. The
+95\% interval of the difference lies below zero in \VResMainSigLossCells{} combinations, and no policy met an average
+of 95\% of deadlines in any combination. Over the \VResRegionCells{} combinations of pool size, load and notice
+share, no policy reached 95\% either. \voss{} met \VResRegionVossMean\% of deadlines against \VResRegionBestMean\%
+for \VResRegionBestName, and it did not have the highest average in any one of the \VResRegionCells{} combinations.
+These results hold for the measured fleet, the traces and the settings of Section~\ref{sec:method}.
 
-\paragraph{Failure handling and the audit.}
-With class-S and class-P owners who drop or delay results, fixed timeouts met \VResDropFixedTimeoutTen\% of deadlines
-at the middle drop share and \VResDropFixedTimeoutTwenty\% at the largest, against \VResDropVossTen\% and
-\VResDropVossTwenty\% for \voss{}; the paired difference excludes zero at every share. \voss{} met more deadlines
-than consecutive ejection (\VResDropDiffConsecutiveTen{} points at the middle share), and its paired interval
-against the second-request policy includes zero. The audit reduced the forged answers that reached clients and the forged results
-returned; the paired intervals for deadlines met and attempts per invocation include zero at both audit rates.
+\paragraph{Failure handling and the audit.} When class-S and class-P owners drop or delay results, a fixed timeout
+met more deadlines than \voss{}: at the middle share of dropping owners, \VResDropFixedTimeoutTen\% against
+\VResDropVossTen\%, and the 95\% interval of the difference excludes zero at every share. \voss{} met more deadlines
+than consecutive ejection, by \VResDropDiffConsecutiveTen{} points at the middle share. The difference between
+\voss{} and the second-request policy includes zero at all three shares. The sampled audit reduced the forged answers
+that reached clients and the forged results returned at both audit rates. Its changes in deadlines met and in
+attempts per invocation have intervals that include zero. The evaluation does not measure the time until a worker is
+banned, the time until a policy stops sending work to a worker that drops results, or the number of workers a policy
+excludes without cause.
 
-\paragraph{Why the keep-alive baselines met more deadlines.}
-At the central cell \voss{} used more concurrent key holders, more key releases per hour and more warm memory than
-the best baseline (Table~\ref{tab:holders}) and met fewer deadlines. The ablation shows that removing warm sandboxes,
-backup attempts or synchronous-first queueing lowers deadlines met; the intervals of the other removals include
-zero. The summaries do not identify which of these choices caused the shortfall.
+\paragraph{Why the baselines met more deadlines.} At the middle load level and holder budget \VResCentralBudget{},
+\voss{} used more concurrent key holders, more key releases per hour and more warm memory than the best baseline
+(Table~\ref{tab:holders}) and met fewer deadlines. Removing warm sandboxes, backup attempts or synchronous-first
+queueing lowers deadlines met (Figure~\ref{fig:ablation}); the intervals of the other five removals include zero. The
+evaluation does not identify which of these choices caused the shortfall. The run-time model's prediction error and
+interval coverage were not measured separately.
 
-\paragraph{Scope of the measurements.}
-The reported results use \VMachCount{} calibrated machines in \VMachClasses{} machine classes
-(Section~\ref{sec:method}). Of the surveyed host population, \VFleetUnrepresentedPct\% of hosts lie more than one
-power-of-two step from every class and \VFleetNonXPct\% are not x86; no calibrated machine had memory encryption
-enabled, so class-M owners are not evaluated; and the smaller machine has no TPM, so its attestation costs are the
-reference machine's measured values. The pool as a whole is lightly used: \voss{} pool utilisation ranges from
-\VResLoadPoolMin\% to \VResLoadPoolMax\% over the holder-budget grid, while per-function utilisation reaches
-\VResLoadFnMedianMax\% at the median (Table~\ref{tab:load}). A different fleet, a larger pool than those in the
-operating-region grid, or a different arrival or session trace can change the results; those cases are not measured
-here. Section~\ref{sec:res-sens} reports how deadlines met move when the swept constants and stated assumptions are
-varied one at a time.
+\paragraph{Scope of the measurements.} The evaluation uses \VMachCount{} calibrated machines in \VMachClasses{}
+machine classes (Section~\ref{sec:method}). Of the surveyed hosts, \VFleetUnrepresentedPct\% are more than one
+doubling in processor threads or memory from every calibrated class, and \VFleetNonXPct\% are not x86. No calibrated
+machine had memory encryption enabled, so class-M owners are not evaluated. The smaller machine has no TPM, so its
+attestation costs are the reference machine's measured values. The pool as a whole is lightly used: \voss{} pool
+utilisation ranges from \VResLoadPoolMin\% to \VResLoadPoolMax\% over the \VResMainCells{} combinations of load and
+holder budget, while the median per-function utilisation reaches \VResLoadFnMedianMax\% (Table~\ref{tab:load}).
+Changing one constant or assumption at a time gives the results of Section~\ref{sec:res-sens}: the largest changes
+come from the deadline multiple and the key rotation period, while most changes have an interval that includes zero.
+A different fleet, a larger pool than those tested, or a different arrival or session trace can change the results.
 
 \paragraph{The owner cannot use a lent machine.} Attestation covers the whole machine from boot, so a session
 excludes the owner's own use. The design applies to machines that are idle for whole periods, such as office machines
@@ -69,7 +71,7 @@ treats an invocation that finds no free core as lost, while the system queues it
 wait, start-up and transfer terms at their predicted values. Failure scenarios draw independent session ends per
 worker; correlated failures of one owner, city or ISP are not modelled.
 
-\paragraph{What is simulated.} The scheduler, run-time model, placement, failure handling and compared policies are
-real code; execution times and per-step costs come from measurements on \VMachCount{} calibrated machines. The
-network, sessions and scale are simulated, and no multi-worker emulation on real hardware was run. Placement,
-session churn and pool behaviour are therefore not validated against a multi-worker deployment.
+\paragraph{What is simulated.} The network, the sessions and the scale are simulated. We measure worker costs on
+\VMachCount{} machines of \VMachProcClasses{} processor classes (Section~\ref{sec:method}). Machines unlike these
+are represented by the nearest measured machine. No multi-worker emulation on real hardware was run, so placement,
+session churn and pool behaviour are not validated against a deployment.

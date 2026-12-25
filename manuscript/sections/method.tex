@@ -130,9 +130,9 @@ in the United Nations' World Urbanization Prospects~\cite{wup2025}. Delay betwee
 at the speed of light in fibre multiplied by \VRouteFactor{}, the slope fitted to the median delay between pairs of
 servers in a public measurement of pings between cities~\cite{wonderproxy2020}.
 
-\paragraph{Development and held-out data.} The scheduler was developed on one set of trace days and one trace week.
-Every result in Section~\ref{sec:results} comes from the other set and the other week, on which each experiment ran
-once.
+\paragraph{Development and evaluation data.} The scheduler was developed on one set of trace days and one trace week.
+Every result in Section~\ref{sec:results} comes from the other set and the other week, which we call the evaluation
+traces, on which each experiment ran once.
 
 \subsection{Systems compared}
 \label{sec:systems}
@@ -182,7 +182,7 @@ Table~\ref{tab:experiments} lists the experiments.
 
 \begin{table}[t]
 \caption{Experiments. All use \VRunWorkers{} workers unless the pool size is varied, \VRunMeasuredHours{} measured
-hours after \VRunWarmupHours{} hours of warm-up, the held-out data, the \VMachClasses{} machine classes of
+hours after \VRunWarmupHours{} hours of warm-up, the evaluation traces, the \VMachClasses{} machine classes of
 Table~\ref{tab:machines}, and seeds \VRunSeedLo--\VRunSeedHi.}
 \label{tab:experiments}
 \small
@@ -202,25 +202,24 @@ Section & Varied & Seeds \\
 
 \paragraph{Load.} The trace's functions run for fractions of a second, so the pool as a whole is lightly used at
 any load that one run can simulate. Load matters at the level of one function: its invocations can run only on its
-key holders. Table~\ref{tab:load} reports, for the \voss{} rows of the holder-budget grid, the pool utilisation (time-averaged busy
-concurrency over the concurrency capacity of attested workers) and the per-function utilisation of each function
-relative to the capacity of its key holders, weighted by invocations. Pool utilisation ranges from
-\VResLoadPoolMin\% to \VResLoadPoolMax\% across the \VResMainCells{} cells; the invocation-weighted median
-per-function utilisation ranges from \VResLoadFnMedianMin\% to \VResLoadFnMedianMax\%. In the committed summaries the
-95th-percentile entry equals the median in every row, so it carries no information about the upper tail.
-\todoitem{T42}{a separate 95th percentile}{The committed summaries record the same value as the median for every
-row of Table~\ref{tab:load}.}
+key holders. Table~\ref{tab:load} reports, for \voss{} at each load level and holder budget, the pool utilisation
+(time-averaged busy concurrency over the concurrency capacity of attested workers) and the per-function utilisation
+of each function relative to the capacity of its key holders, weighted by invocations. Pool utilisation ranges from
+\VResLoadPoolMin\% to \VResLoadPoolMax\% across the \VResMainCells{} combinations, and the invocation-weighted
+median per-function utilisation ranges from \VResLoadFnMedianMin\% to \VResLoadFnMedianMax\%. The summaries record
+the same value for the median and for the 95th percentile of per-function utilisation, so the upper tail is not
+reported.
 
 \begin{table}[t]
-\caption{Pool and per-function utilisation of \voss{} in the holder-budget grid, by load and holder budget $K$. Pool
-utilisation is time-averaged busy concurrency over the capacity of attested workers; function columns are the
-invocation-weighted median and 95th percentile of per-function utilisation relative to its key holders. In the
-committed summaries the 95th percentile equals the median in every row. \VResCentralWorkers{} workers,
-\VRunWarmupHours{}~h warm-up and \VRunMeasuredHours{} measured hours, held-out trace split, calibrated fleet, seeds
-\VRunSeedLo--\VRunSeedHi; each value is a mean over seeds.}
+\caption{Pool and per-function utilisation of \voss{} by load and holder budget $K$. Pool utilisation is
+time-averaged busy concurrency over the capacity of attested workers; the function column is the invocation-weighted
+median of per-function utilisation relative to its key holders. The summaries record the same value for the 95th
+percentile, so it is omitted. \VResCentralWorkers{} workers, \VRunWarmupHours{}~h of warm-up and
+\VRunMeasuredHours{} measured hours, evaluation traces, calibrated fleet, seeds \VRunSeedLo--\VRunSeedHi; each
+value is a mean over seeds.}
 \label{tab:load}
 \small
-\begin{tabular}{@{}lrrrr@{}}
+\begin{tabular}{@{}lrrr@{}}
 \toprule
 \input{generated/tab_load}
 \end{tabular}
@@ -231,7 +230,7 @@ client within the deadline. An invocation that is lost and one that is late both
 include lost invocations at their deadline. Key holders are reported three ways: concurrent holders, distinct holders
 per key version, and key releases per hour. Comparisons between two systems are paired by seed; we report the mean
 difference with a 95\% bootstrap interval~\cite{efron1993bootstrap} and correct for the number of stated
-comparisons. The comparisons were fixed before the held-out experiments ran: at equal $K$, \voss{} against every
+comparisons. The comparisons were fixed before the evaluation runs: at equal $K$, \voss{} against every
 provisioning baseline in deadlines met and whether any system reaches 95\% of deadlines within the budget axis; the
 failure-handling policies under owners who drop work; forged answers and audit overhead; and whether any system meets
-95\% anywhere in the pool-size and load grid.
+95\% in any combination of pool size and load.

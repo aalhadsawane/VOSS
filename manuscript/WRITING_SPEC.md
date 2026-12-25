@@ -103,6 +103,8 @@ State what "VOSS" stands for once, or state that it is a name.
   `corrected placement`, `original placement`, `pre-registered`, `frozen`, `the world` (for the simulated environment).
 - Vendor names for our own models: `Lambda-like`, `Azure-like`.
 - Draft markers in a submission build: `\critical`, `\potrem`, `\todo`, `TODO`.
+- Internal experiment-bookkeeping nouns: `cell` (for an experiment combination), `grid`, `variant` (for a changed
+  setting), `paired interval` (say "the 95\% interval of the difference"). Say "combination" or name the settings.
 
 ## 5. Sentence patterns to remove (each with the fix)
 

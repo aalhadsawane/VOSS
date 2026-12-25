@@ -1,16 +1,16 @@
-% Outline (WRITING_SPEC.md §3 row A). Every grid cell; reproduction instructions.
-\section{Holder-budget grid}
+% Outline (WRITING_SPEC.md §3 row A). Every tested combination; reproduction instructions.
+\section{Deadlines met at every holder budget}
 \label{sec:app-r01}
 
-Table~\ref{tab:r01} reports every cell of the holder-budget grid: eight provisioning systems at five holder budgets
-and three load levels. Each cell is a mean over \VResCentralSeeds{} seeds at \VResCentralWorkers{} workers,
-\VRunWarmupHours{}~h warm-up and \VRunMeasuredHours{} measured hours, on the held-out trace split and the
-calibrated fleet of Table~\ref{tab:machines}. $K=\infty$ is the unbounded budget.
+Table~\ref{tab:r01} reports every combination of three load levels, five holder budgets and eight policies. Each
+value is an average over \VResCentralSeeds{} seeds at \VResCentralWorkers{} workers, \VRunWarmupHours{}~h of
+warm-up and \VRunMeasuredHours{} measured hours, on the evaluation traces and the calibrated fleet of
+Table~\ref{tab:machines}. $K=\infty$ is the unbounded holder budget.
 
 \begin{table}[t]
-\caption{Deadlines met (\%) in every holder-budget grid cell by load, holder budget $K$ and provisioning system.
-Values are means over \VResCentralSeeds{} seeds at \VResCentralWorkers{} workers, \VRunWarmupHours{}~h warm-up and
-\VRunMeasuredHours{} measured hours, held-out trace split, calibrated fleet.}
+\caption{Deadlines met (\%) by load, holder budget $K$ and policy. Values are averages over \VResCentralSeeds{}
+seeds at \VResCentralWorkers{} workers, \VRunWarmupHours{}~h of warm-up and \VRunMeasuredHours{} measured hours, on
+the evaluation traces and the calibrated fleet.}
 \label{tab:r01}
 \footnotesize
 \setlength{\tabcolsep}{3pt}
@@ -21,18 +21,17 @@ Values are means over \VResCentralSeeds{} seeds at \VResCentralWorkers{} workers
 \end{tabular}}
 \end{table}
 
-\section{Operating-region grid}
+\section{Deadlines met over pool size, load and notice share}
 \label{sec:app-r03}
 
-Table~\ref{tab:r03} reports every valid cell of the operating-region grid: eight provisioning systems at three pool
-sizes, three load levels and two shares of sessions that end with a notice. The committed summary also has rows for
-the reference trusted-host system; those rows record no deadlines met and all invocations censored, and are
-excluded as invalid.
+Table~\ref{tab:r03} reports every valid combination of three pool sizes, three load levels, two shares of sessions
+that end with a notice and eight policies. The committed summary also has rows for the reference trusted-host
+policy; those rows record no deadlines met and all invocations censored, so they are excluded.
 
 \begin{table}[t]
-\caption{Deadlines met (\%) in every valid operating-region cell by pool size, load, notice share and provisioning
-system. Values are means over \VResCentralSeeds{} seeds; trusted-host rows are excluded as invalid (no deadlines
-met, all invocations censored).}
+\caption{Deadlines met (\%) by pool size, load, notice share and policy. Values are averages over
+\VResCentralSeeds{} seeds. Trusted-host rows are excluded because they record no deadlines met and all invocations
+censored.}
 \label{tab:r03}
 \scriptsize
 \setlength{\tabcolsep}{2pt}
@@ -43,19 +42,20 @@ met, all invocations censored).}
 \end{tabular}}
 \end{table}
 
-\section{One-at-a-time sensitivity}
+\section{Changes to one constant or assumption}
 \label{sec:app-r07}
 
-Table~\ref{tab:r07} reports the VOSS baseline and all \VResSensVariants{} one-at-a-time variants at the central
-cell. Each row gives mean deadlines met and the paired difference of the variant minus VOSS with its 95\% interval;
-positive differences mean the variant met more deadlines than \voss{}.
+Table~\ref{tab:r07} reports \voss{} and each of \VResSensVariants{} changes to one constant or assumption at the
+middle load level with \VResCentralWorkers{} workers and holder budget \VResCentralBudget{}. Each row gives the
+average deadlines met and the difference from \voss{} with its 95\% interval; a positive difference means the change
+met more deadlines than \voss{}.
 
 \begin{table}[t]
-\caption{Deadlines met (\%) for the VOSS baseline and the \VResSensVariants{} one-at-a-time variants at the central
-cell (\VResCentralWorkers{} workers, holder budget \VResCentralBudget{}, middle load, \VRunWarmupHours{}~h warm-up
-and \VRunMeasuredHours{} measured hours, held-out trace split, calibrated fleet, seeds \VRunSeedLo--\VRunSeedHi).
-VOSS met \VResSensBaseline\% of deadlines. Diff is variant minus VOSS (percentage points; positive means more
-deadlines); brackets are 95\% paired bootstrap intervals. Rows are sorted by difference, ascending.}
+\caption{Deadlines met (\%) for \voss{} and for \VResSensVariants{} changes to one constant or assumption at the
+middle load level (\VResCentralWorkers{} workers, holder budget \VResCentralBudget{}, \VRunWarmupHours{}~h of
+warm-up and \VRunMeasuredHours{} measured hours, evaluation traces, calibrated fleet, seeds
+\VRunSeedLo--\VRunSeedHi). VOSS met \VResSensBaseline\% of deadlines. A positive difference means the change met
+more deadlines than VOSS; brackets give 95\% intervals. Rows are ordered by difference.}
 \label{tab:r07}
 \resizebox{\linewidth}{!}{\input{generated/tab_r07}}
 \end{table}
@@ -64,9 +64,9 @@ deadlines); brackets are 95\% paired bootstrap intervals. Rows are sorted by dif
 \label{sec:repro}
 
 The code and specifications are at \url{https://github.com/aalhadsawane/VOSS}, at tag \texttt{v2-freeze}
-(commit \texttt{aecc6b76d32c8befa7ec6cbdb16dda5114bc2264}). Every experiment is defined by a specification file and started
-by a request file; the runs execute on hosted runners. The released results contain a summary table and a hash of
-every run's logs, and a raw-log sample of one run from every hundredth shard. Running a specification again with
-that code revision reproduces the hashes. The public datasets are fetched by scripts that record the source, the
-retrieval time and the checksum of each input and derived file. The calibration measurements of each machine are
-committed with the machine's specification and the versions of every tool used.
+(commit \texttt{aecc6b76d32c8befa7ec6cbdb16dda5114bc2264}). Every experiment is defined by a specification file and
+started by a request file; the runs execute on hosted runners. The released results contain a summary table and a
+hash of every run's logs, and a raw-log sample of one run from every hundredth shard. Running a specification again
+with that code revision reproduces the hashes. The public datasets are fetched by scripts that record the source,
+the retrieval time and the checksum of each input and derived file. The calibration measurements of each machine
+are committed with the machine's specification and the versions of every tool used.

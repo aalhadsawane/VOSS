@@ -5,27 +5,6 @@ Each marker stands where a number, table, figure or sentence is missing. Nothing
 value: a missing value is a marker. Remove a marker only when its source exists and the value comes from a
 generated macro or table.
 
-## Waits for: a separate 95th percentile
-
-| Id | File | What is missing |
-|---|---|---|
-| T42 | `method.tex` | The committed summaries record the same value as the median for every row of Table~\ref{tab:load}. |
-
-## Waits for: held-out experiments
-
-| Id | File | What is missing |
-|---|---|---|
-| T10 | `trust.tex` | Results until the ban, by audit rate; the committed summaries do not record them. |
-| T36 | `results.tex` | Results until the ban, by audit probability $p$ and share of class-P owners; the committed summaries do not record them. |
-| T37 | `results.tex` | Prediction error and interval coverage of the run-time model for the four cases of Table~\ref{tab:cases}. |
-| T40 | `results.tex` | Share of this capacity that the \VRunWorkers{}-worker runs use at their highest load; not measured from the committed summaries. |
-
-## Waits for: log analysis
-
-| Id | File | What is missing |
-|---|---|---|
-| T34 | `results.tex` | Time until a dropping worker receives no more invocations, and workers excluded although they did not drop work. |
-
 ## Not tied to a marker
 
 | What | Waits for |
