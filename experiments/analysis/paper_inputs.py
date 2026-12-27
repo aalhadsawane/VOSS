@@ -111,6 +111,7 @@ CONSTANTS = {
     "voss.keys.max_holders": ("holder budget $K$ per function", ""),
     "voss.keys.rotate_s": ("key rotation period", ""),
     "voss.audit.p": ("audit probability $p$", ""),
+    "voss.planner.params.w_max": ("warm sandboxes per function per worker", ""),
 }
 CLASSES = {"M": "measured", "T": "trace", "L": "literature", "D": "derived", "A": "varied", "S": "swept"}
 

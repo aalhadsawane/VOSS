@@ -12,20 +12,21 @@ share, no policy reached 95\% either. \voss{} met \VResRegionVossMean\% of deadl
 for \VResRegionBestName, and it did not have the highest average in any one of the \VResRegionCells{} combinations.
 These results hold for the measured fleet, the traces and the settings of Section~\ref{sec:method}.
 
-\paragraph{Failure handling and the audit.} When class-S and class-P owners drop or delay results, a fixed timeout
-met more deadlines than \voss{}: at the middle share of dropping owners, \VResDropFixedTimeoutTen\% against
-\VResDropVossTen\%, and the 95\% interval of the difference excludes zero at every share. \voss{} met more deadlines
+\paragraph{Failure handling and the audit.} A fixed timeout met more deadlines than \voss{} at every share of owners
+that drop or delay results, including 0\%: \VResDropFixedTimeoutZero\% against \VResDropVossZero\% at 0\%, and
+\VResDropFixedTimeoutTen\% against \VResDropVossTen\% at 10\%, with an interval excluding zero at every share. The
+experiment uses class-S owners, and the difference at 0\% shows that it does not follow from dropped results. \voss{} met more deadlines
 than consecutive ejection, by \VResDropDiffConsecutiveTen{} points at the middle share. The difference between
 \voss{} and the second-request policy includes zero at all three shares. The sampled audit reduced the forged answers
-that reached clients and the forged results returned at both audit rates. Its changes in deadlines met and in
-attempts per invocation have intervals that include zero. The evaluation does not measure the time until a worker is
+that reached clients and the forged results returned at both audit rates. Its changes in deadlines met have intervals
+that include zero; audit executions are not counted in the attempts-per-invocation metric. The evaluation does not measure the time until a worker is
 banned, the time until a policy stops sending work to a worker that drops results, or the number of workers a policy
 excludes without cause.
 
 \paragraph{Why the baselines met more deadlines.} At the middle load level and holder budget \VResCentralBudget{},
 \voss{} used more concurrent key holders, more key releases per hour and more warm memory than the best baseline
-(Table~\ref{tab:holders}) and met fewer deadlines. Removing warm sandboxes, backup attempts or synchronous-first
-queueing lowers deadlines met (Figure~\ref{fig:ablation}); the intervals of the other five removals include zero. The
+(Table~\ref{tab:holders}) and met fewer deadlines. Removing warm sandboxes, backup attempts or priority for synchronous
+invocations lowers deadlines met (Figure~\ref{fig:ablation}); the intervals of the other five removals include zero. The
 evaluation does not identify which of these choices caused the shortfall. The run-time model's prediction error and
 interval coverage were not measured separately.
 
@@ -33,7 +34,9 @@ interval coverage were not measured separately.
 machine classes (Section~\ref{sec:method}). Of the surveyed hosts, \VFleetUnrepresentedPct\% are more than one
 doubling in processor threads or memory from every calibrated class, and \VFleetNonXPct\% are not x86. No calibrated
 machine had memory encryption enabled, so class-M owners are not evaluated. The smaller machine has no TPM, so its
-attestation costs are the reference machine's measured values. The pool as a whole is lightly used: \voss{} pool
+workers use the reference machine's measured TPM steps; it supplies \VFleetNoTpmPct\% of the simulated workers, so
+most simulated attestations rest on those borrowed steps. The evaluation also charges the key-service check but not
+the measured key-release, TPM-unseal or decryption costs. The pool as a whole is lightly used: \voss{} pool
 utilisation ranges from \VResLoadPoolMin\% to \VResLoadPoolMax\% over the \VResMainCells{} combinations of load and
 holder budget, while the median per-function utilisation reaches \VResLoadFnMedianMax\% (Table~\ref{tab:load}).
 Changing one constant or assumption at a time gives the results of Section~\ref{sec:res-sens}: the largest changes
@@ -67,9 +70,10 @@ its ability to deny them.
 
 \paragraph{Guarantees hold for the model.} Propositions~\ref{prop:submodular} and~\ref{prop:shared} bound the greedy
 choice against the best choice under the model objective. The Erlang loss formula assumes Poisson arrivals and
-treats an invocation that finds no free core as lost, while the system queues it; the deadline probability treats the
-wait, start-up and transfer terms at their predicted values. Failure scenarios draw independent session ends per
-worker; correlated failures of one owner, city or ISP are not modelled.
+treats an invocation that finds no free core as lost, while the system queues it; provisioning's deadline probability uses the execution time at zero co-run load and subtracts a fixed dispatch delay;
+wait, start-up and transfer are used by placement and by the preparation penalty, not by provisioning's objective. Failure scenarios draw independent session ends per
+worker; owner identity is not modelled, and correlated failures beyond a shared failure domain (ASN and city) are not
+modelled.
 
 \paragraph{What is simulated.} The network, the sessions and the scale are simulated. We measure worker costs on
 \VMachCount{} machines of \VMachProcClasses{} processor classes (Section~\ref{sec:method}). Machines unlike these

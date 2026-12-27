@@ -69,7 +69,7 @@ ABLATION_NAMES = {
     "no_warm": "no warm sandboxes",
     "backup_off": "no backup attempts",
     "sync_first_off": "synchronous not first",
-    "survival_blind": "pool-mean survival",
+    "survival_blind": "pool-mean stay probability",
     "homogeneous": "pool-mean speed and deadline",
     "reliability_blind": "no reliability model",
     "binary": "binary deadline probability",

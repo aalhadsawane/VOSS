@@ -37,16 +37,16 @@
 \email{aalhadsawane@gmail.com}
 
 \begin{abstract}
-We study serverless functions due in seconds on home and office machines that owners lend. Owners can take
-machines back at any moment and cannot be trusted with code or data. Each machine boots a measured image and proves
-it by remote attestation before it receives a function's key; an owner who does not physically attack it can then
-only switch it off or drop its messages. \voss{} is an architecture and scheduler for this setting. Within a tenant's
-limit on key holders, provisioning chooses holders and warm sandboxes, placement chooses a worker by deadline
-probability, and a backup runs an invocation on a second worker if the first does not answer in time. At the same
-limit, \voss{} met \VResMainOverallVoss\% of deadlines and the best baseline met \VResMainOverallBest\%. When owners
-dropped or delayed results, a fixed timeout met more deadlines than \voss{}. Running a sample again reduced forged
-results without a measurable change in deadlines met. A simulator driven by public traces, calibrated on
-\VMachCount{} machines, evaluates it.
+We study serverless functions due in seconds on home and office machines owners lend. Owners can take machines back
+at any time and cannot be trusted with code or data. Each machine boots a measured image and proves it by remote
+attestation before receiving a function's key; an owner without physical access can then only switch it off or drop
+or delay its messages. \voss{} is an architecture and scheduler. Within a customer's limit on machines holding a
+function's key, the scheduler chooses them and keeps isolated environments ready, places each invocation by its chance of meeting
+the deadline, and runs it on a second machine if the first does not answer in time. At that limit, \voss{} met
+\VResMainOverallVoss\% of deadlines and the best baseline \VResMainOverallBest\%. A fixed timeout met more deadlines
+than \voss{} at every share of owners that drop or delay results, including none. Running a sample again reduced
+forged results without measurably changing deadlines met. A simulator on public traces, calibrated on \VMachCount{}
+machines, evaluates it.
 \end{abstract}
 
 \begin{CCSXML}
@@ -60,7 +60,7 @@ results without a measurable change in deadlines met. A simulator driven by publ
 \ccsdesc[300]{Security and privacy~Trusted computing}
 \ccsdesc[100]{Networks~Network protocols}
 
-\keywords{serverless computing, volunteer computing, remote attestation, scheduling, heterogeneity, submodular optimisation}
+\keywords{serverless computing, volunteer computing, remote attestation, scheduling, heterogeneous machines}
 
 \maketitle
 
