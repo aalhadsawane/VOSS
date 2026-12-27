@@ -89,7 +89,7 @@ def test_generated_results_are_fresh() -> None:
     macros_md = Path(__file__).resolve().parents[2] / "experiments" / "analysis" / "RESULTS_MACROS.md"
     assert macros_md.read_text() == final_results.macros_markdown()
     assert "ResAuditWrongZeroPerK" not in (MS / "generated" / "macros.tex").read_text()
-    for name in ("ablation", "drop", "main", "region"):
+    for name in ("ablation", "drop", "forge", "holders", "load", "main", "region", "sensitivity"):
         figure = MS / "figures" / f"{name}.pdf"
         assert figure.read_bytes().startswith(b"%PDF"), f"{name}.pdf is not a PDF"
 

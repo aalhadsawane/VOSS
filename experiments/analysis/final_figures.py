@@ -13,6 +13,7 @@ from typing import Any, cast
 import matplotlib
 import numpy as np
 import pandas as pd
+from voss.core.paths import REPO_ROOT
 
 from experiments.analysis.final_data import (
     BUDGETS,
@@ -25,6 +26,7 @@ from experiments.analysis.final_data import (
     load_r03,
     mean_ci,
 )
+from experiments.analysis.final_r07 import r07_stats
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -192,4 +194,188 @@ def region_figure() -> bytes:
             style="italic",
         )
         fig.tight_layout(rect=(0, 0.155, 1, 0.99))
+        return _save_pdf(fig)
+
+
+def holders_figure() -> bytes:
+    """Four small panels for the central R01 key holders, distinct holders, releases and warm memory."""
+    df = load_r01()
+    central = df[(df["scenario.load.rate_mult"] == 4.4) & (df.budget == 8)]
+    means = central.groupby("label")[["holders_mean", "distinct_per_version", "releases_per_h", "warm_mb"]].mean()
+    order = sorted(SYSTEM_ORDER, key=lambda label: (label != "voss", SYSTEM_NAMES[label]))
+    panels = [
+        ("Mean key holders", "holders_mean", 1.0),
+        ("Distinct holders per version", "distinct_per_version", 1.0),
+        ("Key releases per hour", "releases_per_h", 1.0),
+        ("Warm memory (GiB)", "warm_mb", 1.0 / 1024.0),
+    ]
+    rc = {"font.size": 7.5, "font.family": "serif", "axes.titlesize": 7.5, "xtick.labelsize": 6.5}
+    with plt.rc_context(cast(Any, rc)):
+        fig, axes = plt.subplots(1, 4, figsize=(7.2, 2.55), sharey=True)
+        y = np.arange(len(order))
+        for ax, (title, col, scale) in zip(axes, panels, strict=True):
+            vals = [float(means.loc[label, col]) * scale for label in order]
+            colors = ["#1f4e79" if label == "voss" else "#9aa7b4" for label in order]
+            ax.barh(y, vals, color=colors, height=0.72)
+            ax.set_title(title)
+            ax.set_yticks(y)
+            if ax is axes[0]:
+                ax.set_yticklabels([SYSTEM_NAMES[label] for label in order])
+                ax.set_ylim(len(order) - 0.5, -0.5)
+            ax.grid(axis="x", color="#dddddd", linewidth=0.6)
+            ax.set_axisbelow(True)
+            for spine in ("top", "right"):
+                ax.spines[spine].set_visible(False)
+            top = max(vals) if vals else 1.0
+            for yi, value in zip(y, vals, strict=True):
+                label = f"{value:.0f}" if abs(value) >= 10 else f"{value:.1f}"
+                ax.text(value + top * 0.02, float(yi), label, va="center", fontsize=5.8)
+            ax.set_xlim(0, top * 1.28)
+        fig.tight_layout(w_pad=0.35)
+        return _save_pdf(fig)
+
+
+def load_figure() -> bytes:
+    """VOSS pool and per-function utilisation against K at the three loads."""
+    df = load_r01()
+    voss = df[df.label.eq("voss")]
+    means = voss.groupby(["scenario.load.rate_mult", "budget"])[["utilisation", "fn_util_p50"]].mean() * 100.0
+    colors = {2.2: "#4e79a7", 4.4: "#f28e2b", 6.3: "#e15759"}
+    markers = {2.2: "o", 4.4: "s", 6.3: "^"}
+    rc = {"font.size": 8, "font.family": "serif", "axes.titlesize": 8, "legend.fontsize": 6.8}
+    with plt.rc_context(cast(Any, rc)):
+        fig, axes = plt.subplots(1, 2, figsize=(6.5, 2.55), sharex=True)
+        x = np.arange(len(BUDGET_VALUES))
+        for ax, (col, title) in zip(
+            axes,
+            (("utilisation", "Pool utilisation (%)"), ("fn_util_p50", "Median function utilisation (%)")),
+            strict=True,
+        ):
+            for load in LOADS:
+                vals = [float(means.loc[(load, budget), col]) for budget in BUDGET_VALUES]
+                ax.plot(
+                    x,
+                    vals,
+                    color=colors[load],
+                    marker=markers[load],
+                    linewidth=1.3,
+                    markersize=3.5,
+                    label=f"Load {load:g}",
+                )
+            ax.set_title(title)
+            ax.set_xticks(x, BUDGET_TICKS)
+            ax.set_xlabel("Holder budget $K$")
+            ax.set_ylim(0, 100)
+            ax.grid(axis="y", color="#dddddd", linewidth=0.6)
+            ax.set_axisbelow(True)
+            for spine in ("top", "right"):
+                ax.spines[spine].set_visible(False)
+        axes[0].set_ylabel("Utilisation (%)")
+        axes[1].legend(loc="upper right", frameon=False)
+        fig.tight_layout()
+        return _save_pdf(fig)
+
+
+def forge_figure() -> bytes:
+    """R05 forged counts and deadlines met against audit probability for four owner settings."""
+    df = pd.read_parquet(REPO_ROOT / "results" / "R05" / "summary.parquet")
+    keys = ["scenario.physical_frac", "scenario.adversary.params.forge_p", "voss.audit.p"]
+    means = df.groupby(keys)[["wrong_answers", "forged_results", "deadline_met"]].mean().reset_index()
+    combos = sorted(
+        means[["scenario.physical_frac", "scenario.adversary.params.forge_p"]].drop_duplicates().itertuples(index=False)
+    )
+    colors = ["#4e79a7", "#f28e2b", "#59a14f", "#b07aa1"]
+    markers = ["o", "s", "^", "D"]
+    rc = {"font.size": 7.8, "font.family": "serif", "axes.titlesize": 7.8, "legend.fontsize": 6.2}
+    with plt.rc_context(cast(Any, rc)):
+        fig, axes = plt.subplots(1, 3, figsize=(7.2, 2.55))
+        for idx, (phys, forge) in enumerate(combos):
+            d = means[
+                means["scenario.physical_frac"].eq(phys) & means["scenario.adversary.params.forge_p"].eq(forge)
+            ].sort_values("voss.audit.p")
+            label = f"{phys * 100:g}% class P, {forge * 100:g}% forged"
+            xs = d["voss.audit.p"].to_numpy() * 100.0
+            for ax, col in zip(axes, ("wrong_answers", "forged_results", "deadline_met"), strict=True):
+                ys = d[col].to_numpy(dtype=float)
+                if col == "deadline_met":
+                    ys = ys * 100.0
+                ax.plot(
+                    xs,
+                    ys,
+                    color=colors[idx],
+                    marker=markers[idx],
+                    linewidth=1.2,
+                    markersize=3.5,
+                    label=label,
+                )
+        for ax, title in zip(
+            axes,
+            ("Forged answers per run (log)", "Forged results per run (log)", "Deadlines met (%)"),
+            strict=True,
+        ):
+            ax.set_title(title)
+            ax.set_xlabel("Audit probability $p$ (%)")
+            ax.set_xticks([0, 1, 5], ["0", "1", "5"])
+            ax.grid(axis="y", color="#dddddd", linewidth=0.6)
+            ax.set_axisbelow(True)
+            for spine in ("top", "right"):
+                ax.spines[spine].set_visible(False)
+        axes[0].set_yscale("log")
+        axes[1].set_yscale("log")
+        axes[2].set_ylim(40, 90)
+        handles, labels = axes[0].get_legend_handles_labels()
+        fig.legend(handles, labels, loc="lower center", ncol=2, frameon=False, bbox_to_anchor=(0.5, 0.0))
+        fig.tight_layout(rect=(0, 0.12, 1, 1))
+        return _save_pdf(fig)
+
+
+def sensitivity_figure() -> bytes:
+    """All 94 R07 changes sorted by their difference from VOSS, with 95% intervals."""
+    stats = r07_stats()
+    variants = sorted((s for label, s in stats.items() if label != "voss"), key=lambda s: s.diff_pp)
+    x = np.array([s.diff_pp for s in variants])
+    lo = np.array([s.diff_lo for s in variants])
+    hi = np.array([s.diff_hi for s in variants])
+    y = np.arange(len(variants))
+    colors = np.where(hi < 0, "#d62728", np.where(lo > 0, "#2ca02c", "#8d99ae"))
+    rc = {"font.size": 7.8, "font.family": "serif", "axes.titlesize": 8, "legend.fontsize": 6.2}
+    with plt.rc_context(cast(Any, rc)):
+        fig, ax = plt.subplots(1, 1, figsize=(6.8, 3.35))
+        ax.errorbar(
+            x,
+            y,
+            xerr=[x - lo, hi - x],
+            fmt="o",
+            color="#5b6b7a",
+            ecolor="#c5ced6",
+            elinewidth=0.7,
+            markersize=2.8,
+            capsize=1.0,
+            zorder=2,
+        )
+        ax.scatter(x, y, c=colors, s=12, zorder=3)
+        ax.axvline(0, color="black", linewidth=0.8)
+        ax.set_xlabel("Difference from VOSS (deadlines met, percentage points; right is better)")
+        ax.set_yticks([])
+        ax.set_ylabel("All 94 one-at-a-time changes, sorted")
+        ax.grid(axis="x", color="#dddddd", linewidth=0.6)
+        ax.set_axisbelow(True)
+        for spine in ("top", "right", "left"):
+            ax.spines[spine].set_visible(False)
+        neg = variants[:4]
+        pos = variants[-3:]
+        lines = ["Largest negative changes:"] + [f"  {s.description} ({s.diff_pp:+.1f} pp)" for s in neg]
+        lines += ["Largest positive change:"] + [f"  {s.description} ({s.diff_pp:+.1f} pp)" for s in pos]
+        ax.text(
+            0.015,
+            0.97,
+            "\n".join(lines),
+            transform=ax.transAxes,
+            ha="left",
+            va="top",
+            fontsize=6.0,
+            bbox={"facecolor": "white", "edgecolor": "#cccccc", "boxstyle": "round,pad=0.3", "alpha": 0.95},
+        )
+        ax.set_xlim(min(lo) - 4, max(hi) + 7)
+        fig.tight_layout()
         return _save_pdf(fig)

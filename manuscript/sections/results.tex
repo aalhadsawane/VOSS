@@ -50,7 +50,7 @@ At the middle load and holder budget \VResCentralBudget{}, with \VResCentralWork
 \VResCentralDeadlineMetLo--\VResCentralDeadlineMetHi). The median response time was \VResCentralMedianS~s, the 99th
 percentile was at least \VResCentralTailS~s, and \VResCentralCensoredPct\% of synchronous invocations were lost or
 rejected and enter at their deadline. The median slowdown is \VResLatencyVossMedianSlowdown{} for \voss{} and
-\VResLatencyHybridMedianSlowdown{} for \VResLatencyBestName. Table~\ref{tab:holders} reports key holders, releases per
+\VResLatencyHybridMedianSlowdown{} for \VResLatencyBestName. Figure~\ref{fig:holders} reports key holders, releases per
 hour and warm memory of all eight policies at the same setting; \voss{} uses more of the allowed budget than
 \VResMainCentralBestName{} at this setting.
 
@@ -58,26 +58,22 @@ hour and warm memory of all eight policies at the same setting; \voss{} uses mor
 \centering
 \includegraphics[width=\linewidth]{figures/main.pdf}
 \caption{Deadlines met against the holder budget $K$ for \voss{} and the seven provisioning policies of
-Table~\ref{tab:systems} at three load levels. Points are averages over \VResCentralSeeds{} seeds with 95\% intervals;
-\VResCentralWorkers{} workers, \VRunWarmupHours{}~h warm-up and \VRunMeasuredHours{} measured hours, evaluation traces,
-calibrated fleet. $K=\infty$ is the unbounded holder budget.}
+Table~\ref{tab:systems} at three load levels; higher is better. Points are averages over \VResCentralSeeds{} seeds
+with 95\% intervals; \VResCentralWorkers{} workers, \VRunWarmupHours{}~h warm-up and \VRunMeasuredHours{} measured
+hours, evaluation traces, calibrated fleet. $K=\infty$ is the unbounded holder budget.}
 \label{fig:main}
 \end{figure}
 
-\begin{table}[t]
-\caption{Key holders and warm memory (memory held by warm sandboxes) of the eight policies at the middle load with
-\VResCentralWorkers{} workers, holder budget \VResCentralBudget{}, \VRunWarmupHours{}~h warm-up and
-\VRunMeasuredHours{} measured hours, on the evaluation traces and calibrated fleet of Table~\ref{tab:machines}, over
-\VResCentralSeeds{} seeds. Values are means over seeds except the peak. Distinct per key version is the number of
-different workers that held one key version; releases per hour is the rate of key grants.}
-\label{tab:holders}
-\small
-\resizebox{\linewidth}{!}{%
-\begin{tabular}{@{}lrrrrr@{}}
-\toprule
-\input{generated/tab_holders}
-\end{tabular}}
-\end{table}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/holders.pdf}
+\caption{Key holders, distinct holders per key version, key releases per hour and warm memory of the eight policies
+at the middle load with \VResCentralWorkers{} workers, holder budget \VResCentralBudget{}, \VRunWarmupHours{}~h
+warm-up and \VRunMeasuredHours{} measured hours, on the evaluation traces and calibrated fleet of
+Table~\ref{tab:machines}, over \VResCentralSeeds{} seeds. Bars are means over seeds. Lower values mean fewer
+machines hold keys, fewer key releases and less warm memory; deadlines met are in Figure~\ref{fig:main}.}
+\label{fig:holders}
+\end{figure}
 
 \subsection{Pool size, load and notice share}
 \label{sec:res-region}
@@ -115,7 +111,7 @@ excludes without cause. Figure~\ref{fig:drop} shows the deadlines met.
 \centering
 \includegraphics[width=0.78\linewidth]{figures/drop.pdf}
 \caption{Deadlines met when 0, 10 and 20\% of owners drop or delay results, for \voss{} and three failure-handling
-policies. Bars are averages over \VResCentralSeeds{} seeds and four owner behaviours at the middle load level with
+policies; higher is better. Bars are averages over \VResCentralSeeds{} seeds and four owner behaviours at the middle load level with
 \VResCentralWorkers{} workers, holder budget \VResCentralBudget{}, \VRunWarmupHours{}~h warm-up and
 \VRunMeasuredHours{} measured hours, on the evaluation traces and calibrated fleet, with 95\% intervals.}
 \label{fig:drop}
@@ -135,27 +131,20 @@ counts cover all invocation classes. Deadlines met changed by \VResAuditDeadline
 (interval \VResAuditDeadlineDiffFiveLo{} to \VResAuditDeadlineDiffFiveHi) at $p=5\%$; both intervals include zero.
 Normal attempts per invocation changed by \VResAuditAttemptsDiffOne{} (interval \VResAuditAttemptsDiffOneLo{} to
 \VResAuditAttemptsDiffOneHi) and \VResAuditAttemptsDiffFive{} (interval \VResAuditAttemptsDiffFiveLo{} to
-\VResAuditAttemptsDiffFiveHi), both including zero; audit executions are extra and not counted. Table~\ref{tab:forge}
-gives measured counts and deadlines met next to the analytic bound $1-(1-p)^n$ at the row's mean number $n$ of forged
-results per run; the bound is calculated, not measured. The evaluation does not measure time until a forging worker is
-banned.
+\VResAuditAttemptsDiffFiveHi), both including zero; audit executions are extra and not counted. Figure~\ref{fig:forge} shows the measured forged counts and deadlines met for every combination. The analytic bound
+$1-(1-p)^n$ at a row's mean number $n$ of forged results per run is calculated, not measured. The evaluation does not
+measure time until a forging worker is banned.
 
-\begin{table}[t]
-\caption{Forged answers that reached clients, forged results returned, the analytic bound $1-(1-p)^n$ at the row's
-mean number $n$ of forged results per run, and deadlines met, by class-P owner share, forge probability and audit
-probability $p$. Forged counts cover all invocation classes. Runs use \VResCentralWorkers{} workers, holder budget
-\VResCentralBudget{}, middle load, \VRunWarmupHours{}~h warm-up, \VRunMeasuredHours{} measured hours, evaluation
-traces and calibrated fleet, over \VResCentralSeeds{} seeds. Measured counts are means over seeds; the bound is
-calculated from the row's mean number of forged results.}
-\label{tab:forge}
-\footnotesize
-\setlength{\tabcolsep}{2pt}
-\resizebox{\linewidth}{!}{%
-\begin{tabular}{@{}rrrrrrr@{}}
-\toprule
-\input{generated/tab_forge}
-\end{tabular}}
-\end{table}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/forge.pdf}
+\caption{Forged answers per run and forged results per run (log scale) and deadlines met against audit probability
+$p$ for the four combinations of class-P owner share and forge probability. Lower forged counts are better; higher
+deadlines met is better. Forged counts cover all invocation classes. Runs use \VResCentralWorkers{} workers, holder
+budget \VResCentralBudget{}, middle load, \VRunWarmupHours{}~h warm-up and \VRunMeasuredHours{} measured hours,
+evaluation traces and calibrated fleet, over \VResCentralSeeds{} seeds.}
+\label{fig:forge}
+\end{figure}
 
 \subsection{What each part of provisioning contributes}
 \label{sec:res-ablation}

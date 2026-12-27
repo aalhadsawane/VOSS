@@ -36,8 +36,9 @@ reference machine's measured TPM steps; it supplies \VFleetNoTpmPct\% of simulat
 simulated owner is of class~S; the forged-results experiment gives a stated share of workers to class~P.
 
 \begin{table}[t]
-\caption{Calibrated machine classes. Memory is usable memory reported by the operating system. The first two rows
-are the disk classes of one machine; the third is a machine without a TPM, so its TPM steps are the first machine's.}
+\caption{Calibrated machine classes. Memory is usable memory reported by the operating system. Larger numbers mean
+more hardware capacity; this table describes the machines, not a ranking. The first two rows are the disk classes of
+one machine; the third is a machine without a TPM, so its TPM steps are the first machine's.}
 \label{tab:machines}
 \footnotesize
 \setlength{\tabcolsep}{3pt}
@@ -48,10 +49,11 @@ are the disk classes of one machine; the third is a machine without a TPM, so it
 \end{table}
 
 \begin{table}[t]
-\caption{Measured cost of each start-up step per calibrated machine class. TPM steps on a machine without a TPM are
-the first machine's measured values. Session establish sums the measured steps the model charges (boot to kernel,
-user space, TPM quote and verifier check); measured power-on includes an agent start-up interval not charged. Key
-release, TPM unseal and decryption are measured but not charged; the key-service check is charged.}
+\caption{Measured cost of each start-up step per calibrated machine class; lower times are faster. TPM steps on a
+machine without a TPM are the first machine's measured values. Session establish sums the measured steps the model
+charges (boot to kernel, user space, TPM quote and verifier check); measured power-on includes an agent start-up
+interval not charged. Key release, TPM unseal and decryption are measured but not charged; the key-service check is
+charged.}
 \label{tab:costs}
 \small
 \begin{tabular}{@{}P{52mm}rrr@{}}
@@ -62,8 +64,9 @@ release, TPM unseal and decryption are measured but not charged; the key-service
 
 \begin{table}[t]
 \caption{Hardware threads, physical cores, concurrency limit, memory and measured slowdown on each calibrated machine.
-Slowdown is the median ratio of execution time with $n$ concurrent sandboxes to time with one, with the range over
-functions in parentheses; the last row gives the functions measured at 2 and at the physical core count.}
+A higher concurrency limit is more capacity; higher slowdown is worse. Slowdown is the median ratio of execution
+time with $n$ concurrent sandboxes to time with one, with the range over functions in parentheses; the last row gives
+the functions measured at 2 and at the physical core count.}
 \label{tab:capacity}
 \small
 \begin{tabular}{@{}P{38mm}rr@{}}
@@ -106,7 +109,8 @@ measured costs and worker capacity; systems differ only in the named policy and 
 Table~\ref{tab:systems}.
 
 \begin{table}[t]
-\caption{Systems compared. Each runs under the same holder budget $K$, cost model and worker capacity.}
+\caption{Systems compared. Each runs under the same holder budget $K$, cost model and worker capacity; each row lists
+deviations from the published source and the table is not a ranking.}
 \label{tab:systems}
 \small
 \begin{tabular}{@{}P{26mm}P{43mm}P{60mm}@{}}
@@ -151,24 +155,22 @@ owners, one provisioning element at a time, and one constant or assumption at a 
 
 A load level multiplies every trace function's per-minute invocation count; 1.0 replays the trace as recorded, and the
 experiments use 2.2, 4.4 and 6.3 (low, middle and high). Load matters at the level of one function: its invocations can
-run only on its key holders. Table~\ref{tab:load} reports, for \voss{} at each load and holder budget, pool utilisation
-(time-averaged busy concurrency over capacity of attested workers) and per-function utilisation relative to its key
-holders, weighted by invocations. Pool utilisation ranges from \VResLoadPoolMin\% to \VResLoadPoolMax\%; median
+run only on its key holders. Figure~\ref{fig:load} reports, for \voss{} at each load and holder budget, pool utilisation (time-averaged busy
+concurrency over capacity of attested workers) and per-function utilisation relative to its key holders, weighted by
+invocations. Pool utilisation ranges from \VResLoadPoolMin\% to \VResLoadPoolMax\%; median
 per-function utilisation ranges from \VResLoadFnMedianMin\% to \VResLoadFnMedianMax\%. The summaries record the same
 value for the median and the 95th percentile of per-function utilisation, so the upper tail is not reported.
 
-\begin{table}[t]
-\caption{Pool and per-function utilisation of \voss{} by load and holder budget $K$; the function column is the
-invocation-weighted median relative to its key holders. The 95th percentile equals the median in these runs, so it is
-omitted. \VResCentralWorkers{} workers, \VRunWarmupHours{}~h warm-up, \VRunMeasuredHours{} measured hours,
-evaluation traces, calibrated fleet, seeds \VRunSeedLo--\VRunSeedHi; values are means over seeds.}
-\label{tab:load}
-\small
-\begin{tabular}{@{}lrrr@{}}
-\toprule
-\input{generated/tab_load}
-\end{tabular}
-\end{table}
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.94\linewidth]{figures/load.pdf}
+\caption{Pool utilisation (a) and median per-function utilisation relative to key holders (b) of \voss{} by load and
+holder budget $K$. Higher utilisation means less spare capacity: at $K=2$ and high load, the median function uses
+\VResLoadFnMedianHighTwo\% of its holders' capacity. Values are means over \VResCentralSeeds{} seeds at
+\VResCentralWorkers{} workers, \VRunWarmupHours{}~h warm-up and \VRunMeasuredHours{} measured hours, on the
+evaluation traces and calibrated fleet.}
+\label{fig:load}
+\end{figure}
 
 Each synchronous invocation has a deadline of five times its warm run time plus input transfer time and 50~ms;
 Section~\ref{sec:res-sens} varies this multiple between 2 and 10. The scheduler is told the deadline and estimates
