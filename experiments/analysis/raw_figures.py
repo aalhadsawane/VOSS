@@ -30,9 +30,9 @@ NAMES = {
     "hybrid_histogram": "Hybrid histogram",
     "on_demand": "On demand",
     "fixed_keepalive": "Fixed keep-alive",
-    "prereleased_keys": "Provisioned keys",
+    "prereleased_keys": "Keys on K workers",
     "eviction_aware": "Eviction-aware",
-    "kpa": "KPA",
+    "kpa": "Autoscaler",
     "greedy_dual": "Greedy-dual",
 }
 ORDER = [

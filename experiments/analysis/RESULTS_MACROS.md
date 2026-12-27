@@ -420,12 +420,12 @@ R07 sensitivity macros compare each one-at-a-time variant with VOSS (variant min
 | `\VResSensAllAboveZero` | 1 | Variants whose paired interval is above zero. |
 | `\VResSensExclCount` | 90 | Variants in ResSensExcl*: all variants except deadline_2, deadline_10, rotate_1h and rotate_24h. |
 | `\VResSensExclMin` | 66 | Lowest mean deadlines met (%) over the Excl variants. |
-| `\VResSensExclMinName` | Cert. 450 s, re-attest 300 s | Variant attaining ResSensExclMin. |
+| `\VResSensExclMinName` | certificate 450 s, re-attestation 300 s | Variant attaining ResSensExclMin. |
 | `\VResSensExclMinDiff` | -7.2 | Paired difference variant minus VOSS (pp) for ResSensExclMin. |
 | `\VResSensExclMinDiffLo` | -13 | Lower 95% bound for ResSensExclMinDiff. |
 | `\VResSensExclMinDiffHi` | -1.8 | Upper 95% bound for ResSensExclMinDiff. |
 | `\VResSensExclMax` | 77 | Highest mean deadlines met (%) over the Excl variants. |
-| `\VResSensExclMaxName` | View refresh 0.125 s | Variant attaining ResSensExclMax. |
+| `\VResSensExclMaxName` | worker view refresh 0.125 s | Variant attaining ResSensExclMax. |
 | `\VResSensExclMaxDiff` | 3.1 | Paired difference variant minus VOSS (pp) for ResSensExclMax. |
 | `\VResSensExclMaxDiffLo` | -1.9 | Lower 95% bound for ResSensExclMaxDiff. |
 | `\VResSensExclMaxDiffHi` | 8.4 | Upper 95% bound for ResSensExclMaxDiff. |

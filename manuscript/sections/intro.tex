@@ -35,28 +35,30 @@ the measurements; a verifier run by the provider checks the signature before the
 tenant. An owner who does not physically attack the machine can then do two things: switch the machine off, or drop
 or hold back its network messages while the machine stays attested and reachable. An owner who reads the machine's
 memory with physical equipment is outside what attestation covers; for such machines we bound the damage to results by
-running a sample of invocations a second time on another owner's machine and comparing
+running a sample of invocations a second time on a machine in another failure domain and comparing
 (Section~\ref{sec:trust}).
 
 Before a worker can run a tenant's function, three things must happen, and each takes time. The machine must boot the
 image and attest, which takes \VMachPowerOnLo--\VMachPowerOnHi{}~s from power-on until the verifier accepts the worker,
-across the calibrated machines (Section~\ref{sec:method}). The worker must obtain the function's key: code and sandbox
-snapshots are stored encrypted, so that the provider holds only ciphertext, and the tenant's key service releases the
-key to attested workers only. The worker must start a sandbox, which takes \VMachRestoreLo--\VMachRestoreHi{}~ms to
-load a snapshot and \VMachBootLo--\VMachBootHi{}~ms to boot a kernel on the same machines. A restore also reads the
-pages the function touches. All three are lost when the session ends. Each worker that holds a function's key is also
+across the calibrated machines (Section~\ref{sec:method}). The worker must obtain the function's key: code and snapshots of a
+sandbox's memory and processor state are stored encrypted, so that the provider holds only ciphertext, and the
+tenant's key service releases the key to attested workers only. The worker must start a sandbox: loading a snapshot takes
+\VMachRestoreLo--\VMachRestoreHi{}~ms and booting a kernel takes \VMachBootLo--\VMachBootHi{}~ms on the same machines.
+A restore also reads the pages the function touches; fetching code and initialisation add time (Section~\ref{sec:method}).
+All three are lost when the session ends. Each worker that holds a function's key is also
 one more machine from which a physical attack could extract it, so the tenant sets a \emph{holder budget}: the largest
 number of workers that may hold the key at one time. The workers that can serve a function are therefore a small set
 that the scheduler must choose in advance, from machines that differ in speed and that leave.
 
 \voss{}\footnote{\voss{} is a name; it is not an acronym in this paper.} is an architecture and a scheduler for this
 setting. The provider runs routers, one scheduler, the verifier and a registry of encrypted code; workers connect
-outward to them; the provider never holds a function key and never sees an invocation's input or result in clear.
+outward to them; the provider never holds a function key and never sees an invocation's input or result unencrypted.
 The scheduler has three parts. \emph{Provisioning} periodically chooses, for each function, the workers that hold its
-key, keep warm sandboxes and reserve capacity, within the holder budget. \emph{Request placement} chooses a worker for
+key, keep warm sandboxes (started and idle, ready to run) and reserve capacity, within the holder budget.
+\emph{Request placement} chooses a worker for
 each invocation by its probability of meeting the deadline. \emph{Failure handling} runs an invocation on a second
-worker when the first does not answer by the time its result was predicted, and stops assigning invocations to
-workers that keep failing. The contributions are:
+worker when the first does not answer by the time its result was predicted (a backup attempt), and stops assigning
+invocations to workers that keep failing. The contributions are:
 
 \begin{enumerate}
 \item \textbf{The architecture} (Sections~\ref{sec:trust} and~\ref{sec:design}): per-function keys released only to
@@ -65,26 +67,28 @@ workers that keep failing. The contributions are:
 \item \textbf{Provisioning for machines that differ and leave} (Section~\ref{sec:prov}). A run-time model predicts
   each function's execution time on each worker from measurements of that function, of the worker's machine class and
   of the worker. Provisioning chooses the key holders that maximise the expected rate of invocations served within
-  their deadline, over sampled scenarios of which workers leave. This objective is monotone submodular, so a greedy
-  choice reaches at least $1-1/e$ of the best expected rate for a function under its holder budget, and at least
-  $1/3$ across functions that share workers. To our knowledge no serverless scheduler models a per-function,
+  their deadline, over sampled scenarios of which workers leave. The objective is monotone submodular: adding a key holder never lowers the
+  expected rate, and each added holder adds less as the holder set grows. A greedy choice therefore reaches at least
+  $1-1/e$ (63\%) of the best expected rate for one function under its holder budget, and at least $1/3$ (a third)
+  when functions share workers. To our knowledge no serverless scheduler models a per-function,
   per-machine speed together with machine departures (Table~\ref{tab:gap}).
-\item \textbf{Failure handling for owners who drop or forge work} (Section~\ref{sec:fail}): timers set from each
-  attempt's predicted completion, backup attempts restricted to key holders of another owner, city and ISP, an
-  estimate of how often each worker drops work, and a sampled audit of results.
+\item \textbf{Failure handling for owners who drop results or forge them} (Section~\ref{sec:fail}): timers set from each
+  attempt's predicted completion, backup attempts restricted to key holders in a different failure domain (ASN and city), an
+  estimate of how often each worker drops work, and a sampled audit, which runs a random sample of invocations again on
+  another machine and compares the results.
 \item \textbf{An evaluation with measured costs and public traces} (Sections~\ref{sec:method}
-  and~\ref{sec:results}): start-up, attestation and execution times measured with the real image on \VMachCount{}
-  machines of \VMachProcClasses{} processor classes; request arrivals, machine availability and home network links
+  and~\ref{sec:results}): start-up, attestation and execution times measured with the software stack that the
+  image runs on \VMachCount{} machines of \VMachProcClasses{} processor classes; request arrivals, machine availability and home network links
   from public datasets; every compared policy under the same holder budget; development and evaluation traces kept apart.
 \end{enumerate}
 
-In the evaluation, at the same limit on key holders, \voss{} met \VResMainOverallVoss\% of deadlines and the best
-baseline, \VResMainOverallBestName, met \VResMainOverallBest\%. No policy met 95\% of deadlines in any tested
+In the evaluation, averaged over the tested load levels and holder budgets with equal limits on key holders, \voss{} met
+\VResMainOverallVoss\% of deadlines and the best baseline, \VResMainOverallBestName, met \VResMainOverallBest\%. No policy met 95\% of deadlines in any tested
 combination of request load and holder budget, and the 95\% interval of the difference between \voss{} and the best
 baseline lay below zero in \VResMainSigLossCells{} of the \VResMainCells{} combinations. When owners returned forged
-results, running a sample of invocations again reduced forged results. When owners dropped or delayed results, a
-fixed timeout met more deadlines than \voss{}: \VResDropFixedTimeoutTen\% against \VResDropVossTen\% at the middle
-share of dropping owners.
+results, running a sample of invocations again reduced forged results. A fixed timeout met more deadlines than \voss{} at every share of owners that drop or delay results, including 0\%:
+\VResDropFixedTimeoutZero\% against \VResDropVossZero\% at 0\%, and \VResDropFixedTimeoutTen\% against
+\VResDropVossTen\% at 10\%.
 
-The scheduler, the worker image and the cost measurements are real code and real measurements; the network, the
-sessions and the scale are simulated, and Section~\ref{sec:method} states what is modelled.
+The scheduler and the compared policies are real code, and we measure worker costs on real machines; the network,
+the sessions, the trust protocols and the scale are simulated, and Section~\ref{sec:method} states what is modelled.

@@ -60,6 +60,7 @@ def values(out: dict[str, float | int | str]) -> None:
     out["FleetSurveyHosts"] = int(m["hosts"])
     out["FleetUnrepresentedPct"] = round(100 * m["unrepresented"])
     out["FleetNonXPct"] = round(100 * m["non_x86"])
+    out["FleetNoTpmPct"] = round(100 * m["classes"]["node04-i7-4790s-8g-hdd_hdd"]["weight"], 1)
 
 
 LABELS = {

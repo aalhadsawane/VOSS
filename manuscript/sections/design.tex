@@ -47,8 +47,8 @@ the function, and the number of sandboxes each keeps warm. Two properties of vol
 
 \paragraph{Machines differ per function, and history predicts.}
 On one machine, the execution time of a function at a given input size repeats closely: over
-\VMachCovPairs{} (function, input size) pairs measured 30 times each, the median coefficient of variation is
-\VMachCovMedianPct\%, and it is below 10\% for \VMachCovUnderTenPct\% of the pairs. The exceptions are functions
+\VMachCovPairs{} (function, input size) pairs measured 30 times each, the median spread, the standard deviation
+divided by the mean, is \VMachCovMedianPct\%, and it is below 10\% for \VMachCovUnderTenPct\% of the pairs. The exceptions are functions
 dominated by short file writes, up to \VMachCovMaxPct\% for the smallest uploads. Earlier runs of a function on a machine
 therefore predict later ones, with a spread that the model must carry. Across machines, one speed number per machine
 does not suffice. A machine with a fourth-generation desktop processor takes \VMachRatioLo{} times as long as the
@@ -59,18 +59,20 @@ slowdown of a machine depends on the function. The fleet has \VMachCount{} machi
 classes (Section~\ref{sec:method}).
 
 \paragraph{Run-time model.}
-For function $f$ with input size $x$ on worker $j$ of machine class $m(j)$, the execution time $T_{fj}$ follows
+For function $f$ with input size $x$ on worker $j$ of machine class $m(j)$, with co-run load $l$ (the share of the
+worker's concurrency units that are busy or queued when the invocation starts), the execution time $T_{fj}$ follows
 \begin{equation}
-\log T_{fj}(x) = \alpha_f + \beta_f \log\frac{x}{x_f} + \gamma_{f,m(j)} + \delta_j + \varepsilon,
+\log T_{fj}(x, l) = \alpha_f + \beta_f \log\frac{x}{x_f} + b_f l + \gamma_{f,m(j)} + \delta_j + \varepsilon,
 \qquad \varepsilon \sim \mathcal{N}(0, \sigma_f^2).
 \label{eq:runtime}
 \end{equation}
-$\alpha_f$ is the function's log execution time at its reference input size $x_f$ on the reference machine class, and
-$\beta_f$ its size exponent. $\gamma_{f,m}$ is the effect of machine class $m$ on function $f$. $\delta_j$ is the
-effect of worker $j$ on every function, which captures the machine's cooling, firmware settings and wear. The
-scheduler holds a Gaussian posterior over the four terms and updates it from the execution time in every receipt,
-with exponential forgetting; the prediction for $T_{fj}$ is log-normal. The prior for $\gamma_{f,m}$ is the measured
-ratio of $f$'s execution time on class $m$ to the reference class when the provider has measured $f$ on that class.
+$\alpha_f$ is the function's log execution time at its reference input size $x_f$ on the reference machine class,
+$\beta_f$ its size exponent and $b_f$ its load coefficient. $\gamma_{f,m}$ is the effect of machine class $m$ on
+function $f$. $\delta_j$ is a residual offset for worker $j$ shared by all functions on it. The scheduler keeps a
+Gaussian estimate over $(\alpha_f, \beta_f, b_f)$, updates it from the execution time in every receipt, and gives
+recent runs more weight; $\gamma_{f,m}$ and $\delta_j$ are separate shrunken estimates updated from the residuals.
+The prediction for $T_{fj}$ is log-normal. The initial estimate for $\gamma_{f,m}$ is zero, or a measured ratio of
+$f$'s execution time on class $m$ to the reference class where the provider supplies one.
 Table~\ref{tab:cases} lists what the scheduler uses when history is missing. The model answers the question that a
 platform of dissimilar machines poses: what a run of $f$ on one worker says about $f$ on a worker where it has never
 run.
@@ -83,36 +85,35 @@ run.
 \toprule
 History & Prediction uses & Uncertainty \\
 \midrule
-$f$ has run on $j$ & posterior of all terms & smallest \\
-$f$ has run on other workers of class $m(j)$ & $\alpha_f,\beta_f,\gamma_{f,m(j)}$ from those runs; $\delta_j$ from $j$'s
-  runs of other functions & adds the prior variance of $\delta_j$ if $j$ is new \\
-$f$ has never run on class $m(j)$ & $\gamma_{f,m(j)}$ from its prior: the measured class ratio, or the mean ratio of
-  the class & adds the prior variance of $\gamma$ \\
-$f$ has never run & $\alpha_f,\beta_f$ from the population of functions & widest \\
+$f$ has run on $j$ & posterior of $\alpha_f,\beta_f,b_f$; $\gamma_{f,m(j)}$ and $\delta_j$ from the residuals & smallest \\
+$f$ has run on other workers of class $m(j)$ & $\alpha_f,\beta_f,b_f$ and $\gamma_{f,m(j)}$ from those runs; $\delta_j$ from $j$'s
+  runs of other functions & adds the initial uncertainty of $\delta_j$ if $j$ is new \\
+$f$ has never run on class $m(j)$ & $\gamma_{f,m(j)}$ from its initial estimate (zero or a measured class ratio), updated from runs on the class & adds the initial uncertainty of $\gamma$ \\
+$f$ has never run & $\alpha_f,\beta_f$ from the population of functions; $b_f$ from zero & widest \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \paragraph{Deadline probability.}
-An invocation of $f$ placed on worker $j$ meets its deadline $d_f$ if the wait for a free core $W_j$, the sandbox
-start $U_{fj}$ from the state the function is in on $j$, the transfer of input and result over $j$'s link $N_j$, and
-the execution fit:
+Provisioning uses a reduced deadline probability: an invocation of $f$ on worker $j$ meets its deadline $d_f$ if
+the execution at zero co-run load fits after a fixed dispatch delay $\delta_0$:
 \begin{equation}
-\pi_{fj} = \Pr\left( W_j + U_{fj} + N_j + T_{fj} \le d_f \right).
+\pi_{fj} = \Pr\left( T_{fj} \le d_f - \delta_0 \right).
 \label{eq:pi}
 \end{equation}
-The scheduler evaluates~\eqref{eq:pi} with the log-normal prediction of $T_{fj}$ and the other three terms at their
-predicted values. A slow worker on a slow link is thereby not excluded from a function with a generous deadline, and a
-fast worker is not assumed sufficient for a tight one.
+The scheduler evaluates~\eqref{eq:pi} from the log-normal prediction of $T_{fj}$ at zero load. Wait, start-up and
+transfer are not part of~\eqref{eq:pi}; placement uses all four terms (Section~\ref{sec:place}), and the swap rule
+below charges the preparation time of a new holder. A slow worker on a slow link is thereby not excluded from a
+function with a generous deadline by this term alone.
 
 \paragraph{Reliability.}
-The probability that worker $j$ serves through the provisioning horizon $H$ is
-$r_j = S(H \mid \mathit{age}_j)\,(1-p_j)$. $S$ is the survival function of sessions, a Weibull distribution fitted
+The probability that worker $j$ serves for the next $H$ seconds is
+$r_j = S(H \mid \mathit{age}_j)\,(1-p_j)$. $S$ is the probability that a session lasts $H$ more seconds, from a Weibull distribution fitted
 to observed session lengths including sessions still running, with a factor for the hour of the day; it is evaluated
 conditional on the session's current age, because a session that has lasted long is likely to last longer when the
 fitted shape is below one. $p_j$ is the estimated probability that $j$ drops an invocation it accepted
-(Section~\ref{sec:fail}). Failure scenarios model independent session ends from this survival model; correlated
-failures of one owner, city or ISP are not modelled.
+(Section~\ref{sec:fail}). Failure scenarios model independent session ends from this session-length model; owner
+identity is not modelled, and correlated failures beyond a shared failure domain (ASN and city) are not modelled.
 
 \paragraph{Objective.}
 One reserved core on worker $j$ is worth $v_{fj} = (t_f / \mathrm{E}[T_{fj}])\,\pi_{fj}$ reference servers to
@@ -125,8 +126,8 @@ served within their deadline is
 R_f(S,\omega) = \lambda_f \left[ 1 - B\!\left(X_f(S,\omega),\, \lambda_f t_f\right) \right],
 \label{eq:rate}
 \end{equation}
-where $\lambda_f$ is $f$'s request rate and $B(c,a)$ is the Erlang loss probability of $c$ servers offered load $a$,
-extended to real $c$~\cite{jagers1986erlang}. Provisioning chooses holder sets $S_f$ and reservations $u_{fj}$ to
+where $\lambda_f$ is $f$'s request rate and $B(c,a)$ is the Erlang loss probability, the probability that all $c$
+servers are busy when load $a$ is offered, extended to real $c$~\cite{jagers1986erlang}. Provisioning chooses holder sets $S_f$ and reservations $u_{fj}$ to
 solve
 \begin{equation}
 \begin{aligned}
@@ -142,7 +143,8 @@ expected on-time rate $\sum_f \mathrm{E}_\omega[R_f(S_f,\omega)]$.
 
 \begin{proposition}
 \label{prop:submodular}
-For fixed reservations, $F_f(S) = \mathrm{E}_\omega[R_f(S,\omega)]$ is monotone and submodular in the holder set $S$.
+For fixed reservations, $F_f(S) = \mathrm{E}_\omega[R_f(S,\omega)]$, as a function of the holder set $S$, is
+monotone (adding a holder never lowers the rate) and submodular (each added holder adds less as the set grows).
 \end{proposition}
 \begin{proof}
 Fix $\omega$. $X_f(S,\omega)$ is a sum of non-negative weights over the members of $S$, and $c \mapsto 1 - B(c,a)$ is
@@ -162,14 +164,14 @@ Across functions that share workers, with one reserved core per chosen (function
 over pairs yields at least $1/3$ of the largest expected on-time rate under the model.
 \end{proposition}
 \begin{proof}
-The feasible sets of pairs are the intersection of two partition matroids: at most $K_f$ pairs per function and at
-most $c_j$ pairs per worker, $c_j$ being the worker's concurrency limit. $F$ is a sum of the monotone submodular
-functions of Proposition~\ref{prop:submodular} over disjoint ground sets. Greedy selection over the intersection of
-two matroids yields at least $1/3$ of the optimum~\cite{fisher1978}.
+The feasible sets of pairs obey two quota constraints: at most $K_f$ pairs per function and at most $c_j$
+pairs per worker, $c_j$ being the worker's concurrency limit. $F$ is a sum of the monotone submodular functions of
+Proposition~\ref{prop:submodular} over disjoint sets of pairs. Greedy selection under these two constraints yields at
+least $1/3$ of the optimum~\cite{fisher1978}.
 \end{proof}
 
-Both guarantees are statements about the model objective. Whether the model ranks holder sets as the platform
-experiences them is an empirical question, which Section~\ref{sec:results} addresses. With $M$ sampled scenarios the
+Both guarantees are statements about the model objective. Section~\ref{sec:results} measures the deadlines met by the
+scheduler that uses this model. With $M$ sampled scenarios the
 guarantees hold for the sample average, which converges to the expectation as $M$
 grows~\cite{kleywegt2002saa}.
 
@@ -197,9 +199,9 @@ grows~\cite{kleywegt2002saa}.
 \end{algorithmic}
 \end{algorithm}
 
-Algorithm~\ref{alg:prov} is this greedy selection. Line~5 evaluates gains lazily: by submodularity a gain computed
-earlier is an upper bound on the current one, so only the pair at the top of a priority queue is
-re-evaluated~\cite{minoux1978}. The second loop is greedy over one partition matroid.
+Algorithm~\ref{alg:prov} is this greedy selection. Line~5 does not recompute every gain: because each added holder adds less as the set grows, a
+gain computed earlier is an upper bound on its current value, so only the pair at the top of a priority queue is
+re-evaluated~\cite{minoux1978}. The second loop is greedy under one quota constraint per worker.
 
 \paragraph{Changing holders.} A new holder costs a key release, a code fetch and a sandbox start, and the old holder
 keeps its place in the budget until its certificate expires. Line~\ref{ln:swap} therefore changes holders only when
@@ -213,12 +215,13 @@ F(I) - \sum_{(f,j) \in I,\ j \notin S^{\mathrm{now}}_f} g_{fj}\,\frac{\tau_{fj}}
 \label{eq:swap}
 \end{equation}
 in which case it takes $G$. The kept result has $F \ge (1 - \max_{fj} \tau_{fj}/H)\,F(G)$, so
-Corollary~\ref{cor:greedy} and Proposition~\ref{prop:shared} hold for it with that factor. The rule adds no constant.
+Corollary~\ref{cor:greedy} and Proposition~\ref{prop:shared} hold for it with that factor. The swap rule has no tuned parameter.
 A worker whose session certificate expires inside the horizon is not eligible.
 
-\paragraph{Sandbox reuse.} A function on a worker is in one of three states: a warm sandbox, a snapshot on the
-worker's disk, or neither; its start-up time $U_{fj}$ in~\eqref{eq:pi} is that of the state it is in (resume a warm
-sandbox, restore the snapshot, or boot a sandbox and initialise the function). Line~\ref{ln:warm} keeps warm, on each
+\paragraph{Sandbox reuse.} A function on a worker is in one of the four states of Section~\ref{sec:bg-start}: a warm sandbox, a snapshot on
+the worker's disk, its code on disk, or nothing; its start-up time $U_{fj}$ in~\eqref{eq:pi} is that of the state it
+is in (resume a warm sandbox, restore the snapshot, fetch code if needed and boot a sandbox, or boot a sandbox and
+initialise the function). Line~\ref{ln:warm} keeps warm, on each
 holder $j$ of $f$,
 \begin{equation}
 w_{fj} = \min\!\left(u_{fj},\; w_{\max},\; \left\lfloor \frac{m_j - m_0 - \sum_{f' \prec f} w_{f'j}\,m_{f'}}{m_f}
@@ -226,17 +229,18 @@ w_{fj} = \min\!\left(u_{fj},\; w_{\max},\; \left\lfloor \frac{m_j - m_0 - \sum_{
 \label{eq:warm}
 \end{equation}
 where functions are taken in decreasing order of request rate ($f' \prec f$: taken before $f$), $m_j$ is the worker's
-memory, $m_0$ the memory the worker keeps for itself and $m_f$ the memory of one sandbox of $f$. Each holder also
+memory, $m_0$ the memory the image keeps for itself (512~MB in the reported runs), $m_f$ the memory of one sandbox of $f$, and $w_{\max}$ the
+largest number of warm sandboxes of one function on one worker (Table~\ref{tab:constants}). Each holder also
 stores a snapshot of $f$ if its disk has room, so that a lost warm sandbox restores instead of booting. A warm sandbox
-serves later invocations of $f$ on that worker without a start-up. Equation~\eqref{eq:warm} is a greedy rule for a knapsack on each worker's memory; we claim no bound for it.
+serves later invocations of $f$ on that worker without a start-up. Equation~\eqref{eq:warm} is a greedy rule for a knapsack on each worker's memory; it has no approximation guarantee.
 
 \subsection{Request placement}
 \label{sec:place}
 
 For each invocation $i$ of $f$ the scheduler evaluates every key holder $j$ of the function with the current state
 of that worker: the invocations queued on it, the state the function is in on it, and the input's size. The predicted
-completion $C_{ij} = W_j + U_{fj} + N_j + T_{fj}$ is a shifted log-normal matched to the mean and variance of its
-parts, and with $q_j = 1 - r'_j(1-p_j)$ the probability that $j$ fails during the attempt ($r'_j$ its probability of
+completion $C_{ij} = W_j + U_{fj} + N_j + T_{fj}$ is a log-normal distribution shifted by a constant, matched to the
+mean and variance of its parts, and with $q_j = 1 - r'_j(1-p_j)$ the probability that $j$ fails during the attempt ($r'_j$ its probability of
 serving until the attempt ends), the probability of a miss is
 \begin{equation}
 P^{\mathrm{miss}}_{ij} = q_j + (1 - q_j)\,\Pr\!\left(C_{ij} > b_i\right),
@@ -249,7 +253,7 @@ $\mathrm{E}[C_{ij}]$:
 j^\star(i) = \operatorname{lexmin}_{j \in S_f}\; \left(P^{\mathrm{miss}}_{ij},\ \mathrm{E}[C_{ij}]\right).
 \label{eq:place}
 \end{equation}
-The order has no weight between the two. Synchronous invocations are placed as they
+Miss probability is primary; expected completion breaks ties. Synchronous invocations are placed as they
 arrive; invocations without a waiting client are placed in batches, after the synchronous ones and with the tightest
 remaining time first, and each placement in a batch adds its share of the worker's service capacity to the worker's expected
 completion before the next is placed. The time the scheduler itself takes is part of $W_j$.
@@ -273,8 +277,8 @@ time for a second attempt.
 
 \paragraph{Backup attempts.}
 When the timer expires and the function may run twice, the scheduler starts a \emph{backup attempt}: the invocation
-also runs on a second key holder, and the first result to arrive is used. The second holder $j'$ has a different
-owner, city and ISP from the first, so that one home network or one owner cannot fail both, and its expected
+also runs on a second key holder, and the first result to arrive is used. The second holder $j'$ is in a different
+failure domain (ASN and city) from the first, so that one home network cannot fail both, and its expected
 completion must fit the remaining time, $\mathrm{E}[C_{ij'}] \le b_i$. If no holder satisfies this,
 the client is told at once that the invocation failed. An invocation runs at most three times; a backup is chosen
 by~\eqref{eq:place} with the failed worker excluded.
@@ -286,17 +290,19 @@ worker that answers is slow: the scheduler checks the attempt again after
 $\max\!\left(t_{\mathrm{exp}} - t,\; t_{\mathrm{dl}} - t,\; \theta\right)$, where $t$ is the current time,
 $t_{\mathrm{dl}}$ the deadline and $\theta$ the probe timeout, so that a late attempt is not probed once per
 round-trip time. A worker that does not answer within $\theta$, or that reports the invocation finished while no result
-arrived, has dropped work. Each such outcome $x_n = 1$, and each attempt that returns a result $x_n = 0$, updates the
-estimate $p_j$ of Section~\ref{sec:prov} and a change-point statistic~\cite{page1954cusum}:
+arrived, has dropped work. Each such outcome sets $x_n = 1$, and each attempt that returns a result sets $x_n = 0$.
+Both update the estimate $p_j$ of Section~\ref{sec:prov} and a running test statistic that rises when the drop rate
+increases~\cite{page1954cusum}:
 \begin{equation}
 p_j = \frac{a_0 + \sum_n x_n}{a_0 + b_0 + n}, \qquad
 Z_n = \max\!\left(0,\; Z_{n-1} + x_n - k\right).
 \label{eq:drop}
 \end{equation}
-When $Z_n > h$ the worker has started dropping work: $p_j$ restarts from a pessimistic prior, so that a worker that
-alternates between serving and dropping does not keep the estimate of its good period. The prior $(a_0, b_0)$, the
-pessimistic prior, the drift $k$ and the attempt limit are class-S keys, and Section~\ref{sec:res-sens} reports the
-sensitivity of each. Table~\ref{tab:constants} lists their values. When the test fires, or after consecutive failures, the scheduler
+When $Z_n > h$ the scheduler marks the worker as dropping work and restarts $p_j$ from a pessimistic starting estimate,
+so that a worker that alternates between serving and dropping does not keep the estimate of its good period. The
+starting estimate $(a_0, b_0)$, the pessimistic starting estimate, the drift $k$ and the attempt limit are constants of
+the design; Section~\ref{sec:res-sens} varies
+each one. Table~\ref{tab:constants} lists their values. When the test fires, or after consecutive failures, the scheduler
 stops assigning invocations to the worker for a period and tells it to drop its keys, which frees its places in the
 holder budgets. Heartbeats are used only to learn that a worker is gone; they are never evidence that it works.
 

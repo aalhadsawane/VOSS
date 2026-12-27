@@ -24,14 +24,13 @@ the evaluation traces and the calibrated fleet.}
 \section{Deadlines met over pool size, load and notice share}
 \label{sec:app-r03}
 
-Table~\ref{tab:r03} reports every valid combination of three pool sizes, three load levels, two shares of sessions
-that end with a notice and eight policies. The committed summary also has rows for the reference trusted-host
-policy; those rows record no deadlines met and all invocations censored, so they are excluded.
+Table~\ref{tab:r03} reports every combination of three pool sizes, three load levels, two shares of sessions that
+end with a notice and eight policies. A reference policy that assumes always-on, already-attested machines recorded
+no deadlines met in these runs, so it is omitted.
 
 \begin{table}[t]
 \caption{Deadlines met (\%) by pool size, load, notice share and policy. Values are averages over
-\VResCentralSeeds{} seeds. Trusted-host rows are excluded because they record no deadlines met and all invocations
-censored.}
+\VResCentralSeeds{} seeds.}
 \label{tab:r03}
 \scriptsize
 \setlength{\tabcolsep}{2pt}
@@ -64,9 +63,8 @@ more deadlines than VOSS; brackets give 95\% intervals. Rows are ordered by diff
 \label{sec:repro}
 
 The code and specifications are at \url{https://github.com/aalhadsawane/VOSS}, at tag \texttt{v2-freeze}
-(commit \texttt{aecc6b76d32c8befa7ec6cbdb16dda5114bc2264}). Every experiment is defined by a specification file and
-started by a request file; the runs execute on hosted runners. The released results contain a summary table and a
-hash of every run's logs, and a raw-log sample of one run from every hundredth shard. Running a specification again
-with that code revision reproduces the hashes. The public datasets are fetched by scripts that record the source,
-the retrieval time and the checksum of each input and derived file. The calibration measurements of each machine
-are committed with the machine's specification and the versions of every tool used.
+(commit \texttt{aecc6b76d32c8befa7ec6cbdb16dda5114bc2264}). Each experiment is defined by a configuration file; the
+same configuration and seed reproduce the same logs. The released results contain a summary table, a hash of every
+run's logs and a sample of the raw logs. The public datasets are fetched by scripts that record the source, the
+retrieval time and the checksum of each input and derived file. The calibration measurements of each machine are
+committed with the machine's specification and the versions of every tool used.

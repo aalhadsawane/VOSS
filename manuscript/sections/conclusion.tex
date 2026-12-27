@@ -8,12 +8,12 @@ function's key to them, and the tenant bounds how many workers hold it. Within t
 key holders that maximise the expected rate of invocations served on time, using a prediction of each function's
 execution time on each machine and of each machine's probability of staying; the choice is within a constant factor
 of the best under the model. Invocations are placed by their probability of meeting the deadline, and run a second
-time on another owner's machine when the first does not answer when predicted.
+time on another machine in a different failure domain when the first does not answer when predicted.
 
-In the evaluation, \voss{} met \VResMainOverallVoss\% of deadlines at the same limit on key holders, against
+In the evaluation, across the tested load levels and holder budgets, \voss{} met \VResMainOverallVoss\% of deadlines, against
 \VResMainOverallBest\% for \VResMainOverallBestName, and no policy met 95\% of deadlines in any tested combination of
-pool size, load and holder budget. When owners dropped or delayed results, a fixed timeout met more deadlines than
-\voss{}; \voss{} met more than consecutive ejection. The sampled audit reduced forged results without a measurable
+pool size, load and holder budget. A fixed timeout met more deadlines than \voss{} at every share of owners that drop or delay
+results, including 0\%; \voss{} met more than consecutive ejection. The sampled audit reduced forged results without a measurable
 change in deadlines met. One scheduler places \VDecCapLargeLo--\VDecCapLargeHi{} invocations per second with
 \VDecPoolLarge{} workers, which sets the size of pool it can serve. The evaluation uses a simulator calibrated on
 \VMachCount{} machines; placement, session churn and pool behaviour were not validated against a deployment.

@@ -20,7 +20,7 @@ Hybrid histogram~\cite{shahrad2020wild}, FaaSCache~\cite{fuerst2021faascache} & 
 Paragon, Quasar~\cite{delimitrou2013paragon,delimitrou2014quasar}; Gavel~\cite{narayanan2020gavel} &
   per application and machine type & --- & quality targets & --- \\
 Harvested resources~\cite{zhang2021harvest} & varying cores & eviction notice & --- & --- \\
-\voss{} & per function, machine class and worker & per worker; no domain correlation &
+\voss{} & per function, machine class and worker & per worker; no correlated failures beyond a failure domain &
   probability of meeting it & budget per function \\
 \bottomrule
 \end{tabular}
@@ -39,14 +39,19 @@ snapshots as a mechanism.
 machine type and under interference, and assign them accordingly~\cite{delimitrou2013paragon,delimitrou2014quasar};
 Gavel makes scheduling policies for accelerators aware of per-job throughput on each
 type~\cite{narayanan2020gavel}. These systems schedule long-running services and jobs on machines that stay. Our
-run-time model has the same aim for functions that run for milliseconds, adds a per-worker term because volunteer
-machines of one model differ, and feeds a choice that also weighs whether each machine will still be there.
+run-time model has the same aim for functions that run for milliseconds, adds a per-worker offset and a co-run load term,
+and feeds a choice that also weighs whether each machine will still be there.
 
 \paragraph{Capacity that can be taken away.} Zhang et al.\ run serverless functions on harvested virtual machines
 that the provider can evict, with a load balancer that packs each function onto a small set of machines and stops sending work to a machine
 warned of eviction~\cite{zhang2021harvest}. The machines belong to
 the provider, are trusted, and announce evictions. Volunteer machines belong to others, leave without notice, and
 must hold a key before they can serve.
+
+\paragraph{Edge serverless and spot capacity.} Edge serverless platforms place functions on shared edge devices
+close to users~\cite{rausch2021edge}. Spot instances sell spare provider capacity at a lower price and can be
+reclaimed with a notice. In both cases the provider owns the machine and sets the recall rule; volunteer machines
+belong to others, leave without notice, and must hold a key before they can serve.
 
 \paragraph{Volunteer computing.} BOINC~\cite{anderson2004boinc} and SETI@home~\cite{anderson2002seti} run batch
 computations on volunteered machines and establish correctness by running each task on several machines and
@@ -58,19 +63,19 @@ replication of every task by attestation, and re-execute only a sample.
 operator of the machine~\cite{costan2016sgx,amd2020snp,arnautov2016scone}; recent work reduces their start-up cost for
 serverless workloads~\cite{holmes2024severifast,segarra2024sesame,wallet2025} and measures their
 overheads~\cite{misono2025cvm,li2023bifrost}. These systems target server processors in datacenters. Consumer
-machines mostly lack such hardware, and have a TPM instead; we build on measured boot of the whole machine, which is
-why a session excludes the owner's own use.
+machines mostly lack such hardware, and have a TPM instead; we build on measured boot, in which the TPM records the
+hash of each boot stage, which is why a session excludes the owner's own use.
 
 \paragraph{Attestation on consumer machines.} Keylime attests machines with TPMs at boot and
 continuously~\cite{schear2016keylime}, following the roles of the remote attestation
 architecture~\cite{rfc9334}. Firmware TPMs have been broken with physical access~\cite{jacob2023faultpm}, which is
 the reason for our class~P and the sampled audit.
 
-\paragraph{Detecting failures from request outcomes.} Failure detectors based on heartbeats, including accrual
-detectors~\cite{hayashibara2004phi}, observe whether a process is reachable. Studies of production incidents show
+\paragraph{Detecting failures from request outcomes.} Failure detectors based on heartbeats observe whether a process is
+reachable; accrual detectors turn missed heartbeats into a suspicion level~\cite{hayashibara2004phi}. Studies of production incidents show
 that components often stay reachable while they stop doing their work~\cite{huang2017gray}. Proxies such as Envoy
 remove a server after consecutive failed requests~\cite{envoyoutlier}, and sending a second request after a
 latency percentile reduces tail latency when servers are slow~\cite{dean2013tail}. Our failure handling differs in
 three ways: the timer comes from a per-attempt prediction, not from a fixed value or a latency history; the second
-attempt is restricted to key holders in another failure domain; and the outcome of every attempt updates a per-worker
-estimate that provisioning uses.
+attempt is restricted to key holders in another failure domain (ASN and city); and the outcome of every attempt updates a
+per-worker estimate that provisioning uses.
