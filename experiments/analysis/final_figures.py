@@ -276,6 +276,19 @@ def load_figure() -> bytes:
         return _save_pdf(fig)
 
 
+def _style_axes(ax: Axes, title: str, *, log_y: bool = False) -> None:
+    """Apply the shared three-panel style for the forge figure."""
+    ax.set_title(title)
+    ax.set_xlabel("Audit probability $p$ (%)")
+    ax.set_xticks([0, 1, 5], ["0", "1", "5"])
+    ax.grid(axis="y", color="#dddddd", linewidth=0.6)
+    ax.set_axisbelow(True)
+    for spine in ("top", "right"):
+        ax.spines[spine].set_visible(False)
+    if log_y:
+        ax.set_yscale("log")
+
+
 def forge_figure() -> bytes:
     """R05 forged counts and deadlines met against audit probability for four owner settings."""
     df = pd.read_parquet(REPO_ROOT / "results" / "R05" / "summary.parquet")
@@ -308,25 +321,31 @@ def forge_figure() -> bytes:
                     markersize=3.5,
                     label=label,
                 )
-        for ax, title in zip(
-            axes,
-            ("Forged answers per run (log)", "Forged results per run (log)", "Deadlines met (%)"),
-            strict=True,
-        ):
-            ax.set_title(title)
-            ax.set_xlabel("Audit probability $p$ (%)")
-            ax.set_xticks([0, 1, 5], ["0", "1", "5"])
-            ax.grid(axis="y", color="#dddddd", linewidth=0.6)
-            ax.set_axisbelow(True)
-            for spine in ("top", "right"):
-                ax.spines[spine].set_visible(False)
-        axes[0].set_yscale("log")
-        axes[1].set_yscale("log")
+        titles = ("Forged answers per run (log)", "Forged results per run (log)", "Deadlines met (%)")
+        for idx, (ax, title) in enumerate(zip(axes, titles, strict=True)):
+            _style_axes(ax, title, log_y=idx < 2)
         axes[2].set_ylim(40, 90)
         handles, labels = axes[0].get_legend_handles_labels()
         fig.legend(handles, labels, loc="lower center", ncol=2, frameon=False, bbox_to_anchor=(0.5, 0.0))
         fig.tight_layout(rect=(0, 0.12, 1, 1))
         return _save_pdf(fig)
+
+
+def _sensitivity_summary(ax: Axes, variants: list[Any]) -> None:
+    """Add the extreme-change summary box to the sensitivity figure."""
+    neg, pos = variants[:4], variants[-3:]
+    lines = ["Largest negative changes:"] + [f"  {s.description} ({s.diff_pp:+.1f} pp)" for s in neg]
+    lines += ["Largest positive change:"] + [f"  {s.description} ({s.diff_pp:+.1f} pp)" for s in pos]
+    ax.text(
+        0.015,
+        0.97,
+        "\n".join(lines),
+        transform=ax.transAxes,
+        ha="left",
+        va="top",
+        fontsize=6.0,
+        bbox={"facecolor": "white", "edgecolor": "#cccccc", "boxstyle": "round,pad=0.3", "alpha": 0.95},
+    )
 
 
 def sensitivity_figure() -> bytes:
@@ -362,20 +381,7 @@ def sensitivity_figure() -> bytes:
         ax.set_axisbelow(True)
         for spine in ("top", "right", "left"):
             ax.spines[spine].set_visible(False)
-        neg = variants[:4]
-        pos = variants[-3:]
-        lines = ["Largest negative changes:"] + [f"  {s.description} ({s.diff_pp:+.1f} pp)" for s in neg]
-        lines += ["Largest positive change:"] + [f"  {s.description} ({s.diff_pp:+.1f} pp)" for s in pos]
-        ax.text(
-            0.015,
-            0.97,
-            "\n".join(lines),
-            transform=ax.transAxes,
-            ha="left",
-            va="top",
-            fontsize=6.0,
-            bbox={"facecolor": "white", "edgecolor": "#cccccc", "boxstyle": "round,pad=0.3", "alpha": 0.95},
-        )
+        _sensitivity_summary(ax, variants)
         ax.set_xlim(min(lo) - 4, max(hi) + 7)
         fig.tight_layout()
         return _save_pdf(fig)
