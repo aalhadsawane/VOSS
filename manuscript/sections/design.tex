@@ -1,18 +1,17 @@
-% Outline (WRITING_SPEC.md §3 rows 4 and 4a; plan §11.9). 4.1 components and the path of one invocation, numbered to
-% the figure; 4.2 provisioning: measurements that motivate the model, run-time model (four cases), deadline
-% probability, reliability, objective, Propositions 1-2, Algorithm 1; 4.3 request placement (Algorithm 2);
-% 4.4 failure handling; constants table. No sentence about experiments or how the system is evaluated.
-\section{Architecture and Scheduler}
+% Outline (WRITING_SPEC.md §3 rows 4 and 4a). Components and path; provisioning (run-time model, deadline
+% probability, reliability, objective, greedy guarantees, algorithm); request placement; failure handling; constants.
+% No sentence about the simulator or experiments.
+\section{The \voss{} System}
 \label{sec:design}
 
-\subsection{Components and the path of one invocation}
+\subsection{Components and the path of an invocation}
 \label{sec:arch}
 
-Figure~\ref{fig:arch} shows the components. The provider runs four services. \emph{Routers} at several sites are the
-public entry point. One \emph{scheduler} makes every provisioning and placement decision. The \emph{verifier} checks
-quotes and issues session certificates. The \emph{registry} stores each function's code and file system as
-ciphertext. Each tenant runs a \emph{key service}. A \emph{worker} is a volunteer machine running the image; it
-opens every connection outward, so it needs no reachable address behind a home router.
+Figure~\ref{fig:arch} shows the components. The provider runs four services: \emph{routers} at several sites are the
+public entry point; one \emph{scheduler} makes every provisioning and placement decision; a \emph{verifier} checks
+quotes and issues session certificates; and a \emph{registry} stores each function's code and file system as
+ciphertext. Each tenant runs a \emph{key service}. A \emph{worker} is a volunteer machine running the image; it opens
+every connection outward, so it needs no reachable address behind a home router.
 
 \begin{figure}[t]
 \centering
@@ -22,299 +21,211 @@ opens every connection outward, so it needs no reachable address behind a home r
 \label{fig:arch}
 \end{figure}
 
-A worker is prepared in four steps, which the scheduler orders ahead of the invocations that use them. The worker
-attests to the verifier and receives its session certificate~(a). When the scheduler makes it a key holder of a
-function, it requests the function key from the tenant's key service~(b), fetches the function's encrypted code from
-the registry~(c), and starts or restores as many sandboxes as the scheduler asks for~(d).
+A worker is prepared in four steps, ordered ahead of the invocations that use them. The worker attests to the
+verifier and receives its session certificate~(a). When the scheduler makes it a key holder of a function, it
+requests the function key from the tenant's key service~(b), fetches the encrypted code from the registry~(c), and
+starts or restores the sandboxes that the scheduler asks for~(d).
 
-An invocation takes four steps. The client connects to the nearest router~(1). The router sends the function's name,
-the input's size and the deadline to the scheduler~(2). The scheduler answers with a worker~(3). The router forwards
-the client's connection to that worker, and the worker returns the result and its signed receipt along the same
-path~(4). The router keeps the invocation until the result arrives or the deadline passes, so a client never talks to
-a worker directly and a worker's departure does not break the client's connection to the router.
-
-The scheduler runs on the provider's machines because every other choice puts an untrusted owner on the control path
-of every invocation, and because the provider must run the routers, verifier and registry with high availability in
-any case. One scheduler sees every key holder of a function. If workers were divided among $C$ schedulers, each would
-have to work with $K/C$ holders of a function, or the function would have $C \cdot K$ holders in total; a holder
-budget makes partitioning expensive by construction.
+An invocation takes four steps. The client connects to the nearest router~(1), which sends the function name, input
+size and deadline to the scheduler~(2). The scheduler answers with a worker~(3). The router forwards the client's
+connection to that worker, and the worker returns the result and signed receipt along the same path~(4). The router
+keeps the invocation until the result arrives or the deadline passes, so a client never talks to a worker directly
+and a worker's departure does not break the client's connection. One scheduler sees every key holder of a function:
+with $C$ schedulers, each would have $K/C$ holders or the function would have $C \cdot K$ holders in total.
 
 \subsection{Provisioning}
 \label{sec:prov}
 
-Provisioning runs periodically. For each function it chooses the key holders, the concurrency each holder reserves for
-the function, and the number of sandboxes each keeps warm. Two properties of volunteer machines shape the choice.
+Provisioning runs periodically. For each function it chooses the key holders, the concurrency each holder reserves
+and the number of sandboxes each keeps warm.
 
 \paragraph{Machines differ per function, and history predicts.}
-On one machine, the execution time of a function at a given input size repeats closely: over
-\VMachCovPairs{} (function, input size) pairs measured 30 times each, the median spread, the standard deviation
-divided by the mean, is \VMachCovMedianPct\%, and it is below 10\% for \VMachCovUnderTenPct\% of the pairs. The exceptions are functions
-dominated by short file writes, up to \VMachCovMaxPct\% for the smallest uploads. Earlier runs of a function on a machine
-therefore predict later ones, with a spread that the model must carry. Across machines, one speed number per machine
-does not suffice. A machine with a fourth-generation desktop processor takes \VMachRatioLo{} times as long as the
-reference machine for \texttt{\VMachRatioLoFn{}} and \VMachRatioHi{} times as long for \texttt{\VMachRatioHiFn{}}
-(geometric means over input sizes); across all (function, input size) pairs the ratio ranges from
-\VMachRatioPairLo{} to \VMachRatioPairHi. Functions stress processor, caches, memory and disk differently, so the
-slowdown of a machine depends on the function. The fleet has \VMachCount{} machines of \VMachProcClasses{} processor
-classes (Section~\ref{sec:method}).
+On one machine, execution time repeats closely: over \VMachCovPairs{} (function, input size) pairs measured 30 times
+each, the median spread (standard deviation divided by mean) is \VMachCovMedianPct\%, below 10\% for
+\VMachCovUnderTenPct\% of pairs, and up to \VMachCovMaxPct\% for functions dominated by short file writes. Across
+machines, one speed number per machine does not suffice: a fourth-generation desktop processor takes \VMachRatioLo{}
+times as long as the reference machine for \texttt{\VMachRatioLoFn{}} and \VMachRatioHi{} times as long for
+\texttt{\VMachRatioHiFn{}}; across all pairs the ratio ranges from \VMachRatioPairLo{} to \VMachRatioPairHi.
 
 \paragraph{Run-time model.}
 For function $f$ with input size $x$ on worker $j$ of machine class $m(j)$, with co-run load $l$ (the share of the
-worker's concurrency units that are busy or queued when the invocation starts), the execution time $T_{fj}$ follows
+worker's concurrency units that are busy or queued when the invocation starts), the execution time follows
 \begin{equation}
 \log T_{fj}(x, l) = \alpha_f + \beta_f \log\frac{x}{x_f} + b_f l + \gamma_{f,m(j)} + \delta_j + \varepsilon,
 \qquad \varepsilon \sim \mathcal{N}(0, \sigma_f^2).
 \label{eq:runtime}
 \end{equation}
-$\alpha_f$ is the function's log execution time at its reference input size $x_f$ on the reference machine class,
-$\beta_f$ its size exponent and $b_f$ its load coefficient. $\gamma_{f,m}$ is the effect of machine class $m$ on
-function $f$. $\delta_j$ is a residual offset for worker $j$ shared by all functions on it. The scheduler keeps a
-Gaussian estimate over $(\alpha_f, \beta_f, b_f)$, updates it from the execution time in every receipt, and gives
-recent runs more weight; $\gamma_{f,m}$ and $\delta_j$ are separate shrunken estimates updated from the residuals.
-The prediction for $T_{fj}$ is log-normal. The initial estimate for $\gamma_{f,m}$ is zero, or a measured ratio of
-$f$'s execution time on class $m$ to the reference class where the provider supplies one.
-Table~\ref{tab:cases} lists what the scheduler uses when history is missing. The model answers the question that a
-platform of dissimilar machines poses: what a run of $f$ on one worker says about $f$ on a worker where it has never
-run.
-
-\begin{table}[t]
-\caption{What the run-time model uses for function $f$ on worker $j$, by available history.}
-\label{tab:cases}
-\small
-\begin{tabular}{@{}P{45mm}P{60mm}P{26mm}@{}}
-\toprule
-History & Prediction uses & Uncertainty \\
-\midrule
-$f$ has run on $j$ & posterior of $\alpha_f,\beta_f,b_f$; $\gamma_{f,m(j)}$ and $\delta_j$ from the residuals & smallest \\
-$f$ has run on other workers of class $m(j)$ & $\alpha_f,\beta_f,b_f$ and $\gamma_{f,m(j)}$ from those runs; $\delta_j$ from $j$'s
-  runs of other functions & adds the initial uncertainty of $\delta_j$ if $j$ is new \\
-$f$ has never run on class $m(j)$ & $\gamma_{f,m(j)}$ from its initial estimate (zero or a measured class ratio), updated from runs on the class & adds the initial uncertainty of $\gamma$ \\
-$f$ has never run & $\alpha_f,\beta_f$ from the population of functions; $b_f$ from zero & widest \\
-\bottomrule
-\end{tabular}
-\end{table}
+$\alpha_f$ is the log execution time at reference input size $x_f$ on the reference class, $\beta_f$ the size
+exponent, $b_f$ the load coefficient, $\gamma_{f,m}$ the effect of machine class $m$, and $\delta_j$ a residual
+offset for worker $j$. The scheduler keeps a Gaussian estimate over $(\alpha_f,\beta_f,b_f)$, updated from every
+receipt with more weight on recent runs; $\gamma_{f,m}$ and $\delta_j$ are shrunken estimates updated from residuals.
+The prediction for $T_{fj}$ is log-normal. Without history, $\gamma_{f,m}$ starts at zero or a measured class ratio,
+then is updated from runs on the class; a function never seen uses the population prior for $\alpha_f,\beta_f$ and zero
+for $b_f$, with the widest uncertainty.
 
 \paragraph{Deadline probability.}
-Provisioning uses a reduced deadline probability: an invocation of $f$ on worker $j$ meets its deadline $d_f$ if
-the execution at zero co-run load fits after a fixed dispatch delay $\delta_0$:
+Provisioning uses a reduced deadline probability: an invocation of $f$ on worker $j$ meets its deadline $d_f$ if the
+execution at zero co-run load fits after a fixed dispatch delay $\delta_0$ (a small constant added to every predicted
+attempt):
 \begin{equation}
 \pi_{fj} = \Pr\left( T_{fj} \le d_f - \delta_0 \right).
 \label{eq:pi}
 \end{equation}
-The scheduler evaluates~\eqref{eq:pi} from the log-normal prediction of $T_{fj}$ at zero load. Wait, start-up and
-transfer are not part of~\eqref{eq:pi}; placement uses all four terms (Section~\ref{sec:place}), and the swap rule
-below charges the preparation time of a new holder. A slow worker on a slow link is thereby not excluded from a
-function with a generous deadline by this term alone.
+Wait, start-up and transfer are not in~\eqref{eq:pi}; placement uses all four terms (Section~\ref{sec:place}), and
+the swap rule below charges the preparation time of a new holder.
 
 \paragraph{Reliability.}
-The probability that worker $j$ serves for the next $H$ seconds is
-$r_j = S(H \mid \mathit{age}_j)\,(1-p_j)$. $S$ is the probability that a session lasts $H$ more seconds, from a Weibull distribution fitted
-to observed session lengths including sessions still running, with a factor for the hour of the day; it is evaluated
-conditional on the session's current age, because a session that has lasted long is likely to last longer when the
-fitted shape is below one. $p_j$ is the estimated probability that $j$ drops an invocation it accepted
-(Section~\ref{sec:fail}). Failure scenarios model independent session ends from this session-length model; owner
-identity is not modelled, and correlated failures beyond a shared failure domain (ASN and city) are not modelled.
+Worker $j$ serves for the next $H$ seconds with probability $r_j = S(H \mid \mathit{age}_j)\,(1-p_j)$. $S$ is the
+probability that a session lasts $H$ more seconds, from a Weibull distribution fitted to observed session lengths
+including sessions still running, with a factor for the hour of the day, conditional on the session's age. $p_j$ is
+the estimated probability that $j$ drops an invocation it accepted (Section~\ref{sec:fail}). Failure scenarios draw
+independent session ends from this model; owner identity is not modelled, and correlated failures beyond a failure
+domain (ASN and city) are not modelled.
 
 \paragraph{Objective.}
 One reserved core on worker $j$ is worth $v_{fj} = (t_f / \mathrm{E}[T_{fj}])\,\pi_{fj}$ reference servers to
-function $f$, where $t_f$ is $f$'s mean execution time on the reference class: a slower worker counts for less, and so
-does a worker unlikely to meet the deadline. Let $S$ be the set of key holders of $f$, $u_{fj}$ the cores holder $j$
-reserves, and $\omega$ a \emph{scenario}: the set of workers that serve through the horizon. The capacity that
-survives in $\omega$ is $X_f(S,\omega) = \sum_{j \in S \cap \omega} u_{fj} v_{fj}$, and the rate of invocations of $f$
-served within their deadline is
+function $f$, where $t_f$ is $f$'s mean execution time on the reference class. Let $S$ be the key holders of $f$,
+$u_{fj}$ the cores holder $j$ reserves, and $\omega$ a scenario: the set of workers that serve through the horizon.
+The surviving capacity is $X_f(S,\omega) = \sum_{j \in S \cap \omega} u_{fj} v_{fj}$, and the rate served within
+deadline is
 \begin{equation}
 R_f(S,\omega) = \lambda_f \left[ 1 - B\!\left(X_f(S,\omega),\, \lambda_f t_f\right) \right],
 \label{eq:rate}
 \end{equation}
-where $\lambda_f$ is $f$'s request rate and $B(c,a)$ is the Erlang loss probability, the probability that all $c$
-servers are busy when load $a$ is offered, extended to real $c$~\cite{jagers1986erlang}. Provisioning chooses holder sets $S_f$ and reservations $u_{fj}$ to
-solve
+where $\lambda_f$ is $f$'s request rate and $B(c,a)$ is the Erlang loss probability that all $c$ servers are busy when
+load $a$ is offered, extended to real $c$~\cite{jagers1986erlang}. Provisioning solves
 \begin{equation}
 \begin{aligned}
 \max_{S,\,u}\quad & F(S,u) = \sum_f \frac{1}{M} \sum_{m=1}^{M} R_f(S_f,\omega_m) \\
-\text{s.t.}\quad & |S_f| \le K_f && \text{for every function } f \text{ (holder budget)},\\
-& \textstyle\sum_f u_{fj} \le c_j && \text{for every worker } j \text{ (its concurrency limit)},\\
-& u_{fj} \ge 1 \iff j \in S_f, \quad S_f \subseteq A_f && \text{(}A_f\text{: workers of the owner classes the tenant allows)},
+\text{s.t.}\quad & |S_f| \le K_f,\quad \textstyle\sum_f u_{fj} \le c_j,\quad
+u_{fj} \ge 1 \iff j \in S_f,\quad S_f \subseteq A_f,
 \end{aligned}
 \label{eq:prov}
 \end{equation}
-where $\omega_1,\dots,\omega_M$ are scenarios drawn from the reliability model; the sample average estimates the
-expected on-time rate $\sum_f \mathrm{E}_\omega[R_f(S_f,\omega)]$.
+where $c_j$ is worker $j$'s concurrency limit and $A_f$ the workers of owner classes the tenant allows;
+$\omega_1,\dots,\omega_M$ are scenarios drawn from the reliability model, and the sample average estimates the expected
+on-time rate.
 
 \begin{proposition}
 \label{prop:submodular}
-For fixed reservations, $F_f(S) = \mathrm{E}_\omega[R_f(S,\omega)]$, as a function of the holder set $S$, is
-monotone (adding a holder never lowers the rate) and submodular (each added holder adds less as the set grows).
+For fixed reservations, $F_f(S) = \mathrm{E}_\omega[R_f(S,\omega)]$ is monotone (adding a holder never lowers the
+rate) and submodular (each added holder adds less as the set grows).
 \end{proposition}
 \begin{proof}
-Fix $\omega$. $X_f(S,\omega)$ is a sum of non-negative weights over the members of $S$, and $c \mapsto 1 - B(c,a)$ is
-increasing and concave in $c$~\cite{messerli1972,jagers1986erlang}. A concave increasing function of a non-negative
-modular function is monotone submodular. $F_f$ is a non-negative mixture of such functions over $\omega$.
+Fix $\omega$. $X_f(S,\omega)$ is a sum of non-negative weights over $S$, and $c \mapsto 1 - B(c,a)$ is increasing
+and concave in $c$~\cite{messerli1972,jagers1986erlang}. A concave increasing function of a non-negative modular
+function is monotone submodular; $F_f$ is a non-negative mixture over $\omega$.
 \end{proof}
 
-\begin{corollary}
-\label{cor:greedy}
-Choosing the holders of one function greedily under $|S| \le K_f$ yields at least $1 - 1/e$ of the largest expected
-on-time rate under the model~\cite{nemhauser1978}.
-\end{corollary}
-
-\begin{proposition}
-\label{prop:shared}
-Across functions that share workers, with one reserved core per chosen (function, worker) pair, greedy selection
-over pairs yields at least $1/3$ of the largest expected on-time rate under the model.
-\end{proposition}
-\begin{proof}
-The feasible sets of pairs obey two quota constraints: at most $K_f$ pairs per function and at most $c_j$
-pairs per worker, $c_j$ being the worker's concurrency limit. $F$ is a sum of the monotone submodular functions of
-Proposition~\ref{prop:submodular} over disjoint sets of pairs. Greedy selection under these two constraints yields at
-least $1/3$ of the optimum~\cite{fisher1978}.
-\end{proof}
-
-Both guarantees are statements about the model objective. Section~\ref{sec:results} measures the deadlines met by the
-scheduler that uses this model. With $M$ sampled scenarios the
-guarantees hold for the sample average, which converges to the expectation as $M$
-grows~\cite{kleywegt2002saa}.
+Greedy holder selection under $|S| \le K_f$ therefore reaches at least $1-1/e$ of the largest expected on-time rate
+for one function under the model~\cite{nemhauser1978}. Across functions that share workers, with one reserved core
+per chosen (function, worker) pair, the feasible pairs obey two quota constraints, at most $K_f$ per function and at
+most $c_j$ per worker. Greedy selection under these constraints yields at least $1/3$ of the optimum under the
+model~\cite{fisher1978}. Both guarantees hold for the model objective; Section~\ref{sec:results} measures the
+scheduler's deadlines met. With $M$ sampled scenarios they hold for the sample average, which converges to the
+expectation as $M$ grows~\cite{kleywegt2002saa}.
 
 \begin{algorithm}[t]
 \caption{Provisioning}
 \label{alg:prov}
 \small
 \begin{algorithmic}[1]
-\State predict $\mathrm{E}[T_{fj}]$ and $\pi_{fj}$ for every function $f$ and eligible worker $j$; compute $v_{fj}$
-\State draw $M$ scenarios $\omega_1,\dots,\omega_M$ from the reliability model
+\State predict $\mathrm{E}[T_{fj}]$ and $\pi_{fj}$; compute $v_{fj}$; draw $M$ scenarios $\omega_m$
 \State $S_f \gets \emptyset$, $u_{fj} \gets 0$ for all $f, j$ \label{ln:init}
-\Repeat \Comment{choose key holders}
-  \State $(f,j) \gets$ the pair with the largest gain in $\frac{1}{M}\sum_m \sum_f R_f(S_f,\omega_m)$ among pairs with
-         $|S_f| < K_f$, a free core on $j$, and $j$ allowed for $f$; ties go to current holders
-  \State $S_f \gets S_f \cup \{j\}$; $u_{fj} \gets 1$
-\Until{no pair has positive gain}
-\Repeat \Comment{reserve further cores on chosen holders}
-  \State $(f,j) \gets$ the pair with $j \in S_f$, a free core on $j$ and the largest gain; $u_{fj} \gets u_{fj} + 1$
+\Repeat \Comment{choose key holders and further cores}
+  \State pick the pair with the largest gain in $\frac{1}{M}\sum_m\sum_f R_f(S_f,\omega_m)$ among pairs with
+         $|S_f| < K_f$ (or $j \in S_f$ if adding a core), a free core on $j$, and $j$ allowed for $f$; ties go to
+         current holders
+  \State add the pair: $S_f \gets S_f \cup \{j\}$ if new, and $u_{fj} \gets u_{fj} + 1$
 \Until{no pair has positive gain} \label{ln:units}
-\State repeat lines~\ref{ln:init}-\ref{ln:units} starting from the current holders; keep that result unless the
-       first one's on-time rate, less what its new holders lose while they prepare, is larger \label{ln:swap}
-\State on each holder, keep warm one sandbox per reserved core and store a snapshot, in decreasing order of
-       request rate, within the holder's memory and disk (equation~\eqref{eq:warm}) \label{ln:warm}
-\State send each worker the keys to request, the sandboxes to start and the keys to drop
+\State repeat from line~\ref{ln:init} starting from current holders; keep that result unless the first on-time rate,
+       less what new holders lose while preparing, is larger \label{ln:swap}
+\State keep warm one sandbox per reserved core on each holder, in decreasing request rate, within memory and disk
+\State send each worker the keys to request, sandboxes to start and keys to drop
 \end{algorithmic}
 \end{algorithm}
 
-Algorithm~\ref{alg:prov} is this greedy selection. Line~5 does not recompute every gain: because each added holder adds less as the set grows, a
-gain computed earlier is an upper bound on its current value, so only the pair at the top of a priority queue is
-re-evaluated~\cite{minoux1978}. The second loop is greedy under one quota constraint per worker.
+Algorithm~\ref{alg:prov} is this greedy selection; a stale gain is an upper bound, so only the top of a priority queue
+is re-evaluated~\cite{minoux1978}. A new holder costs key release, code fetch and start-up, while an old holder keeps
+its budget place until its certificate expires. Line~\ref{ln:swap} changes holders only when the objective $F$ of the selection
+$G$ from empty sets, less the preparation loss $\tau_{fj}/H$ of its new holders (where $\tau_{fj}$ is key release and
+start-up time), exceeds that of the selection $I$ from current holders; the kept result has
+$F \ge (1 - \max_{fj} \tau_{fj}/H)\,F(G)$, so the guarantees hold with that factor. The
+swap rule has no tuned parameter, and a worker whose certificate expires inside the horizon is ineligible.
 
-\paragraph{Changing holders.} A new holder costs a key release, a code fetch and a sandbox start, and the old holder
-keeps its place in the budget until its certificate expires. Line~\ref{ln:swap} therefore changes holders only when
-the change pays for itself. Let $G$ be the result of the greedy selection from empty sets and $I$ the result of the
-same selection started from the current holders; each take $(f,j)$ of a selection has a gain $g_{fj}$, and the gains
-of a selection sum to its value. A new holder of $f$ on $j$ serves nothing for its preparation time $\tau_{fj}$ (key
-release and start-up, from the measured start-up model) out of the horizon $H$. Provisioning keeps $I$ unless
-\begin{equation}
-F(G) - \sum_{(f,j) \in G,\ j \notin S^{\mathrm{now}}_f} g_{fj}\,\frac{\tau_{fj}}{H} \;>\;
-F(I) - \sum_{(f,j) \in I,\ j \notin S^{\mathrm{now}}_f} g_{fj}\,\frac{\tau_{fj}}{H},
-\label{eq:swap}
-\end{equation}
-in which case it takes $G$. The kept result has $F \ge (1 - \max_{fj} \tau_{fj}/H)\,F(G)$, so
-Corollary~\ref{cor:greedy} and Proposition~\ref{prop:shared} hold for it with that factor. The swap rule has no tuned parameter.
-A worker whose session certificate expires inside the horizon is not eligible.
-
-\paragraph{Sandbox reuse.} A function on a worker is in one of the four states of Section~\ref{sec:bg-start}: a warm sandbox, a snapshot on
-the worker's disk, its code on disk, or nothing; its start-up time $U_{fj}$ in~\eqref{eq:pi} is that of the state it
-is in (resume a warm sandbox, restore the snapshot, fetch code if needed and boot a sandbox, or boot a sandbox and
-initialise the function). Line~\ref{ln:warm} keeps warm, on each
-holder $j$ of $f$,
-\begin{equation}
-w_{fj} = \min\!\left(u_{fj},\; w_{\max},\; \left\lfloor \frac{m_j - m_0 - \sum_{f' \prec f} w_{f'j}\,m_{f'}}{m_f}
-\right\rfloor\right),
-\label{eq:warm}
-\end{equation}
-where functions are taken in decreasing order of request rate ($f' \prec f$: taken before $f$), $m_j$ is the worker's
-memory, $m_0$ the memory the image keeps for itself (512~MB in the reported runs), $m_f$ the memory of one sandbox of $f$, and $w_{\max}$ the
-largest number of warm sandboxes of one function on one worker (Table~\ref{tab:constants}). Each holder also
-stores a snapshot of $f$ if its disk has room, so that a lost warm sandbox restores instead of booting. A warm sandbox
-serves later invocations of $f$ on that worker without a start-up. Equation~\eqref{eq:warm} is a greedy rule for a knapsack on each worker's memory; it has no approximation guarantee.
+\paragraph{Sandbox reuse.} A function on a worker is in one of the four states of Section~\ref{sec:bg-start}; its
+start-up time $U_{fj}$ in Section~\ref{sec:place} is that of its state. On each holder $j$ of $f$, the scheduler keeps warm
+$w_{fj}$ sandboxes, taking functions in decreasing request rate: $w_{fj}$ is at most $u_{fj}$, at most $w_{\max}$, and
+at most the number of sandboxes that fit in the worker's memory after a reserve $m_0$ for the image and after the
+sandboxes of earlier functions, where $m_f$ is one sandbox's memory (Table~\ref{tab:constants}). Each holder also
+stores a snapshot of $f$ if disk space allows, so a lost warm sandbox restores instead of booting. The memory rule is a
+greedy knapsack rule and has no approximation guarantee.
 
 \subsection{Request placement}
 \label{sec:place}
 
-For each invocation $i$ of $f$ the scheduler evaluates every key holder $j$ of the function with the current state
-of that worker: the invocations queued on it, the state the function is in on it, and the input's size. The predicted
-completion $C_{ij} = W_j + U_{fj} + N_j + T_{fj}$ is a log-normal distribution shifted by a constant, matched to the
-mean and variance of its parts, and with $q_j = 1 - r'_j(1-p_j)$ the probability that $j$ fails during the attempt ($r'_j$ its probability of
-serving until the attempt ends), the probability of a miss is
+For each invocation $i$ of $f$, the scheduler evaluates every key holder $j$ of the function given the current state of
+that worker: queued invocations, the function's state on it and the input size. The predicted completion
+$C_{ij} = W_j + U_{fj} + N_j + T_{fj}$ (wait $W_j$, start-up $U_{fj}$, transfer $N_j$ and execution $T_{fj}$) is a log-normal distribution shifted by a constant, matched to the mean and
+variance of its parts. With $q_j = 1 - r'_j(1-p_j)$ the probability that $j$ fails during the attempt ($r'_j$ its
+probability of serving until the attempt ends), the miss probability is
 \begin{equation}
 P^{\mathrm{miss}}_{ij} = q_j + (1 - q_j)\,\Pr\!\left(C_{ij} > b_i\right),
 \label{eq:pmiss}
 \end{equation}
 where $b_i$ is the time left until the deadline. The scheduler assigns the holder with the lowest
-$P^{\mathrm{miss}}_{ij}$, and among holders of equal miss probability the one with the lowest expected completion
-$\mathrm{E}[C_{ij}]$:
-\begin{equation}
-j^\star(i) = \operatorname{lexmin}_{j \in S_f}\; \left(P^{\mathrm{miss}}_{ij},\ \mathrm{E}[C_{ij}]\right).
-\label{eq:place}
-\end{equation}
-Miss probability is primary; expected completion breaks ties. Synchronous invocations are placed as they
-arrive; invocations without a waiting client are placed in batches, after the synchronous ones and with the tightest
-remaining time first, and each placement in a batch adds its share of the worker's service capacity to the worker's expected
-completion before the next is placed. The time the scheduler itself takes is part of $W_j$.
+$P^{\mathrm{miss}}_{ij}$, breaking ties by lowest expected completion $\mathrm{E}[C_{ij}]$. Synchronous invocations
+are placed as they arrive; invocations without a waiting client are placed in batches, after synchronous ones and
+with the tightest remaining time first; each placement in a batch adds its share of the worker's service capacity to
+the worker's expected completion. The scheduler's own time is part of $W_j$.
 
 \subsection{Failure handling}
 \label{sec:fail}
 
 \paragraph{Timers from predictions.}
-When the scheduler dispatches an invocation to worker $j$ at time $t_0$ it starts a timer that expires at
+When the scheduler dispatches invocation $i$ to worker $j$ at time $t_0$ it starts a timer that expires at
 \begin{equation}
 t_{\mathrm{exp}} = t_0 + Q_{0.95}\!\left[\max\!\left(U'_{fj},\, \iota_{j}\right) + \hat\rho_{j} + T_{fj}\right],
 \label{eq:timer}
 \end{equation}
 the 95th percentile of the attempt as the scheduler observes it. $U'_{fj}$ is the time until the worker can start
-(its queue, the key and the start-up), $\iota_j$ the time until the input reaches the worker from the client's router
-(the router sends it when the scheduler's assignment reaches it), $\hat\rho_j$ the round-trip time between the scheduler and
-$j$ that the scheduler last observed (dispatch to acknowledgement; its distance estimate before the first exchange),
-and $T_{fj}$ the predicted execution time of~\eqref{eq:runtime}. A fixed timeout must be as long as the slowest worker
-needs for the longest function; the predicted one expires within the deadline for most invocations, which leaves
-time for a second attempt.
+(queue, key and start-up), $\iota_j$ the time until the input reaches the worker from the client's router,
+$\hat\rho_j$ the round-trip time between scheduler and $j$ last observed (its distance estimate before the first
+exchange), and $T_{fj}$ the predicted execution time of~\eqref{eq:runtime}. Unlike a fixed timeout sized for the
+slowest worker, the predicted timer expires within the deadline for most invocations and leaves time for a second
+attempt.
 
 \paragraph{Backup attempts.}
 When the timer expires and the function may run twice, the scheduler starts a \emph{backup attempt}: the invocation
-also runs on a second key holder, and the first result to arrive is used. The second holder $j'$ is in a different
-failure domain (ASN and city) from the first, so that one home network cannot fail both, and its expected
-completion must fit the remaining time, $\mathrm{E}[C_{ij'}] \le b_i$. If no holder satisfies this,
-the client is told at once that the invocation failed. An invocation runs at most three times; a backup is chosen
-by~\eqref{eq:place} with the failed worker excluded.
-Restricting backup attempts to key holders keeps the holder budget intact under failures.
+also runs on a second key holder in a different failure domain (ASN and city), and the first result to arrive is used.
+Its expected completion must fit the remaining time, $\mathrm{E}[C_{ij'}] \le b_i$. If no holder satisfies this, the
+client is told that the invocation failed. An invocation runs at most three times; a backup is chosen by the placement
+rule with the failed worker excluded. Restricting backups to key holders keeps the holder budget intact.
 
 \paragraph{Evidence from progress.}
-On expiry the scheduler also sends the first worker a probe, asking whether the invocation is still running. A
-worker that answers is slow: the scheduler checks the attempt again after
-$\max\!\left(t_{\mathrm{exp}} - t,\; t_{\mathrm{dl}} - t,\; \theta\right)$, where $t$ is the current time,
-$t_{\mathrm{dl}}$ the deadline and $\theta$ the probe timeout, so that a late attempt is not probed once per
-round-trip time. A worker that does not answer within $\theta$, or that reports the invocation finished while no result
-arrived, has dropped work. Each such outcome sets $x_n = 1$, and each attempt that returns a result sets $x_n = 0$.
-Both update the estimate $p_j$ of Section~\ref{sec:prov} and a running test statistic that rises when the drop rate
-increases~\cite{page1954cusum}:
+On expiry the scheduler also sends the first worker a probe asking whether the invocation is still running. A worker
+that answers is slow: the scheduler checks again after
+$\max(t_{\mathrm{exp}} - t,\; t_{\mathrm{dl}} - t,\; \theta)$, where $t$ is current time, $t_{\mathrm{dl}}$ the
+deadline and $\theta$ the probe timeout. A worker that does not answer within $\theta$, or reports the invocation
+finished while no result arrived, has dropped work. Each such outcome sets $x_n = 1$, each attempt that returns a
+result sets $x_n = 0$; both update $p_j$ of Section~\ref{sec:prov} and a change-point statistic~\cite{page1954cusum}:
 \begin{equation}
 p_j = \frac{a_0 + \sum_n x_n}{a_0 + b_0 + n}, \qquad
 Z_n = \max\!\left(0,\; Z_{n-1} + x_n - k\right).
 \label{eq:drop}
 \end{equation}
-When $Z_n > h$ the scheduler marks the worker as dropping work and restarts $p_j$ from a pessimistic starting estimate,
-so that a worker that alternates between serving and dropping does not keep the estimate of its good period. The
-starting estimate $(a_0, b_0)$, the pessimistic starting estimate, the drift $k$ and the attempt limit are constants of
-the design; Section~\ref{sec:res-sens} varies
-each one. Table~\ref{tab:constants} lists their values. When the test fires, or after consecutive failures, the scheduler
-stops assigning invocations to the worker for a period and tells it to drop its keys, which frees its places in the
-holder budgets. Heartbeats are used only to learn that a worker is gone; they are never evidence that it works.
-
-\paragraph{Forged results.}
-The sampled audit of Section~\ref{sec:audit} runs through the same mechanism as a backup attempt, with the audit
-probability in place of the timer. A banned worker's running invocations are cancelled and run elsewhere.
-
-Table~\ref{tab:constants} lists the constants of the scheduler with the basis of each value.
+When $Z_n > h$ the scheduler marks the worker as dropping work and restarts $p_j$ from a pessimistic starting
+estimate, so a worker that alternates between serving and dropping does not keep the estimate of its good period. The
+starting estimate $(a_0,b_0)$, pessimistic estimate, drift $k$ and attempt limit are design constants; Section~\ref{sec:res-sens}
+varies each and Table~\ref{tab:constants} lists their values. When the test fires, or after consecutive failures, the
+scheduler stops assigning invocations to the worker and tells it to drop its keys, which frees its places in the holder
+budgets. Heartbeats only reveal that a worker is gone; they are never evidence that it works. The sampled audit of
+Section~\ref{sec:audit} uses the same mechanism in place of the timer, and cancels and runs again a banned worker's running
+invocations.
 
 \begin{table}[t]
-\caption{Constants of the scheduler. ``Swept'': a design constant whose sensitivity Section~\ref{sec:res-sens}
-reports; ``varied'': an axis of the experiments; ``derived'': computed from other constants.}
+\caption{Constants of the scheduler. ``Swept'': sensitivity reported in Section~\ref{sec:res-sens}; ``varied'': an
+axis of the experiments; ``derived'': computed from other constants.}
 \label{tab:constants}
 \small
 \begin{tabular}{@{}P{92mm}ll@{}}

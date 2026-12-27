@@ -2,14 +2,14 @@
 \section{Deadlines met at every holder budget}
 \label{sec:app-r01}
 
-Table~\ref{tab:r01} reports every combination of three load levels, five holder budgets and eight policies. Each
-value is an average over \VResCentralSeeds{} seeds at \VResCentralWorkers{} workers, \VRunWarmupHours{}~h of
+Table~\ref{tab:r01} reports every combination of three load levels, five holder budgets and eight policies; higher
+deadlines met is better. Each value is an average over \VResCentralSeeds{} seeds at \VResCentralWorkers{} workers, \VRunWarmupHours{}~h of
 warm-up and \VRunMeasuredHours{} measured hours, on the evaluation traces and the calibrated fleet of
 Table~\ref{tab:machines}. $K=\infty$ is the unbounded holder budget.
 
 \begin{table}[t]
-\caption{Deadlines met (\%) by load, holder budget $K$ and policy. Values are averages over \VResCentralSeeds{}
-seeds at \VResCentralWorkers{} workers, \VRunWarmupHours{}~h of warm-up and \VRunMeasuredHours{} measured hours, on
+\caption{Deadlines met (\%) by load, holder budget $K$ and policy; higher is better. Values are averages over
+\VResCentralSeeds{} seeds at \VResCentralWorkers{} workers, \VRunWarmupHours{}~h of warm-up and \VRunMeasuredHours{} measured hours, on
 the evaluation traces and the calibrated fleet.}
 \label{tab:r01}
 \footnotesize
@@ -25,12 +25,12 @@ the evaluation traces and the calibrated fleet.}
 \label{sec:app-r03}
 
 Table~\ref{tab:r03} reports every combination of three pool sizes, three load levels, two shares of sessions that
-end with a notice and eight policies. A reference policy that assumes always-on, already-attested machines recorded
-no deadlines met in these runs, so it is omitted.
+end with a notice and eight policies; higher is better. An always-on reference setting was run; its runs produced no
+complete invocations, so it is not reported.
 
 \begin{table}[t]
-\caption{Deadlines met (\%) by pool size, load, notice share and policy. Values are averages over
-\VResCentralSeeds{} seeds.}
+\caption{Deadlines met (\%) by pool size, load, notice share and policy; higher is better. Values are averages
+over \VResCentralSeeds{} seeds.}
 \label{tab:r03}
 \scriptsize
 \setlength{\tabcolsep}{2pt}
@@ -44,20 +44,22 @@ no deadlines met in these runs, so it is omitted.
 \section{Changes to one constant or assumption}
 \label{sec:app-r07}
 
-Table~\ref{tab:r07} reports \voss{} and each of \VResSensVariants{} changes to one constant or assumption at the
-middle load level with \VResCentralWorkers{} workers and holder budget \VResCentralBudget{}. Each row gives the
-average deadlines met and the difference from \voss{} with its 95\% interval; a positive difference means the change
-met more deadlines than \voss{}.
+Figure~\ref{fig:sensitivity} reports \voss{} and each of \VResSensVariants{} changes to one constant or assumption
+at the middle load level with \VResCentralWorkers{} workers and holder budget \VResCentralBudget{}. The horizontal
+axis is the difference from \voss{} in deadlines met; right of zero means more deadlines met than \voss{}, and
+higher is better. All changes are shown; the largest positive and negative changes are labelled, and full names and
+intervals are in the released results.
 
-\begin{table}[t]
-\caption{Deadlines met (\%) for \voss{} and for \VResSensVariants{} changes to one constant or assumption at the
-middle load level (\VResCentralWorkers{} workers, holder budget \VResCentralBudget{}, \VRunWarmupHours{}~h of
-warm-up and \VRunMeasuredHours{} measured hours, evaluation traces, calibrated fleet, seeds
-\VRunSeedLo--\VRunSeedHi). VOSS met \VResSensBaseline\% of deadlines. A positive difference means the change met
-more deadlines than VOSS; brackets give 95\% intervals. Rows are ordered by difference.}
-\label{tab:r07}
-\resizebox{\linewidth}{!}{\input{generated/tab_r07}}
-\end{table}
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.95\linewidth]{figures/sensitivity.pdf}
+\caption{Difference from \voss{} in deadlines met (percentage points, with 95\% intervals) for \VResSensVariants{}
+one-at-a-time changes to one constant or assumption at the middle load with \VResCentralWorkers{} workers, holder
+budget \VResCentralBudget{}, \VRunWarmupHours{}~h warm-up and \VRunMeasuredHours{} measured hours, evaluation
+traces, calibrated fleet and seeds \VRunSeedLo--\VRunSeedHi. VOSS met \VResSensBaseline\% of deadlines; points to
+the right met more, and higher is better. Red intervals are below zero, green above, grey include zero.}
+\label{fig:sensitivity}
+\end{figure}
 
 \section{Reproduction}
 \label{sec:repro}

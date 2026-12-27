@@ -87,6 +87,25 @@ R07 sensitivity macros compare each one-at-a-time variant with VOSS (variant min
 | `\VResMainBestMax` | 89 | Highest cell mean deadlines met (%) of Hybrid histogram. |
 | `\VResMainWorstDiff` | -19 | Largest drop in deadlines met versus the best baseline in any R01 cell (VOSS minus best, pp). |
 | `\VResMainWorstDiffCellName` | load 6.3, K=16 | R01 cell with ResMainWorstDiff. |
+| `\VResMainTightVoss` | 62 | R01 at the tightest holder budget K=2, averaged over the three load levels and 10 seeds for VOSS (%). |
+| `\VResMainTightVossLo` | 58 | Lower bound of the 95% interval for ResMainTightVoss. |
+| `\VResMainTightVossHi` | 66 | Upper bound of the 95% interval for ResMainTightVoss. |
+| `\VResMainTightBest` | 59 | R01 at the tightest holder budget K=2, averaged over the three load levels and 10 seeds for the best baseline (%). |
+| `\VResMainTightBestLo` | 56 | Lower bound of the 95% interval for ResMainTightBest. |
+| `\VResMainTightBestHi` | 62 | Upper bound of the 95% interval for ResMainTightBest. |
+| `\VResMainTightBestName` | Hybrid histogram | Best baseline averaged over the three loads at K=2. |
+| `\VResMainTightDiff` | 3.8 | Paired difference at K=2 averaged over three loads (VOSS minus best baseline, percentage points; positive favours VOSS). |
+| `\VResMainTightDiffLo` | -0.27 | Lower bound of the 95% interval for ResMainTightDiff. |
+| `\VResMainTightDiffHi` | 7.9 | Upper bound of the 95% interval for ResMainTightDiff. |
+| `\VResMainTightDiffOnDemand` | 8.2 | Paired difference at K=2 averaged over three loads (VOSS minus On demand, percentage points; positive favours VOSS). |
+| `\VResMainTightDiffOnDemandLo` | 3.4 | Lower bound of the 95% interval for ResMainTightDiffOnDemand. |
+| `\VResMainTightDiffOnDemandHi` | 14 | Upper bound of the 95% interval for ResMainTightDiffOnDemand. |
+| `\VResMainTightDiffGreedyDual` | 5.7 | Paired difference at K=2 averaged over three loads (VOSS minus Greedy-dual, percentage points; positive favours VOSS). |
+| `\VResMainTightDiffGreedyDualLo` | 0.63 | Lower bound of the 95% interval for ResMainTightDiffGreedyDual. |
+| `\VResMainTightDiffGreedyDualHi` | 11 | Upper bound of the 95% interval for ResMainTightDiffGreedyDual. |
+| `\VResMainTightDiffKeysOnK` | 7 | Paired difference at K=2 averaged over three loads (VOSS minus Keys on K workers, percentage points; positive favours VOSS). |
+| `\VResMainTightDiffKeysOnKLo` | 4 | Lower bound of the 95% interval for ResMainTightDiffKeysOnK. |
+| `\VResMainTightDiffKeysOnKHi` | 10 | Upper bound of the 95% interval for ResMainTightDiffKeysOnK. |
 
 ## R03 operating region (valid cells only; trusted_hosts excluded)
 

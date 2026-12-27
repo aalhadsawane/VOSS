@@ -30,23 +30,24 @@
 
 \begin{document}
 
-\title{VOSS: Serverless Functions on Attested Volunteer Machines}
+\title{VOSS: A System for Serverless Functions on Attested Volunteer Machines}
 
 \author{Aalhad Sawane}
 \affiliation{\institution{\todo{institution}}\country{\todo{country}}}
 \email{aalhadsawane@gmail.com}
 
 \begin{abstract}
-We study serverless functions due in seconds on home and office machines owners lend. Owners can take machines back
-at any time and cannot be trusted with code or data. Each machine boots a measured image and proves it by remote
-attestation before receiving a function's key; an owner without physical access can then only switch it off or drop
-or delay its messages. \voss{} is an architecture and scheduler. Within a customer's limit on machines holding a
-function's key, the scheduler chooses them and keeps isolated environments ready, places each invocation by its chance of meeting
-the deadline, and runs it on a second machine if the first does not answer in time. At that limit, \voss{} met
-\VResMainOverallVoss\% of deadlines and the best baseline \VResMainOverallBest\%. A fixed timeout met more deadlines
-than \voss{} at every share of owners that drop or delay results, including none. Running a sample again reduced
-forged results without measurably changing deadlines met. A simulator on public traces, calibrated on \VMachCount{}
-machines, evaluates it.
+Serverless platforms run short functions that clients expect within seconds, usually on provider-owned machines. We
+ask whether home and office machines lent by owners who may switch them off or drop messages can serve them when
+tenants cannot trust owners with code or data. \voss{} is a complete system: workers attest a measured image; each
+function key is released by the tenant's key service under a bound on key holders; the provider carries only
+ciphertext and signed receipts; a sampled audit detects owners who read memory and forge results; and a scheduler
+chooses key holders and warm sandboxes, places each invocation by predicted deadline, and retries missing results in
+another failure domain. At the tightest holder budget, \voss{} had the highest mean deadlines met across three loads
+(\VResMainTightVoss\% against \VResMainTightBest\% for \VResMainTightBestName; the difference interval includes zero);
+with larger budgets simple keep-alive policies met more. Sampling cut forged answers from \VResAuditWrongZero{} to
+\VResAuditWrongFive{} per run without a measurable change in deadlines met. A calibrated simulator driven by public
+traces evaluates the system.
 \end{abstract}
 
 \begin{CCSXML}

@@ -1,119 +1,63 @@
-% Outline (WRITING_SPEC.md §7.3). Terms table; 2.1 what starting a function costs; 2.2 remote attestation;
-% 2.3 how volunteer machines fail; 2.4 capacity of a worker; 2.5 problem statement. No sentence defends a choice.
+% Outline (WRITING_SPEC.md §7.3). What starting a function costs; remote attestation; how volunteer machines fail;
+% capacity of a worker; problem statement. No sentence defends a modelling choice.
 \section{Background and Problem}
 \label{sec:background}
-
-Table~\ref{tab:terms} defines the terms used below.
-
-\begin{table}[t]
-\caption{Terms and their meanings.}
-\label{tab:terms}
-\small
-\begin{tabular}{@{}lP{104mm}@{}}
-\toprule
-Term & Meaning \\
-\midrule
-function, invocation & a piece of tenant code run on request; one call of it \\
-synchronous invocation & an invocation whose client waits for the result \\
-tenant & the customer that deploys functions \\
-provider & the operator that runs routers, scheduler, verifier and registry \\
-owner & the person who lends a machine \\
-worker & a volunteer machine while it runs the provider's image \\
-session & from a worker's attestation until its owner takes the machine back \\
-cold start & preparing a sandbox, code and runtime before an invocation runs \\
-sandbox & the isolated environment one invocation runs in; here a Firecracker microVM~\cite{agache2020firecracker}, a lightweight virtual machine \\
-warm sandbox & a sandbox that is started and idle, ready for an invocation \\
-keep-alive & keeping a warm sandbox after an invocation \\
-concurrency limit & the largest number of invocations a worker runs at once \\
-snapshot & the memory and processor state of a sandbox, written to disk \\
-deadline & the time by which a synchronous invocation's result must reach the client \\
-notice & the worker's announcement that its session will end \\
-rejected & an invocation declined because no holder can meet its deadline \\
-function key & the key that decrypts one function's code and snapshots \\
-key holder & a worker that currently holds a function key \\
-holder budget $K$ & the largest number of key holders a tenant allows for a function \\
-provisioning & the periodic choice of key holders, warm sandboxes and reserved concurrency \\
-request placement & the choice of a worker for one invocation \\
-backup attempt & running an invocation on a second worker after the first attempt's timeout \\
-deadlines met & the share of synchronous invocations answered correctly within their deadline \\
-\bottomrule
-\end{tabular}
-\end{table}
 
 \subsection{What starting a function costs}
 \label{sec:bg-start}
 
-In a datacenter, a function's code and file system sit in a storage hierarchy: a remote store, a cache in each
-availability zone and a cache on each host; a host that lacks them fetches them from the tier
-above~\cite{brooker2023ondemand}. A volunteer machine has no shared tier. It fetches a function's encrypted code from
-the provider's registry over its own internet link and keeps it on its own disk. A snapshot contains data that the
-function handled, so the worker writes it to disk encrypted under the function key. A worker builds and keeps its own
-snapshot; no other worker fetches it.
-
-On one worker a function is therefore in one of four states, each faster to start from than the one before:
-nothing present; encrypted code on disk; an encrypted snapshot on disk; a warm sandbox. Starting from the first two
-states boots a sandbox and runs the function's initialisation. Starting from a snapshot restores the sandbox's memory
-and skips both. A warm sandbox runs the invocation at once. The worker needs the function key in memory to decrypt code or a
-snapshot; a warm sandbox has already decrypted its memory. Table~\ref{tab:costs} gives the measured time of each step on each calibrated machine class.
-The four states differ in which of these steps they need.
+A datacenter function sits in a storage hierarchy: a remote store, a cache in each availability zone and a cache on
+each host~\cite{brooker2023ondemand}. A volunteer machine has no shared tier. It fetches encrypted code over its own
+link and keeps it on its own disk; a snapshot holds data the function handled, so the worker writes it encrypted under
+the function key, and no other worker fetches it. A function on one worker is in one of four states: nothing, encrypted
+code on disk, an encrypted snapshot on disk, or a warm sandbox. Starting from the first two boots a sandbox and runs
+the function's initialisation; a snapshot restores the memory and skips both; a warm sandbox runs at once. A worker
+needs the function key in memory to decrypt code or a snapshot; a warm sandbox has already decrypted its memory.
+Table~\ref{tab:costs} gives the measured time of each step on each calibrated machine class.
 
 \subsection{Remote attestation}
 \label{sec:bg-attest}
 
-A TPM is a separate chip, or part of the processor's firmware, that records a hash of each stage of the software a
-machine boots and signs that record with a key that never leaves it~\cite{tcg2019tpm}. The signed record is a \emph{quote}.
-A \emph{verifier} checks the signature, checks that the signing TPM carries its manufacturer's certificate, and
-compares the recorded hashes with the expected values for the published image~\cite{rfc9334,schear2016keylime}. A key
-service that trusts the verifier releases a key to a machine only after the verifier has accepted its quote.
-
-Attestation has three limits that the design must cover. It holds for one boot: after a restart the machine must
-attest again and has lost every key. It shows what the machine booted, not that the machine keeps working: an attested
-machine can lose power, and its owner can drop its network traffic. It does not protect memory from an attacker with
-physical access and equipment; attacks that extract secrets from firmware TPMs with such access have been
-demonstrated~\cite{jacob2023faultpm}.
+A TPM is a separate chip, or part of the processor's firmware, that records a hash of each boot stage and signs the
+record with a key that never leaves it~\cite{tcg2019tpm}. The signed record is a \emph{quote}. A \emph{verifier}
+checks its signature, the TPM manufacturer's certificate chain and the hashes of the published image.
+Attestation has three limits. It holds for one boot. It shows what the machine booted, not that the machine keeps
+working: an attested machine can lose power, and its owner can drop its traffic. It does not protect memory from an
+attacker with physical access, who can extract secrets from firmware TPMs~\cite{jacob2023faultpm}.
 
 \subsection{How volunteer machines fail}
 \label{sec:bg-fail}
 
-A session ends when the owner restarts the machine or switches it off. The scheduler receives no warning unless the
-owner uses the image's shutdown request (a notice). Section~\ref{sec:method} describes the availability data we use: in
-it, a host is available \VTraceIntervalMedianLoMin--\VTraceIntervalMedianHiMin{} minutes at a time and for
-\VTraceAvailableLoPct--\VTraceAvailableHiPct\% of a week (Table~\ref{tab:traces}); the available share is the fraction
-of the recorded week in which a host is available, averaged over hosts.
+A session ends when the owner restarts or switches off the machine. The scheduler receives no warning unless the
+owner uses the image's shutdown request (a notice). In the availability trace, a host is available
+\VTraceIntervalMedianLoMin--\VTraceIntervalMedianHiMin{} minutes at a time and for
+\VTraceAvailableLoPct--\VTraceAvailableHiPct\% of a week (Section~\ref{sec:method}). A worker can fail an invocation
+in three ways. In a \emph{crash}, its liveness messages (heartbeats) stop. In a \emph{dropped result}, the machine
+stays attested and keeps sending heartbeats, but the result never arrives. In a \emph{late result}, the result arrives
+after the deadline. Heartbeats detect only the first; failures in which a component remains reachable without
+finishing work are common~\cite{huang2017gray}. An invocation that no holder can finish before its deadline is
+\emph{rejected}; it counts as missed.
 
-A worker can fail an invocation in three ways. In a \emph{crash}, the machine stops; its periodic liveness messages
-(heartbeats) stop as well. In a \emph{dropped result}, the machine stays attested and keeps sending heartbeats, and
-the result of an invocation never arrives, because the owner filters the traffic or the home network loses it.
-In a \emph{late result}, the result arrives after the deadline. Heartbeats detect only the first; failures in which a
-component stays reachable while its work does not complete are known to dominate incidents in large
-systems~\cite{huang2017gray}. Only the absence of the result itself shows the second and third.
-
-The tenant sets the deadline of a function's synchronous invocations when it deploys the function. The scheduler is
-told the deadline and estimates everything else: the execution time on each worker, the transfer time over the
-worker's link, and the time to start a sandbox. A failure must be detected and repaired inside the deadline. Repair
-means running the invocation again on another worker, which is safe only if the function may run twice for one
-request; the tenant declares this per function, as serverless platforms that retry already
-require~\cite{awslambdaretries}.
+The tenant sets the deadline of a function's synchronous invocations. The scheduler is told the deadline and
+estimates the rest: execution time on each worker, transfer time and start-up time. Repair means running the
+invocation again on another worker, which is safe only if the function may run twice for one request; the tenant
+declares this per function, as platforms that retry already require~\cite{awslambdaretries}.
 
 \subsection{Capacity of a worker}
 \label{sec:bg-capacity}
 
 A worker runs at most as many invocations at once as its \emph{concurrency limit}. Each sandbox has one virtual
 processor. We assume that an owner donates 75\% of its hardware threads, 60\% of its memory and 20\% of its disk;
-these shares are not measured. The concurrency limit is the smaller of 75\% of the hardware threads (rounded down,
-at least 1) and the donated memory divided by the memory of the largest sandbox (1~GiB, rounded down, at least 1).
-Invocations that run together slow each other. We measure the slowdown per machine and function for every number of
-concurrent sandboxes up to the physical core count (Section~\ref{sec:method}). A sandbox is admitted only if its
-memory fits in the worker's donated memory. Table~\ref{tab:capacity} gives the hardware threads, physical cores,
-concurrency limit, memory and measured slowdown of each calibrated machine.
+these shares are not measured. The limit is the smaller of 75\% of the hardware threads (rounded down, at least 1) and
+the donated memory divided by the largest sandbox memory (1~GiB, rounded down). Invocations that run together slow
+each other; Table~\ref{tab:capacity} gives the measured slowdown and the hardware of each calibrated machine.
 
 \subsection{Problem statement}
 \label{sec:bg-problem}
 
 Given functions with request rates that change over the day, deadlines and holder budgets, and workers that differ in
 speed, attest when they arrive, and leave without notice, the scheduler decides (i)~which workers hold each function's
-key, keep its warm sandboxes and reserve concurrency for it, and (ii)~which worker runs each invocation and when an
-invocation runs a second time. The goals are measurable: the share of synchronous invocations answered correctly
-within their deadline; at no time are there more key holders of a function than its holder budget; and no forged
-result from a class-P worker is accepted beyond the detection probability of the sampled audit, which
-Section~\ref{sec:trust} states.
+key, keep its warm sandboxes and reserve concurrency, and (ii)~which worker runs each invocation and when an invocation
+runs a second time. The goals are measurable: deadlines met; at no time are there more key holders of a function than
+its holder budget; and no forged result from a class-P worker is accepted beyond the detection probability of the
+sampled audit (Section~\ref{sec:trust}).

@@ -21,6 +21,10 @@ OUT_EPISODES = REPO_ROOT / "manuscript" / "generated" / "tab_episodes.tex"
 OUT_R07 = REPO_ROOT / "manuscript" / "generated" / "tab_r07.tex"
 OUT_MAIN_FIGURE = REPO_ROOT / "manuscript" / "figures" / "main.pdf"
 OUT_REGION_FIGURE = REPO_ROOT / "manuscript" / "figures" / "region.pdf"
+OUT_HOLDERS_FIGURE = REPO_ROOT / "manuscript" / "figures" / "holders.pdf"
+OUT_LOAD_FIGURE = REPO_ROOT / "manuscript" / "figures" / "load.pdf"
+OUT_FORGE_FIGURE = REPO_ROOT / "manuscript" / "figures" / "forge.pdf"
+OUT_SENS_FIGURE = REPO_ROOT / "manuscript" / "figures" / "sensitivity.pdf"
 OUT_MACROS_MD = REPO_ROOT / "experiments" / "analysis" / "RESULTS_MACROS.md"
 
 
@@ -81,4 +85,21 @@ def write() -> list[Path]:
     OUT_MAIN_FIGURE.write_bytes(final_figures.main_figure())
     OUT_REGION_FIGURE.parent.mkdir(parents=True, exist_ok=True)
     OUT_REGION_FIGURE.write_bytes(final_figures.region_figure())
-    return [OUT_R01, OUT_R03, OUT_LOAD, OUT_EPISODES, OUT_R07, OUT_MAIN_FIGURE, OUT_REGION_FIGURE, OUT_MACROS_MD]
+    OUT_HOLDERS_FIGURE.write_bytes(final_figures.holders_figure())
+    OUT_LOAD_FIGURE.write_bytes(final_figures.load_figure())
+    OUT_FORGE_FIGURE.write_bytes(final_figures.forge_figure())
+    OUT_SENS_FIGURE.write_bytes(final_figures.sensitivity_figure())
+    return [
+        OUT_R01,
+        OUT_R03,
+        OUT_LOAD,
+        OUT_EPISODES,
+        OUT_R07,
+        OUT_MAIN_FIGURE,
+        OUT_REGION_FIGURE,
+        OUT_HOLDERS_FIGURE,
+        OUT_LOAD_FIGURE,
+        OUT_FORGE_FIGURE,
+        OUT_SENS_FIGURE,
+        OUT_MACROS_MD,
+    ]
