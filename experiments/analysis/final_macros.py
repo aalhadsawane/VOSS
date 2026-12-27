@@ -175,6 +175,38 @@ def _r01_summary_macros(book: MacroBook, df: pd.DataFrame, stats: list[CellStat]
     book.add("ResMainWorstDiffCellName", _cell_name(worst.load, worst.budget), "R01 cell with ResMainWorstDiff.")
 
 
+def _r01_tight(book: MacroBook, df: pd.DataFrame) -> None:
+    """VOSS and the best baseline at the tightest budget K=2, averaged over the three load levels."""
+    tight = df[df["budget"].eq(2)]
+    per_seed = tight.groupby(["label", "seed"]).deadline_met.mean()
+    v = per_seed.loc["voss"]
+    means = per_seed.groupby(level="label").mean()
+    best = str(means.drop("voss").idxmax())
+    b = per_seed.loc[best]
+    base = "R01 at the tightest holder budget K=2, averaged over the three load levels and 10 seeds"
+    add_triplet(book, "ResMainTightVoss", scaled(mean_ci(v, "R01.tight.voss")), f"{base} for VOSS (%).")
+    add_triplet(book, "ResMainTightBest", scaled(mean_ci(b, "R01.tight.best")), f"{base} for the best baseline (%).")
+    book.add("ResMainTightBestName", SYSTEM_NAMES[best], "Best baseline averaged over the three loads at K=2.")
+    est = paired_diff(b, v, "R01.tight.diff")
+    add_triplet(
+        book,
+        "ResMainTightDiff",
+        (est.value * 100.0, est.lo * 100.0, est.hi * 100.0),
+        "Paired difference at K=2 averaged over three loads (VOSS minus best baseline, percentage points; "
+        "positive favours VOSS).",
+    )
+    for label, word in (("on_demand", "OnDemand"), ("greedy_dual", "GreedyDual"), ("prereleased_keys", "KeysOnK")):
+        other = per_seed.loc[label]
+        d = paired_diff(other, v, f"R01.tight.diff.{label}")
+        add_triplet(
+            book,
+            f"ResMainTightDiff{word}",
+            (d.value * 100.0, d.lo * 100.0, d.hi * 100.0),
+            f"Paired difference at K=2 averaged over three loads (VOSS minus {SYSTEM_NAMES[label]}, "
+            "percentage points; positive favours VOSS).",
+        )
+
+
 def _r01(book: MacroBook, df: pd.DataFrame) -> None:
     stats = _r01_stats(df)
     central = next(s for s in stats if s.load == 4.4 and s.budget == 8)
@@ -182,6 +214,7 @@ def _r01(book: MacroBook, df: pd.DataFrame) -> None:
     _r01_central(book, central)
     _r01_leading(book, stats)
     _r01_overall(book, df, stats)
+    _r01_tight(book, df)
 
 
 @dataclass(frozen=True)

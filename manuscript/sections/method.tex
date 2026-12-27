@@ -1,51 +1,43 @@
-% Outline (WRITING_SPEC.md §3 row 5). What is real and what is modelled; machines and calibration; workload and
-% traces with splits; network data; systems compared with deviations; experiments table; metrics and estimators.
-% No results.
+% Outline (WRITING_SPEC.md §3 row 5). What is real and modelled; machines and calibration; traces and network;
+% systems compared with deviations; settings and metrics. No results.
 \section{Methodology}
 \label{sec:method}
 
 \subsection{What is real and what is modelled}
 \label{sec:real}
 
-The scheduler, the run-time model, request placement, failure handling and every compared policy are the code that
-would run in a deployment; in the experiments they run inside a deterministic discrete-event simulator. The simulator
-models the network, the sessions of workers, the verifier, the tenant key service, the attestation exchange, key
-release and the execution of invocations. Every cost that the model charges comes from measurements of the real
-software stack on real machines: boot and attestation, sandbox boot, snapshot restore per disk type, each function's
-execution time per input size, and the slowdown of invocations that run together. The cryptographic checks themselves
-are modelled, not run: a simulated verifier accepts a worker of a permitted class, a simulated session certificate and
-receipt are identifiers, and a result digest is an abstract label compared for equality. The measured key release, TPM unseal and
-decryption costs are not charged; the key-release row appears in Table~\ref{tab:costs} for reference, and the model
-charges the key-service check instead. Every decision of the scheduler delays the simulation by the time that decision took on a stated
-processor (Section~\ref{sec:res-scale}). Two runs with the same configuration and seed produce identical logs, and
-each reported run is identified by a hash of its logs. No multi-worker emulation on real hardware was run; the
-reported evaluation is the simulator. The measurements cover single-machine costs, and placement, session churn and
-pool behaviour are not validated against a multi-worker deployment.
+The scheduling policies and the protocol state machines (worker, router, verifier, key service and scheduler) are the
+code that runs inside a deterministic discrete-event simulator. The simulator replays the arrival, session and network
+traces and executes invocations on modeled workers. Costs that it charges come from measurements of the real software
+stack on real machines: boot and attestation, sandbox boot, snapshot restore per disk type, function execution time
+per input size and co-run slowdown. Cryptographic checks are modelled, not run: a simulated verifier accepts a worker
+of a permitted class, session certificates and receipts are identifiers, result digests are abstract labels compared
+for equality, and the key service enforces the holder budget. The measured key-release, TPM-unseal and decryption
+costs are not charged; the model charges the key-service check, and the key-release row in Table~\ref{tab:costs} is
+shown for reference. Scheduler decisions delay the simulation by a modelled time cost, and a few
+small protocol costs (TLS setup and per-message processing) are simulator defaults instead of measured values. Two runs with the same configuration and seed produce identical logs. No worker image
+was booted and no multi-worker emulation on real hardware was run; the reported evaluation is the simulator, and
+placement, session churn and pool behaviour are not validated against a deployment.
 
 \subsection{Machines and calibration}
 \label{sec:calib}
 
-Table~\ref{tab:machines} lists the calibrated machine classes: \VMachCount{} machines and \VMachProcClasses{}
-processor classes, with the first machine contributing one class per disk type. The first row, the machine with the
-NVMe disk, is the reference class. The two machines are node02
-(12th-generation Intel Core i7-12700, 64 GB of memory, NVMe and SATA hard disks) and node04 (Intel Core i7-4790S,
-8 GB of memory, SATA hard disk). One script measures each machine with fixed sample counts, on an idle machine with
-the performance governor, using the same Firecracker release and guest kernel on every machine. No node booted the
-real image. We measure execution, start-up and attestation times with the stack the image runs, not by booting the
-image.
-
-We measure each function of the SeBS benchmark suite~\cite{copik2021sebs} at \VMachSizesLo{} to \VMachSizesHi{} input
-sizes with \VMachRuns{} runs per size (\VMachFns{} functions and \VMachPairs{} function--input pairs), from the
-committed measurements. Table~\ref{tab:costs} gives the measured cost of each start-up step. No calibrated machine had
-memory encryption enabled, so every worker runs at the measured speed without it and no simulated owner is of class M.
-We do not measure the cost of memory encryption. The smaller machine has no TPM, so in the simulation its workers
-use the first machine's measured TPM steps; it supplies \VFleetNoTpmPct\% of the simulated workers. Unless stated,
-each simulated owner is of class S; the experiment on forged results gives a stated share of workers to class P.
+Table~\ref{tab:machines} lists the calibrated classes: \VMachCount{} machines and \VMachProcClasses{} processor
+classes, with the first machine contributing one class per disk type; its first row is the reference class. The two
+machines are node02 (Intel Core i7-12700, 64~GB, NVMe and SATA hard disks) and node04 (Intel Core i7-4790S, 8~GB, SATA
+hard disk). One script measures each machine with fixed sample counts, on an idle machine with the performance
+governor and the same Firecracker release and guest kernel. No node booted the real image; we measure execution,
+start-up and attestation times with the stack the image runs. We measure each SeBS function~\cite{copik2021sebs} at
+\VMachSizesLo{} to \VMachSizesHi{} input sizes with \VMachRuns{} runs per size (\VMachFns{} functions and
+\VMachPairs{} function--input pairs). Table~\ref{tab:costs} gives the measured cost of each start-up step, and
+Table~\ref{tab:capacity} the hardware and measured co-run slowdown. No machine had memory encryption enabled, so no
+simulated owner is of class~M and we do not measure its cost. The smaller machine has no TPM, so its workers use the
+reference machine's measured TPM steps; it supplies \VFleetNoTpmPct\% of simulated workers. Unless stated, each
+simulated owner is of class~S; the forged-results experiment gives a stated share of workers to class~P.
 
 \begin{table}[t]
-\caption{Calibrated machine classes. Memory is the usable memory reported by the operating system. The first two
-rows are the two disk classes of one machine. The third row is a machine without a TPM, so its TPM steps are the
-first machine's.}
+\caption{Calibrated machine classes. Memory is usable memory reported by the operating system. The first two rows
+are the disk classes of one machine; the third is a machine without a TPM, so its TPM steps are the first machine's.}
 \label{tab:machines}
 \footnotesize
 \setlength{\tabcolsep}{3pt}
@@ -57,11 +49,9 @@ first machine's.}
 
 \begin{table}[t]
 \caption{Measured cost of each start-up step per calibrated machine class. TPM steps on a machine without a TPM are
-the first machine's measured values. The session-establish row sums the measured steps the model charges (boot to
-kernel, user space, TPM quote and verifier check); the measured power-on row includes an agent start-up interval that
-the model does not charge. Key release, TPM unseal and decryption are measured but not charged; the key-service check
-is charged. Snapshot load is the time to load the snapshot; reads of the pages the function touches are modelled
-separately.}
+the first machine's measured values. Session establish sums the measured steps the model charges (boot to kernel,
+user space, TPM quote and verifier check); measured power-on includes an agent start-up interval not charged. Key
+release, TPM unseal and decryption are measured but not charged; the key-service check is charged.}
 \label{tab:costs}
 \small
 \begin{tabular}{@{}P{52mm}rrr@{}}
@@ -71,10 +61,9 @@ separately.}
 \end{table}
 
 \begin{table}[t]
-\caption{Hardware threads, physical cores, concurrency limit, memory and measured slowdown when several sandboxes
-run together on each calibrated machine. Slowdown is the median ratio of the execution time with $n$ concurrent
-sandboxes to the time with one, with the range over functions in parentheses. The last row gives the number of
-functions measured at 2 and at the physical core count.}
+\caption{Hardware threads, physical cores, concurrency limit, memory and measured slowdown on each calibrated machine.
+Slowdown is the median ratio of execution time with $n$ concurrent sandboxes to time with one, with the range over
+functions in parentheses; the last row gives the functions measured at 2 and at the physical core count.}
 \label{tab:capacity}
 \small
 \begin{tabular}{@{}P{38mm}rr@{}}
@@ -83,156 +72,96 @@ functions measured at 2 and at the physical core count.}
 \end{tabular}
 \end{table}
 
-The share of each machine class among workers follows the hardware of machines that volunteer today. We take the
-\VBoincRosettaActive{} hosts that recently contacted Rosetta@home, from the project's public host
-list~\cite{boincstats}, count them by processor count and memory, and assign each group to the nearest calibrated
-machine. Table~\ref{tab:fleet} lists the assignment and each class's share of the hosts.
-
-\begin{table}[t]
-\caption{Assignment of the survey hosts to the calibrated machine classes. A host is assigned to the nearest class by
-the Euclidean distance in log2 processor count and log2 memory, where one step is a doubling of either.
-\VFleetUnrepresentedPct\% of hosts are farther than \VFleetRadius{} step from every class, and \VFleetNonXPct\% are
-not x86.}
-\label{tab:fleet}
-\small
-\begin{tabular}{@{}lrrr@{}}
-\toprule
-Machine class & Logical CPUs & Memory (GiB) & Share of hosts (\%) \\
-\midrule
-\input{generated/fleet}
-\end{tabular}
-\end{table}
-
-The run-time model of Section~\ref{sec:prov} is the scheduler's model of each invocation. In the evaluation, the
-true run time has no persistent per-worker effect: it is the function's measured time on its machine class, multiplied
-by the measured co-run slowdown at the nearest measured concurrency level and by a log-normal repeat-measurement factor
-drawn for each attempt. The class-ratio prior of the model starts at zero.
+The share of each class follows the hardware of machines that volunteer today: we take \VBoincRosettaActive{} hosts
+from the Rosetta@home public host list~\cite{boincstats}, count them by processor count and memory, and assign each
+group to the nearest calibrated class by Euclidean distance in log2 processor count and log2 memory. \VFleetUnrepresentedPct\% of hosts are
+farther than one doubling from every class and \VFleetNonXPct\% are not x86. In the evaluation the true run time has no
+persistent per-worker effect: it is the function's measured time on its machine class, multiplied by measured co-run
+slowdown at the nearest measured concurrency level and by a log-normal repeat-measurement factor for each attempt.
 
 \subsection{Workload, availability and network data}
 \label{sec:traces}
 
-\paragraph{Invocations.} Request arrivals come from the Azure Functions trace of 2019~\cite{shahrad2020wild}. For
-each of two disjoint sets of days we sample \VAzureFnPerSplit{} functions in ten groups by invocation rate, and replay
-their per-minute invocation counts as random (Poisson) arrivals within each minute. A function is synchronous if its
-trigger in the trace is HTTP. The trace gives no code, so each trace function executes as the measured function whose
-execution time is nearest to the trace function's on a logarithmic scale; execution times always come from the
-calibration, never from the trace.
+Request arrivals come from the Azure Functions trace of 2019~\cite{shahrad2020wild}. For each of two disjoint day sets
+we sample \VAzureFnPerSplit{} functions in ten groups by invocation rate and replay per-minute counts as Poisson
+arrivals within each minute. A function is synchronous if its trace trigger is HTTP. The trace contains no code, so
+each trace function executes as the measured function whose execution time is nearest on a logarithmic scale.
 
-\paragraph{Sessions.} Worker availability comes from the SETI@home trace of the Failure Trace
-Archive~\cite{javadi2013fta,javadi2009seti}, which records for each host the intervals in which its processor was
-available to the project. Each worker replays one host's week. We use two weeks of the trace six months apart,
-\VSetiHostsPerSplit{} hosts each. Three limits apply. The trace is from 2007--2009. It records that the processor was
-free, which is narrower than the machine being on. The archived copy of the trace that we could retrieve is truncated,
-and we use the hosts it contains in full. Table~\ref{tab:traces} compares the interval-length distribution of the
-two weeks with the published fit.
-
-\begin{table}[t]
-\caption{Availability intervals of the two trace weeks, against the published fit of the same trace
-[Javadi et al., Table~3]~\cite{javadi2009seti}. Shape and scale are parameters of a Weibull distribution, a common fit for lifetimes. The published fit covers all
-hosts of the trace. Ours cover the week-clipped intervals of the hosts we use, and the paper does not claim to reproduce it.}
-\label{tab:traces}
-\small
-\begin{tabular}{@{}lrrrrr@{}}
-\toprule
-\input{generated/tab_trace}
-\end{tabular}
-\end{table}
-
-\paragraph{Network.} A worker's download rate, upload rate and latency to its ISP are drawn together from the
-measurements of fixed broadband in Ookla's open dataset for the first quarter of 2024~\cite{ookla2024}, taken within
-\VOoklaRadiusKm{}~km of the worker's city. Workers and clients are distributed over cities in proportion to population
-in the United Nations' World Urbanization Prospects~\cite{wup2025}. Delay between cities is the great-circle distance
-at the speed of light in fibre multiplied by \VRouteFactor{}, the slope fitted to the median delay between pairs of
-servers in a public measurement of pings between cities~\cite{wonderproxy2020}. The scheduler does not see each
-worker's measured link; its own estimate uses a fixed route factor of 1.3 and a fixed last mile of 20~ms, while the
-simulated links use the measured route factor and per-worker last mile.
-
-\paragraph{Development and evaluation data.} The scheduler was developed on one set of trace days and one trace week.
-Every result in Section~\ref{sec:results} comes from the other set and the other week, which we call the evaluation
-traces, on which each experiment ran once.
+Worker availability comes from the SETI@home trace of the Failure Trace Archive~\cite{javadi2013fta,javadi2009seti}.
+Each worker replays one host's week; we use two weeks six months apart, \VSetiHostsPerSplit{} hosts each. The trace is
+from 2007--2009, records that the processor was free (narrower than the machine being on), and the archived copy is
+truncated; we use the hosts it contains in full. A worker's download rate, upload rate and latency are drawn from
+Ookla fixed-broadband measurements for 2024~\cite{ookla2024} within \VOoklaRadiusKm{}~km of its city. Workers and
+clients are placed over cities in proportion to population in the United Nations' World Urbanization
+Prospects~\cite{wup2025}. Delay between cities is great-circle distance at fibre speed multiplied by \VRouteFactor{},
+fitted to median ping delay between cities~\cite{wonderproxy2020}. The scheduler does not see each worker's measured
+link; its estimate uses a fixed route factor of 1.3 and a last mile of 20~ms. The scheduler was developed on one set of
+trace days and one trace week; every result in Section~\ref{sec:results} uses the other set and week.
 
 \subsection{Systems compared}
 \label{sec:systems}
 
-Every system runs on the architecture of Section~\ref{sec:design} with the same holder budget, the same request
-placement inputs, the same measured costs and the same worker capacity; systems differ only in the policy named and
-in the deviations listed in Table~\ref{tab:systems}.
+Every system runs on the architecture of Section~\ref{sec:design} with the same holder budget, placement inputs,
+measured costs and worker capacity; systems differ only in the named policy and the deviations in
+Table~\ref{tab:systems}.
 
 \begin{table}[t]
 \caption{Systems compared. Each runs under the same holder budget $K$, cost model and worker capacity.}
 \label{tab:systems}
 \small
-\begin{tabular}{@{}P{28mm}P{45mm}P{58mm}@{}}
+\begin{tabular}{@{}P{26mm}P{43mm}P{60mm}@{}}
 \toprule
 System & Source & Deviation from the source \\
 \midrule
 \multicolumn{3}{@{}l}{\emph{Provisioning}} \\
 On demand & prepares nothing & none \\
 Fixed keep-alive & 10-minute timer~\cite{shahrad2020wild} & keys follow first use and are held until the session ends \\
-Hybrid histogram & Shahrad et al.~\cite{shahrad2020wild} & one histogram per function (each application has one
-  function); idle times outside the histogram use the fixed timer instead of a time-series forecast; a sample needs
-  10 observations and more than 20\% out-of-range idle times triggers the fallback (the source gives neither value) \\
-Autoscaler & Knative pod autoscaler, default settings~\cite{knativekpa} & one invocation per sandbox; provisions every
-  2~s (the Knative default, against 30~s for \voss{}); sandboxes placed on key holders first, then on the most reliable workers \\
+Hybrid histogram & Shahrad et al.~\cite{shahrad2020wild} & one histogram per function; idle times outside it use the
+  fixed timer instead of a time-series forecast; sample minimum 10, out-of-range fallback 20\% (the source gives neither value) \\
+Autoscaler & Knative pod autoscaler, defaults~\cite{knativekpa} & one invocation per sandbox; provisions every 2~s
+  (Knative default; \voss{} uses 30~s); sandboxes placed on key holders first, then most reliable workers \\
 Greedy-dual keep-alive & FaaSCache~\cite{fuerst2021faascache} & cold-start cost is the measured initialisation time \\
-Eviction-aware placement & Zhang et al.~\cite{zhang2021harvest}: packs each function onto a small set of machines,
-  no new invocations after an eviction notice & every system sees the same candidate workers from consistent hashing; occupied cores in place
-  of CPU and memory utilisation; a session's end notice in place of the eviction notice \\
-Keys on $K$ workers & the $K$ most reliable eligible workers hold each key; no choice of warm sandboxes or
-  snapshots & none; selects holders by worker reliability alone \\
+Eviction-aware placement & Zhang et al.~\cite{zhang2021harvest} & same candidate workers from consistent hashing;
+  occupied cores instead of CPU and memory utilisation; session end notice instead of eviction notice \\
+Keys on $K$ workers & the $K$ most reliable eligible workers hold each key; no choice of warm sandboxes & selects
+  holders by worker reliability alone \\
 \midrule
 \multicolumn{3}{@{}l}{\emph{Failure handling}} \\
-Fixed timeout & timeout at the deadline and one retry & none \\
+Fixed timeout & timeout at the deadline; a retry is attempted only if it still fits the deadline & none \\
 Consecutive failures & Envoy outlier detection, defaults~\cite{envoyoutlier} & a timeout counts as a failure \\
-Second request & Dean and Barroso~\cite{dean2013tail}: second request after the observed 95th-percentile latency,
-  to any worker & the timer is the deadline until the scheduler has observed 20 latencies of a function, then the observed 95th percentile \\
+Second request & Dean and Barroso~\cite{dean2013tail} & timer is the deadline until 20 observed latencies, then
+  the observed 95th percentile \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\subsection{Experiments and metrics}
+The fixed timeout has no prediction: it expires at the deadline, and its one retry is attempted only when the deadline
+still leaves time for another attempt.
+
+\subsection{Settings and metrics}
 \label{sec:metrics}
 
-Every run simulates \VRunWorkers{} workers (the worker pool) for \VRunHours{} hours, of which the first \VRunWarmupHours{} are
-warm-up and are not measured; the warm-up is at least as long as the longest learning window of any compared policy.
-Table~\ref{tab:experiments} lists the experiments.
+Every run simulates \VRunWorkers{} workers (unless pool size is varied) for \VRunHours{} hours, with the first
+\VRunWarmupHours{} hours of warm-up not measured; warm-up is at least as long as the longest learning window of any
+compared policy. The default runs use \VRunMeasuredHours{} measured hours, the evaluation traces, the calibrated
+classes of Table~\ref{tab:machines} and seeds \VRunSeedLo--\VRunSeedHi. The experiments vary the provisioning system,
+holder budget $K \in \{2,4,8,16\}$ and none, three load levels, pool size, notice share, dropping owners, class-P
+owners, one provisioning element at a time, and one constant or assumption at a time (Sections~\ref{sec:res-main}--
+\ref{sec:res-sens}).
+
+A load level multiplies every trace function's per-minute invocation count; 1.0 replays the trace as recorded, and the
+experiments use 2.2, 4.4 and 6.3 (low, middle and high). Load matters at the level of one function: its invocations can
+run only on its key holders. Table~\ref{tab:load} reports, for \voss{} at each load and holder budget, pool utilisation
+(time-averaged busy concurrency over capacity of attested workers) and per-function utilisation relative to its key
+holders, weighted by invocations. Pool utilisation ranges from \VResLoadPoolMin\% to \VResLoadPoolMax\%; median
+per-function utilisation ranges from \VResLoadFnMedianMin\% to \VResLoadFnMedianMax\%. The summaries record the same
+value for the median and the 95th percentile of per-function utilisation, so the upper tail is not reported.
 
 \begin{table}[t]
-\caption{Experiments. All use \VRunWorkers{} workers unless the pool size is varied, \VRunMeasuredHours{} measured
-hours after \VRunWarmupHours{} hours of warm-up, the evaluation traces, the \VMachClasses{} machine classes of
-Table~\ref{tab:machines}, and seeds \VRunSeedLo--\VRunSeedHi.}
-\label{tab:experiments}
-\small
-\begin{tabular}{@{}P{30mm}P{82mm}P{14mm}@{}}
-\toprule
-Section & Varied & Seeds \\
-\midrule
-\ref{sec:res-main}, \ref{sec:res-mechanism} & provisioning system; holder budget $K \in \{2,4,8,16\}$ and none; three load levels & \VRunSeedLo--\VRunSeedHi \\
-\ref{sec:res-region} & pool size; load; share of sessions that end with notice & \VRunSeedLo--\VRunSeedHi \\
-\ref{sec:res-drop} & share of owners who drop or delay results; failure-handling policy & \VRunSeedLo--\VRunSeedHi \\
-\ref{sec:res-forge} & share of class-P owners; fraction of results they forge; audit probability & \VRunSeedLo--\VRunSeedHi \\
-\ref{sec:res-ablation} & one element of provisioning removed at a time & \VRunSeedLo--\VRunSeedHi \\
-\ref{sec:res-sens} & deadline multiple; share of functions that may run twice; rotation period; swept constants; machine mix & \VRunSeedLo--\VRunSeedHi \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\paragraph{Load.} The trace's functions run for fractions of a second, so the pool as a whole is lightly used at
-any load that one run can simulate. A load level multiplies every trace function's per-minute invocation count; 1.0
-replays the trace as recorded, and the experiments use 2.2, 4.4 and 6.3, called low, middle and high. Load matters at
-the level of one function: its invocations can run only on its key holders. Table~\ref{tab:load} reports, for \voss{} at each load level and holder budget, the pool utilisation
-(time-averaged busy concurrency over the concurrency capacity of attested workers) and the per-function utilisation
-of each function relative to the capacity of its key holders, weighted by invocations. Pool utilisation ranges from
-\VResLoadPoolMin\% to \VResLoadPoolMax\% across the \VResMainCells{} combinations, and the invocation-weighted
-median per-function utilisation ranges from \VResLoadFnMedianMin\% to \VResLoadFnMedianMax\%. In these runs the 95th percentile of per-function utilisation equals the median, so the upper tail is not
-reported.
-
-\begin{table}[t]
-\caption{Pool and per-function utilisation of \voss{} by load and holder budget $K$. Pool utilisation is
-time-averaged busy concurrency over the capacity of attested workers; the function column is the invocation-weighted
-median of per-function utilisation relative to its key holders. The 95th percentile equals the median in these runs, so it is omitted. \VResCentralWorkers{} workers, \VRunWarmupHours{}~h of warm-up and
-\VRunMeasuredHours{} measured hours, evaluation traces, calibrated fleet, seeds \VRunSeedLo--\VRunSeedHi; each
-value is a mean over seeds.}
+\caption{Pool and per-function utilisation of \voss{} by load and holder budget $K$; the function column is the
+invocation-weighted median relative to its key holders. The 95th percentile equals the median in these runs, so it is
+omitted. \VResCentralWorkers{} workers, \VRunWarmupHours{}~h warm-up, \VRunMeasuredHours{} measured hours,
+evaluation traces, calibrated fleet, seeds \VRunSeedLo--\VRunSeedHi; values are means over seeds.}
 \label{tab:load}
 \small
 \begin{tabular}{@{}lrrr@{}}
@@ -241,16 +170,14 @@ value is a mean over seeds.}
 \end{tabular}
 \end{table}
 
-Each synchronous invocation has a deadline of five times its warm run time plus its input transfer time and 50~ms;
+Each synchronous invocation has a deadline of five times its warm run time plus input transfer time and 50~ms;
 Section~\ref{sec:res-sens} varies this multiple between 2 and 10. The scheduler is told the deadline and estimates
-the run time, transfer time and start-up time itself (Section~\ref{sec:bg-fail}).
-
-The primary metric is \emph{deadlines met}: the share of synchronous invocations whose correct result reaches the
-client within the deadline. An invocation that is lost and one that is late both count as missed. Latency percentiles
-include lost invocations at their deadline. Key holders are reported three ways: concurrent holders, distinct holders
-per key version, and key releases per hour. Comparisons between two systems are paired by seed; we report the mean
-difference with a 95\% bootstrap interval~\cite{efron1993bootstrap} and use Holm's step-down procedure to control the
-family-wise error over the reported comparisons. The reported comparisons are: at equal $K$, \voss{} against every
-provisioning baseline in deadlines met, and whether any system reaches 95\% of deadlines within the budget axis; the
-failure-handling policies under owners who drop work; forged answers and normal attempts per invocation; and whether
-any system meets 95\% in any combination of pool size and load.
+run time, transfer time and start-up time itself. Each provisioning decision considers at most the 40 busiest live
+workers, 20 busiest tenants and 50 busiest functions. The primary metric is \emph{deadlines met}: the share of synchronous
+invocations whose correct result reaches the client within the deadline. Lost and late invocations both count as
+missed; latency percentiles include lost invocations at their deadline. Comparisons between two systems are paired
+by seed; we report the mean difference with a 95\% bootstrap interval~\cite{efron1993bootstrap} and use Holm's
+step-down procedure. The reported comparisons are fixed in advance: at equal $K$, \voss{} against every provisioning
+baseline in deadlines met and whether any system reaches 95\% within the budget axis; failure-handling policies under
+dropping owners; forged answers and normal attempts per invocation; and whether any system meets 95\% over pool size
+and load.

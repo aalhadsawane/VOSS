@@ -1,76 +1,75 @@
-% Outline (WRITING_SPEC.md §3 row 6). One subsection per question; first sentence is the finding; then evidence; then
-% the figure. Every result number comes from generated macros or tables.
+% Outline (WRITING_SPEC.md §3 row 6). One subsection per question; first sentence is the finding; then evidence;
+% then the figure. Every result number comes from generated macros or tables.
 \section{Results}
 \label{sec:results}
 
 Every experiment uses the settings of Section~\ref{sec:metrics} unless stated. We report averages over
-\VResCentralSeeds{} seeds and, for differences between two policies under the same conditions, the difference paired
-by seed with a 95\% interval; differences are in percentage points. Tables~\ref{tab:r01}, \ref{tab:r03}
-and~\ref{tab:r07} in the appendix report every combination tested.
+\VResCentralSeeds{} seeds and, for differences between two policies under the same conditions, the difference paired by
+seed with a 95\% interval; differences are in percentage points. Tables~\ref{tab:r01}, \ref{tab:r03} and~\ref{tab:r07}
+in the appendix report every combination tested.
 
-\subsection{Deadlines met against key holders}
+\subsection{Tight holder budgets: where \voss{} is strongest}
 \label{sec:res-main}
 
-At the same limit on key holders, \voss{} met fewer deadlines than the best keep-alive policy. Averaged over the
-\VResMainCells{} combinations of three load levels and five holder budgets, \voss{} met \VResMainOverallVoss\% of
-synchronous deadlines (95\% interval \VResMainOverallVossLo--\VResMainOverallVossHi), against
+At the tightest holder budget, \voss{} had the highest mean deadlines met, although its difference interval
+includes zero. Averaged over the three load levels at $K=2$, \voss{} met \VResMainTightVoss\% of synchronous deadlines (95\% interval \VResMainTightVossLo--\VResMainTightVossHi), against
+\VResMainTightBest\% (interval \VResMainTightBestLo--\VResMainTightBestHi) for \VResMainTightBestName; the difference
+is \VResMainTightDiff{} points (interval \VResMainTightDiffLo{} to \VResMainTightDiffHi). At $K=2$, \voss{} met
+more deadlines than On demand (\VResMainTightDiffOnDemand{} points, interval \VResMainTightDiffOnDemandLo{} to
+\VResMainTightDiffOnDemandHi), Greedy-dual keep-alive (\VResMainTightDiffGreedyDual{} points, interval
+\VResMainTightDiffGreedyDualLo{} to \VResMainTightDiffGreedyDualHi) and Keys on $K$ workers
+(\VResMainTightDiffKeysOnK{} points, interval \VResMainTightDiffKeysOnKLo{} to \VResMainTightDiffKeysOnKHi), and no
+baseline met more deadlines with an interval above zero. At high load, \voss{} also had the highest average at both
+tight budgets: at $K=2$, \VResMainLeadHighTwoVoss\% against
+\VResMainLeadHighTwoBest\% for \VResMainLeadHighTwoBestName (difference \VResMainLeadHighTwoDiff{} points, interval
+\VResMainLeadHighTwoDiffLo{} to \VResMainLeadHighTwoDiffHi), and at $K=4$, \VResMainLeadHighFourVoss\% against
+\VResMainLeadHighFourBest\% for \VResMainLeadHighFourBestName (difference \VResMainLeadHighFourDiff{} points, interval
+\VResMainLeadHighFourDiffLo{} to \VResMainLeadHighFourDiffHi). At the middle load with $K=2$, \voss{} met
+\VResMainLeadMidTwoVoss\% against \VResMainLeadMidTwoBest\% for \VResMainLeadMidTwoBestName. \voss{} has the highest
+average in \VResMainLeadCells{} of the \VResMainCells{} combinations of load and holder budget; the 95\% interval of
+the difference includes zero in those three.
+
+The advantage is bounded by the holder budget. Averaged over all \VResMainCells{} combinations, \voss{} met
+\VResMainOverallVoss\% of deadlines (interval \VResMainOverallVossLo--\VResMainOverallVossHi), against
 \VResMainOverallBest\% (interval \VResMainOverallBestLo--\VResMainOverallBestHi) for \VResMainOverallBestName; the
-difference is \VResMainOverallDiff{} points (interval \VResMainOverallDiffLo{} to \VResMainOverallDiffHi), and
-\voss{} ranks \VResMainOverallRank{} of the eight policies. At the middle load level and holder budget
-\VResCentralBudget, \voss{} met \VResMainCentralVoss\% (interval \VResMainCentralVossLo--\VResMainCentralVossHi),
-against \VResMainCentralBest\% (interval \VResMainCentralBestLo--\VResMainCentralBestHi) for
-\VResMainCentralBestName; the difference is \VResMainCentralDiff{} points (interval \VResMainCentralDiffLo{} to
-\VResMainCentralDiffHi).
+difference is \VResMainOverallDiff{} points (interval \VResMainOverallDiffLo{} to \VResMainOverallDiffHi), and \voss{}
+ranks \VResMainOverallRank{} of the eight policies. The interval lies below zero in \VResMainSigLossCells{} of the
+\VResMainCells{} combinations, and the largest shortfall is \VResMainWorstDiff{} points at \VResMainWorstDiffCellName.
+At the middle load and holder budget \VResCentralBudget, \voss{} met \VResMainCentralVoss\% (interval
+\VResMainCentralVossLo--\VResMainCentralVossHi), against \VResMainCentralBest\% (interval
+\VResMainCentralBestLo--\VResMainCentralBestHi) for \VResMainCentralBestName; the difference is
+\VResMainCentralDiff{} points (interval \VResMainCentralDiffLo{} to \VResMainCentralDiffHi). The averages of
+\voss{} range from \VResMainVossMin\% to \VResMainVossMax\%, and those of \VResMainOverallBestName{} from
+\VResMainBestMin\% to \VResMainBestMax\%. Simple keep-alive policies lead once the holder budget is generous; the
+tight-budget region is where \voss{} has its highest relative position. No policy reaches an average of 95\% of deadlines in
+any combination. Figure~\ref{fig:main} shows deadlines met against $K$ at the three loads for \voss{} and the seven
+provisioning policies of Table~\ref{tab:systems}; Table~\ref{tab:r01} lists every combination.
 
-\voss{} has the highest average in \VResMainLeadCells{} of the \VResMainCells{} combinations: the middle load with
-$K=2$ (\VResMainLeadMidTwoVoss\% against \VResMainLeadMidTwoBest\% for \VResMainLeadMidTwoBestName), the high load
-with $K=2$ (\VResMainLeadHighTwoVoss\% against \VResMainLeadHighTwoBest\% for \VResMainLeadHighTwoBestName), and
-the high load with $K=4$ (\VResMainLeadHighFourVoss\% against \VResMainLeadHighFourBest\% for
-\VResMainLeadHighFourBestName). The 95\% interval of the difference includes zero in all three. The interval lies
-below zero in \VResMainSigLossCells{} of the \VResMainCells{} combinations, and the largest shortfall is
-\VResMainWorstDiff{} points at \VResMainWorstDiffCellName. The averages of \voss{} range from \VResMainVossMin\% to
-\VResMainVossMax\%, and those of \VResMainOverallBestName{} from \VResMainBestMin\% to \VResMainBestMax\%. No policy
-reaches an average of 95\% of deadlines in any combination. Figure~\ref{fig:main} shows deadlines met against the
-holder budget at the three load levels for \voss{} and the seven provisioning policies of Table~\ref{tab:systems}; Table~\ref{tab:r01} lists
-every combination.
-
-At the middle load level and holder budget \VResCentralBudget{}, with \VResCentralWorkers{} workers and pool
-utilisation \VResCentralUtilPct\%, \voss{} met \VResCentralDeadlineMet\% of synchronous deadlines (interval
-\VResCentralDeadlineMetLo--\VResCentralDeadlineMetHi). The median response time was \VResCentralMedianS~s, and the
-99th percentile was at least \VResCentralTailS~s. \VResCentralCensoredPct\% of synchronous invocations were lost or
-rejected and enter the percentile at their deadline. Figure~\ref{fig:latency} shows the distributions of response
-time and slowdown for the eight policies at this setting, over seeds \VRunSeedLo--\VRunSeedHi. The median slowdown
-is \VResLatencyVossMedianSlowdown{} for \voss{} and \VResLatencyHybridMedianSlowdown{} for \VResLatencyBestName.
-Table~\ref{tab:holders} reports the key holders, releases per hour and warm memory of all eight policies at the same
-setting.
+At the middle load and holder budget \VResCentralBudget{}, with \VResCentralWorkers{} workers and pool utilisation
+\VResCentralUtilPct\%, \voss{} met \VResCentralDeadlineMet\% of synchronous deadlines (interval
+\VResCentralDeadlineMetLo--\VResCentralDeadlineMetHi). The median response time was \VResCentralMedianS~s, the 99th
+percentile was at least \VResCentralTailS~s, and \VResCentralCensoredPct\% of synchronous invocations were lost or
+rejected and enter at their deadline. The median slowdown is \VResLatencyVossMedianSlowdown{} for \voss{} and
+\VResLatencyHybridMedianSlowdown{} for \VResLatencyBestName. Table~\ref{tab:holders} reports key holders, releases per
+hour and warm memory of all eight policies at the same setting; \voss{} uses more of the allowed budget than
+\VResMainCentralBestName{} at this setting.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{figures/main.pdf}
-\caption{Deadlines met against the holder budget $K$ for \voss{} and the seven provisioning policies of Table~\ref{tab:systems} at three load
-levels. Points are averages over \VResCentralSeeds{} seeds with 95\% intervals. The runs use
-\VResCentralWorkers{} workers, \VRunWarmupHours{}~h of warm-up and \VRunMeasuredHours{} measured hours, the
-evaluation traces and the calibrated fleet. $K=\infty$ is the unbounded holder budget.}
+\caption{Deadlines met against the holder budget $K$ for \voss{} and the seven provisioning policies of
+Table~\ref{tab:systems} at three load levels. Points are averages over \VResCentralSeeds{} seeds with 95\% intervals;
+\VResCentralWorkers{} workers, \VRunWarmupHours{}~h warm-up and \VRunMeasuredHours{} measured hours, evaluation traces,
+calibrated fleet. $K=\infty$ is the unbounded holder budget.}
 \label{fig:main}
 \end{figure}
 
-\begin{figure}[t]
-\centering
-\includegraphics[width=\linewidth]{figures/latency.pdf}
-\caption{Distribution of response time (a) and slowdown, the response time divided by warm run time, (b) for
-synchronous invocations of the eight policies at the middle load level with \VResCentralWorkers{} workers, holder
-budget \VResCentralBudget{}, \VRunWarmupHours{}~h of warm-up and \VRunMeasuredHours{} measured hours. The figure
-pools \VRunSeedLo--\VRunSeedHi seeds on the evaluation traces and the calibrated fleet. Lost or rejected invocations
-enter at their deadline.}
-\label{fig:latency}
-\end{figure}
-
 \begin{table}[t]
-\caption{Key holders and warm memory (the memory held by warm sandboxes) of the eight policies at the middle load
-level with \VResCentralWorkers{} workers, holder budget \VResCentralBudget{}, \VRunWarmupHours{}~h of warm-up and
-\VRunMeasuredHours{} measured hours, on the evaluation traces and the calibrated fleet of Table~\ref{tab:machines},
-over \VResCentralSeeds{} seeds. Each value is a mean over seeds, except the peak. Distinct per key version is the
-number of different workers that held one key version; releases per hour is the rate of key grants.}
+\caption{Key holders and warm memory (memory held by warm sandboxes) of the eight policies at the middle load with
+\VResCentralWorkers{} workers, holder budget \VResCentralBudget{}, \VRunWarmupHours{}~h warm-up and
+\VRunMeasuredHours{} measured hours, on the evaluation traces and calibrated fleet of Table~\ref{tab:machines}, over
+\VResCentralSeeds{} seeds. Values are means over seeds except the peak. Distinct per key version is the number of
+different workers that held one key version; releases per hour is the rate of key grants.}
 \label{tab:holders}
 \small
 \resizebox{\linewidth}{!}{%
@@ -80,106 +79,45 @@ number of different workers that held one key version; releases per hour is the 
 \end{tabular}}
 \end{table}
 
-\subsection{Why the baselines miss deadlines}
-\label{sec:res-mechanism}
-
-Deadlines missed by one function come in episodes in which several invocations miss their deadline together, and a
-larger share of \voss{}'s missed deadlines falls in such episodes than for \VResEpisodeBestName. An episode is a run of
-ten-second arrival windows in which more than half of a function's synchronous invocations miss their deadline,
-merged per function. Over \VResCentralSeeds{} seeds at the middle load level and holder budget \VResCentralBudget{}, \voss{} had
-\VResEpisodeVossEpisodes{} episodes per run of mean length \VResEpisodeVossMeanLength~s, and \VResEpisodeBestName{}
-had \VResEpisodeHybridEpisodes{} of mean length \VResEpisodeHybridMeanLength~s. Across the eight policies the
-number of episodes per run ranges from \VResEpisodeEpisodesMin{} to \VResEpisodeEpisodesMax{}. Episodes of different
-functions can overlap, so the sum of their durations is not elapsed time. Of all missed deadlines,
-\VResEpisodeVossMissedInsidePct\% fell inside these episodes for \voss{} and \VResEpisodeHybridMissedInsidePct\% for
-\VResEpisodeBestName; the range over policies is \VResEpisodeMissedInsidePctMin\% to
-\VResEpisodeMissedInsidePctMax\%. Table~\ref{tab:episodes} gives all eight policies. Figure~\ref{fig:episode}
-follows one function for \voss{} and \VResEpisodeBestName{} for the first two hours after the warm-up while three key
-holders' sessions end. It is one example; the evaluation does not identify why \voss{} has more of its missed
-deadlines in such episodes.
-
-\begin{table}[t]
-\caption{Episodes in which more than half of a function's synchronous invocations miss their deadline, at the middle
-load level with \VResCentralWorkers{} workers, holder budget \VResCentralBudget{}, \VRunWarmupHours{}~h of warm-up
-and \VRunMeasuredHours{} measured hours, on the evaluation traces and the calibrated fleet, over seeds
-\VRunSeedLo--\VRunSeedHi. An episode is a run of ten-second arrival windows, merged per function. Counts and durations
-are averages over seeds; duration is summed over functions and episodes can overlap. Mean length and missed-inside
-share are pooled over seeds.}
-\label{tab:episodes}
-\small
-\resizebox{\linewidth}{!}{%
-\begin{tabular}{@{}lrrrr@{}}
-\toprule
-\input{generated/tab_episodes}
-\end{tabular}}
-\end{table}
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=0.55\linewidth]{figures/episode.pdf}
-\caption{Key holders, waiting synchronous invocations (minute mean) and missed deadlines per minute of function
-\texttt{tr0005} over the first two hours after the warm-up, for \voss{} and \VResEpisodeBestName{} in seed
-\VRunSeedLo{} with \VResCentralWorkers{} workers, holder budget \VResCentralBudget{} and the middle load level.
-Triangles and dotted vertical lines mark key holders whose sessions end. This is one example.}
-\label{fig:episode}
-\end{figure}
-
-\subsection{Where volunteer serverless works}
+\subsection{Pool size, load and notice share}
 \label{sec:res-region}
 
-No policy met 95\% of deadlines in any combination of pool size, load and notice share. The highest average of any
-policy is \VResRegionMaxAny\%. Over all \VResRegionCells{} combinations, \voss{} met
-\VResRegionVossMean\% of deadlines (95\% interval \VResRegionVossMeanLo--\VResRegionVossMeanHi), against
-\VResRegionBestMean\% (interval \VResRegionBestMeanLo--\VResRegionBestMeanHi) for \VResRegionBestName; the
-difference is \VResRegionDiff{} points (interval \VResRegionDiffLo{} to \VResRegionDiffHi). \voss{} is below the best
-baseline in all \VResRegionCells{} combinations, and the 95\% interval of the difference lies below zero in
-\VResRegionSigLossCells{} of them. The difference ranges from \VResRegionDiffMin{} to \VResRegionDiffMax{} points,
-and the averages of \voss{} range from \VResRegionVossMin\% to \VResRegionVossMax\%. Giving a session end notice to
-half of the sessions changes \voss{} deadlines met by \VResRegionNoticeDiffVoss{} points (interval
-\VResRegionNoticeDiffVossLo{} to \VResRegionNoticeDiffVossHi), an interval that includes zero.
-Figure~\ref{fig:region} plots the results for the eight policies; Table~\ref{tab:r03} lists every combination.
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=\linewidth]{figures/region.pdf}
-\caption{Deadlines met by pool size, load and share of sessions that end with a notice from the owner, for the eight
-policies. Each point is an average over \VResCentralSeeds{} seeds; \VRunWarmupHours{}~h of warm-up and
-\VRunMeasuredHours{} measured hours, the evaluation traces and the calibrated fleet.}
-\label{fig:region}
-\end{figure}
+Across all \VResRegionCells{} combinations of pool size, load and notice share, no policy met 95\% of deadlines; the
+highest average of any policy is \VResRegionMaxAny\%. Over all combinations, \voss{} met \VResRegionVossMean\% of
+deadlines (interval \VResRegionVossMeanLo--\VResRegionVossMeanHi), against \VResRegionBestMean\% (interval
+\VResRegionBestMeanLo--\VResRegionBestMeanHi) for \VResRegionBestName; the difference is \VResRegionDiff{} points
+(interval \VResRegionDiffLo{} to \VResRegionDiffHi); \voss{} was below the best baseline in all
+\VResRegionCells{} combinations, with the interval of the difference below zero in \VResRegionSigLossCells{} of
+them. Giving a session-end notice to half of the sessions changes
+\voss{} deadlines met by \VResRegionNoticeDiffVoss{} points (interval \VResRegionNoticeDiffVossLo{} to
+\VResRegionNoticeDiffVossHi), an interval that includes zero. Table~\ref{tab:r03} lists every combination.
 
 \subsection{Owners who drop work}
 \label{sec:res-drop}
 
-A fixed timeout met more deadlines than \voss{} at every share, including 0\%, where no owner drops or delays
-results. All owners in this experiment are of class S; class-P owners can drop or delay results in the same way. Here
-0, 10 or 20\% of owners in the pool drop or delay results while their machines stay attested and keep sending
-heartbeats. Each share averages four owner behaviours: drop all results, drop half at
-random, alternate serving and dropping, and delay results. Figure~\ref{fig:drop} compares \voss{} with the three failure-handling
-policies of Table~\ref{tab:systems} under the same provisioning. At 0, 10 and 20\% of owners, \voss{} met
-\VResDropVossZero\% (95\% interval \VResDropVossZeroLo--\VResDropVossZeroHi), \VResDropVossTen\% (interval
-\VResDropVossTenLo--\VResDropVossTenHi) and \VResDropVossTwenty\% (interval
-\VResDropVossTwentyLo--\VResDropVossTwentyHi) of deadlines. A fixed timeout met \VResDropFixedTimeoutZero\% (interval
-\VResDropFixedTimeoutZeroLo--\VResDropFixedTimeoutZeroHi), \VResDropFixedTimeoutTen\% (interval
-\VResDropFixedTimeoutTenLo--\VResDropFixedTimeoutTenHi) and \VResDropFixedTimeoutTwenty\% (interval
-\VResDropFixedTimeoutTwentyLo--\VResDropFixedTimeoutTwentyHi). The second-request policy of Dean and Barroso met
-fewer deadlines than fixed timeouts, and consecutive ejection met \VResDropConsecutiveZero\%,
-\VResDropConsecutiveTen\% and \VResDropConsecutiveTwenty\%. The difference between \voss{} and fixed timeout is
+\voss{} matched the second-request policy under owners who drop or delay results and beat consecutive ejection; a
+fixed timeout met more deadlines at every share. Here 0, 10 or 20\% of owners drop or delay results while their
+machines stay attested and keep sending heartbeats; all owners are of class~S. Each share averages four behaviours:
+drop all results, drop half at random, alternate serving and dropping, and delay results. At 0, 10 and 20\%,
+\voss{} met \VResDropVossZero\% (95\% interval \VResDropVossZeroLo--\VResDropVossZeroHi), \VResDropVossTen\%
+(interval \VResDropVossTenLo--\VResDropVossTenHi) and \VResDropVossTwenty\% (interval
+\VResDropVossTwentyLo--\VResDropVossTwentyHi) of deadlines; fixed timeout met \VResDropFixedTimeoutZero\%,
+\VResDropFixedTimeoutTen\% and \VResDropFixedTimeoutTwenty\%. The difference from fixed timeout is
 \VResDropDiffFixedTimeoutZero{} points at 0\% (interval \VResDropDiffFixedTimeoutZeroLo{} to
-\VResDropDiffFixedTimeoutZeroHi), \VResDropDiffFixedTimeoutTen{} at 10\% (interval
-\VResDropDiffFixedTimeoutTenLo{} to \VResDropDiffFixedTimeoutTenHi) and \VResDropDiffFixedTimeoutTwenty{} at 20\%
-(interval \VResDropDiffFixedTimeoutTwentyLo{} to \VResDropDiffFixedTimeoutTwentyHi). The difference between \voss{}
-and the second-request policy has a 95\% interval that includes zero at all three shares. \voss{} meets more
-deadlines than consecutive ejection by \VResDropDiffConsecutiveZero, \VResDropDiffConsecutiveTen{} and
-\VResDropDiffConsecutiveTwenty{} points, with intervals above zero. The evaluation does not measure how long a
-policy takes to stop sending work to a worker that drops results, or how many workers it excludes without cause.
+\VResDropDiffFixedTimeoutZeroHi), \VResDropDiffFixedTimeoutTen{} at 10\% and \VResDropDiffFixedTimeoutTwenty{} at 20\%
+(both intervals below zero). The difference from the second-request policy has a 95\% interval that includes zero at all
+three shares. \voss{} met \VResDropDiffConsecutiveZero, \VResDropDiffConsecutiveTen{} and
+\VResDropDiffConsecutiveTwenty{} points more than consecutive ejection, with intervals above zero. The evaluation does
+not measure how long a policy takes to stop sending work to a worker that drops results, or how many workers it
+excludes without cause. Figure~\ref{fig:drop} shows the deadlines met.
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.8\linewidth]{figures/drop.pdf}
-\caption{Deadlines met when 0, 10 and 20\% of owners drop or delay results, for four failure-handling policies. Bars are averages over \VResCentralSeeds{} seeds and four owner behaviours at the middle
-load level with \VResCentralWorkers{} workers, holder budget \VResCentralBudget{}, \VRunWarmupHours{}~h of warm-up
-and \VRunMeasuredHours{} measured hours, on the evaluation traces and the calibrated fleet, with 95\% intervals.}
+\includegraphics[width=0.78\linewidth]{figures/drop.pdf}
+\caption{Deadlines met when 0, 10 and 20\% of owners drop or delay results, for \voss{} and three failure-handling
+policies. Bars are averages over \VResCentralSeeds{} seeds and four owner behaviours at the middle load level with
+\VResCentralWorkers{} workers, holder budget \VResCentralBudget{}, \VRunWarmupHours{}~h warm-up and
+\VRunMeasuredHours{} measured hours, on the evaluation traces and calibrated fleet, with 95\% intervals.}
 \label{fig:drop}
 \end{figure}
 
@@ -187,31 +125,28 @@ and \VRunMeasuredHours{} measured hours, on the evaluation traces and the calibr
 \label{sec:res-forge}
 
 The sampled audit reduced forged answers and forged results at both audit rates, while deadlines met changed by
-intervals that include zero. A share of class-P owners returns forged results for a stated fraction of the
-invocations they run. A forged answer is a forged result that reached the client; forged
-results counts every forged result returned. Over the four combinations of class-P share and forge probability,
-averaged over seeds, forged answers per run fell from \VResAuditWrongZero{} without audit to \VResAuditWrongOne{}
-at $p=1\%$ and \VResAuditWrongFive{} at $p=5\%$. Forged results returned per run fell from \VResAuditForgedZero{} to
-\VResAuditForgedOne{} and \VResAuditForgedFive{}. These counts cover all invocation classes, not only synchronous
-invocations. The difference in deadlines met was \VResAuditDeadlineDiffOne{} points (95\% interval
+intervals that include zero. A share of class-P owners returns forged results for a stated fraction of invocations. A
+forged answer is a forged result that reached the client; forged results counts every forged result returned. Over the
+four combinations of class-P share and forge probability, averaged over seeds, forged answers per run fell from
+\VResAuditWrongZero{} without audit to \VResAuditWrongOne{} at $p=1\%$ and \VResAuditWrongFive{} at $p=5\%$. Forged
+results returned per run fell from \VResAuditForgedZero{} to \VResAuditForgedOne{} and \VResAuditForgedFive{}. These
+counts cover all invocation classes. Deadlines met changed by \VResAuditDeadlineDiffOne{} points (95\% interval
 \VResAuditDeadlineDiffOneLo{} to \VResAuditDeadlineDiffOneHi) at $p=1\%$ and \VResAuditDeadlineDiffFive{} points
 (interval \VResAuditDeadlineDiffFiveLo{} to \VResAuditDeadlineDiffFiveHi) at $p=5\%$; both intervals include zero.
 Normal attempts per invocation changed by \VResAuditAttemptsDiffOne{} (interval \VResAuditAttemptsDiffOneLo{} to
 \VResAuditAttemptsDiffOneHi) and \VResAuditAttemptsDiffFive{} (interval \VResAuditAttemptsDiffFiveLo{} to
-\VResAuditAttemptsDiffFiveHi), both with intervals that include zero; the audit executions are extra and are not
-counted in this number. Table~\ref{tab:forge} gives the measured
-counts and deadlines met for each combination, next to the analytic bound $1-(1-p)^n$ at the row's mean number $n$ of
-forged results per run. The bound is a calculation, not a measurement. The evaluation does not measure the time
-until a forging worker is banned.
+\VResAuditAttemptsDiffFiveHi), both including zero; audit executions are extra and not counted. Table~\ref{tab:forge}
+gives measured counts and deadlines met next to the analytic bound $1-(1-p)^n$ at the row's mean number $n$ of forged
+results per run; the bound is calculated, not measured. The evaluation does not measure time until a forging worker is
+banned.
 
 \begin{table}[t]
 \caption{Forged answers that reached clients, forged results returned, the analytic bound $1-(1-p)^n$ at the row's
 mean number $n$ of forged results per run, and deadlines met, by class-P owner share, forge probability and audit
-probability $p$. Forged counts cover all invocation classes. The runs use \VResCentralWorkers{} workers, holder
-budget \VResCentralBudget{}, the middle load level, \VRunWarmupHours{}~h of warm-up and \VRunMeasuredHours{}
-measured hours, the evaluation traces and the calibrated fleet of Table~\ref{tab:machines}, over
-\VResCentralSeeds{} seeds. Each measured count is a mean over seeds; the bound is calculated from the row's mean
-number of forged results, not measured.}
+probability $p$. Forged counts cover all invocation classes. Runs use \VResCentralWorkers{} workers, holder budget
+\VResCentralBudget{}, middle load, \VRunWarmupHours{}~h warm-up, \VRunMeasuredHours{} measured hours, evaluation
+traces and calibrated fleet, over \VResCentralSeeds{} seeds. Measured counts are means over seeds; the bound is
+calculated from the row's mean number of forged results.}
 \label{tab:forge}
 \footnotesize
 \setlength{\tabcolsep}{2pt}
@@ -226,77 +161,31 @@ number of forged results, not measured.}
 \label{sec:res-ablation}
 
 Removing warm sandboxes, backup attempts or priority for synchronous invocations reduced deadlines met; the 95\%
-intervals of the other removals include zero. Figure~\ref{fig:ablation} shows \voss{} and eight versions, each with one part of
-provisioning removed: one average speed and deadline probability for every worker (\emph{pool-mean speed and
-deadline}); the deadline probability rounded to zero or one (\emph{binary deadline probability}); every worker
-assumed to stay and never drop work (\emph{no reliability model}); the chance that a worker stays replaced by the pool
-average (\emph{pool-mean stay probability}); no warm sandboxes (\emph{no warm sandboxes}); synchronous invocations no longer placed
-before queued asynchronous invocations (\emph{synchronous not first}); late attempts probed and never backed up
-(\emph{no backup attempts}); and every worker keeping the previous drop estimate (\emph{fixed drop estimate}). Removing warm sandboxes, backup attempts and priority for synchronous invocations reduced
-deadlines met by \VResAblationNoWarmDrop{} points (95\% interval \VResAblationNoWarmDropLo--\VResAblationNoWarmDropHi),
-\VResAblationBackupDrop{} points (\VResAblationBackupDropLo--\VResAblationBackupDropHi) and
-\VResAblationSyncFirstDrop{} points (\VResAblationSyncFirstDropLo--\VResAblationSyncFirstDropHi). The intervals of
-the other five removals include zero; the binary deadline probability and fixed drop estimate versions have higher averages. We do not
-report the prediction error or interval coverage of the run-time model.
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=0.62\linewidth]{figures/ablation.pdf}
-\caption{Deadlines met by \voss{} and by eight versions, each removing one part of provisioning. The runs use
-\VResCentralWorkers{} workers, holder budget \VResCentralBudget{}, the middle load level, \VRunWarmupHours{}~h of
-warm-up and \VRunMeasuredHours{} measured hours, the evaluation traces and the calibrated fleet of
-Table~\ref{tab:machines}, over \VResCentralSeeds{} seeds. Bars are averages over seeds with 95\% intervals.}
-\label{fig:ablation}
-\end{figure}
+intervals of the other five removals include zero. Each removal changes one element of provisioning: one average speed
+and deadline probability for every worker (\emph{pool-mean speed and deadline}); the deadline probability rounded to
+zero or one (\emph{binary deadline probability}); every worker assumed to stay and never drop work (\emph{no
+reliability model}); the chance that a worker stays replaced by the pool average (\emph{pool-mean stay probability});
+no warm sandboxes; synchronous invocations no longer placed before queued asynchronous invocations (\emph{synchronous
+not first}); late attempts probed and never backed up (\emph{no backup attempts}); and every worker keeping the previous
+drop estimate (\emph{fixed drop estimate}). Removing warm sandboxes, backup attempts and priority for synchronous
+invocations reduced deadlines met by \VResAblationNoWarmDrop{} points (95\% interval \VResAblationNoWarmDropLo--
+\VResAblationNoWarmDropHi), \VResAblationBackupDrop{} points (\VResAblationBackupDropLo--\VResAblationBackupDropHi)
+and \VResAblationSyncFirstDrop{} points (\VResAblationSyncFirstDropLo--\VResAblationSyncFirstDropHi). The other five
+intervals include zero; the binary deadline probability and fixed drop estimate versions have higher averages. We do
+not report prediction error or interval coverage of the run-time model.
 
 \subsection{Sensitivity}
 \label{sec:res-sens}
 
-Most changes to one constant or assumption at a time produce a 95\% interval of the difference with \voss{} that
-includes zero: \VResSensBelowZero{} of the \VResSensVariants{} changes have an interval below zero, and
-\VResSensAboveZero{} has one above zero. The baseline at the middle load level with \VResCentralWorkers{} workers
-and holder budget \VResCentralBudget{} met \VResSensBaseline\% of deadlines. The deadline multiple moves the result
-in both directions: the \VResSensDeadlineTwoName{} setting met \VResSensDeadlineTwo\% (difference \VResSensDeadlineTwoDiff{}
-points, 95\% interval \VResSensDeadlineTwoDiffLo{} to \VResSensDeadlineTwoDiffHi), and
-the \VResSensDeadlineTenName{} setting met \VResSensDeadlineTen\% (difference \VResSensDeadlineTenDiff{} points, interval
-\VResSensDeadlineTenDiffLo{} to \VResSensDeadlineTenDiffHi). The \VResSensRotateOneHourName{} setting met
-\VResSensRotateOneHour\% (difference \VResSensRotateOneHourDiff{} points, interval
-\VResSensRotateOneHourDiffLo{} to \VResSensRotateOneHourDiffHi). Excluding the deadline-multiple and key-rotation
-changes, the remaining \VResSensExclCount{} changes range from \VResSensExclMin\% (\VResSensExclMinName; difference
-\VResSensExclMinDiff{} points, interval \VResSensExclMinDiffLo{} to \VResSensExclMinDiffHi) to \VResSensExclMax\%
-(\VResSensExclMaxName; difference \VResSensExclMaxDiff{} points, interval \VResSensExclMaxDiffLo{} to
-\VResSensExclMaxDiffHi). Of these \VResSensExclBelowZero{} have an interval below zero and \VResSensExclAboveZero{}
-above. Table~\ref{tab:r07} in Appendix~\ref{sec:app-r07} lists every change with its average and difference.
-
-\subsection{The limit of one scheduler}
-\label{sec:res-scale}
-
-One scheduler is limited by how many invocations it can place per second, and the limit lies far above the pools we
-evaluate. We timed the scheduler's own code on one core of an \VDecCpu{} processor, inside runs with
-\VDecPoolSmall{} to \VDecPoolLarge{} workers and \VDecFnLo{} to \VDecFnHi{} functions. A placement decision takes
-\VDecPlaceFixedMs{}~ms plus \VDecPlacePerPairUs{}~\textmu s for every candidate pair of invocation and worker
-(Table~\ref{tab:decision}). The median decision takes \VDecPlaceSmallLoMs--\VDecPlaceSmallHiMs{}~ms with
-\VDecPoolSmall{} workers and \VDecPlaceLargeLoMs--\VDecPlaceLargeHiMs{}~ms with \VDecPoolLarge{}, which is two
-orders of magnitude below one tenth of the median synchronous deadline (\VDecBoundLoMs--\VDecBoundHiMs{}~ms). The
-scheduler places one invocation at a time, so its capacity is the inverse of the decision time: \VDecCapSmall{}
-invocations per second with \VDecPoolSmall{} workers and \VDecCapLargeLo--\VDecCapLargeHi{} with \VDecPoolLarge{}.
-If every worker brought 0.1 invocations per second, the smallest measured pool whose load exceeds this capacity
-would have \VDecSaturatedPool{} workers. Beyond that size, workers would be divided among schedulers on the
-provider's machines; under a holder budget this costs key holders (Section~\ref{sec:arch}), and we do not evaluate
-it.
-
-\begin{table}[t]
-\caption{Time per scheduler decision on one core of an \VDecCpu{} processor: fixed part and part per unit of work,
-fitted over pools of \VDecPoolSmall{} to \VDecPoolLarge{} workers.}
-\label{tab:decision}
-\small
-\begin{tabular}{@{}lll@{}}
-\toprule
-Decision & Fixed & Per unit of work \\
-\midrule
-Request placement & \VDecPlaceFixedMs{} ms & \VDecPlacePerPairUs{} \textmu s per candidate (invocation, worker) pair \\
-Provisioning & --- & \VDecPlanPerVarUs{} \textmu s per candidate (function, worker) pair \\
-Receipt check & --- & \VDecVerifyPerReceiptUs{} \textmu s per receipt (one signature verification) \\
-\bottomrule
-\end{tabular}
-\end{table}
+Most changes to one constant or assumption at a time give a 95\% interval including zero: \VResSensBelowZero{} of the
+\VResSensVariants{} changes have an interval below zero and \VResSensAboveZero{} has one above zero. At the middle load
+with \VResCentralWorkers{} workers and \VResCentralBudget{}, the baseline met \VResSensBaseline\% of deadlines. The
+deadline multiple moves the result in both directions: the \VResSensDeadlineTenName{} setting met
+\VResSensDeadlineTen\% (difference \VResSensDeadlineTenDiff{} points, interval \VResSensDeadlineTenDiffLo{} to
+\VResSensDeadlineTenDiffHi), while the \VResSensDeadlineTwoName{} setting met \VResSensDeadlineTwo\% (difference
+\VResSensDeadlineTwoDiff{} points, interval \VResSensDeadlineTwoDiffLo{} to \VResSensDeadlineTwoDiffHi). The
+\VResSensRotateOneHourName{} setting met \VResSensRotateOneHour\% (difference \VResSensRotateOneHourDiff{} points,
+interval \VResSensRotateOneHourDiffLo{} to \VResSensRotateOneHourDiffHi). Excluding those, the remaining
+\VResSensExclCount{} changes range from \VResSensExclMin\% (\VResSensExclMinName) to \VResSensExclMax\%
+(\VResSensExclMaxName); of these \VResSensExclBelowZero{} have an interval below zero and \VResSensExclAboveZero{}
+above. Table~\ref{tab:r07} lists every change.

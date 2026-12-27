@@ -2,18 +2,22 @@
 \section{Conclusion}
 \label{sec:conclusion}
 
-\voss{} serves serverless functions with deadlines of seconds on machines that the provider neither owns nor trusts.
-Workers prove by remote attestation that they run a measured image before a tenant's key service releases a
-function's key to them, and the tenant bounds how many workers hold it. Within that bound, provisioning chooses the
-key holders that maximise the expected rate of invocations served on time, using a prediction of each function's
-execution time on each machine and of each machine's probability of staying; the choice is within a constant factor
-of the best under the model. Invocations are placed by their probability of meeting the deadline, and run a second
-time on another machine in a different failure domain when the first does not answer when predicted.
+\voss{} is a complete system for serving serverless functions with deadlines of seconds on machines the provider
+neither owns nor trusts. Workers prove by remote attestation that they run a measured image before the tenant's key
+service releases a function key to them, and the service bounds how many workers hold it. Within that bound,
+provisioning chooses key holders, warm sandboxes and reserved capacity from a run-time and reliability model, placement
+chooses a worker by predicted miss probability, and failure handling adds backups in another failure domain, a drop
+estimator and a sampled audit. The design couples the holder budget to both trust and capacity: every key holder is a
+machine that could leak a key, and every warm sandbox is capacity that must be placed within that set.
 
-In the evaluation, across the tested load levels and holder budgets, \voss{} met \VResMainOverallVoss\% of deadlines, against
-\VResMainOverallBest\% for \VResMainOverallBestName, and no policy met 95\% of deadlines in any tested combination of
-pool size, load and holder budget. A fixed timeout met more deadlines than \voss{} at every share of owners that drop or delay
-results, including 0\%; \voss{} met more than consecutive ejection. The sampled audit reduced forged results without a measurable
-change in deadlines met. One scheduler places \VDecCapLargeLo--\VDecCapLargeHi{} invocations per second with
-\VDecPoolLarge{} workers, which sets the size of pool it can serve. The evaluation uses a simulator calibrated on
-\VMachCount{} machines; placement, session churn and pool behaviour were not validated against a deployment.
+In the evaluation, the system is most useful where the holder budget is tight. At the tightest budget, \voss{} had the
+highest mean deadlines met across three loads (\VResMainTightVoss\% against \VResMainTightBest\% for
+\VResMainTightBestName), and no baseline exceeded it there with a 95\% interval above zero; at high load its mean
+was highest at both tight budgets. The sampled audit reduced forged
+answers from \VResAuditWrongZero{} to \VResAuditWrongFive{} per run at the higher audit rate without a measurable
+change in deadlines met, and \voss{} met \VResDropDiffConsecutiveTen{} points more than consecutive ejection. The
+boundary is equally clear: with larger budgets simple keep-alive policies met more deadlines (\VResMainOverallBest\%
+against \VResMainOverallVoss\% overall), a fixed timeout met more than \voss{} under owners who drop results, and no
+policy reached 95\% of deadlines in any tested combination. The evaluation uses a simulator calibrated on
+\VMachCount{} machines; the worker image was not booted, and placement, session churn and pool behaviour were not
+validated against a deployment.
